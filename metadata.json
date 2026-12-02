@@ -1,0 +1,6 @@
+{
+  "name": "Economic Intelligence & Macro Analysis OS",
+  "description": "Enterprise-grade macroeconomic intelligence, econometric forecasting, scenario stress testing, macro-to-financial impact, and multi-agent AI platform for Indonesia and Global markets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

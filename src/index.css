@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-terminal-bg: #080D17;
+  --color-terminal-surface: #111827;
+  --color-terminal-elevated: #192235;
+  --color-terminal-border: #273449;
+  --color-terminal-primary: #6578FF;
+  --color-terminal-accent: #22C9A0;
+  --color-terminal-warning: #F5B942;
+  --color-terminal-danger: #F15B68;
+  --color-terminal-text: #F2F5FC;
+  --color-terminal-muted: #929EB3;
+
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body {
+    background-color: #080D17;
+    color: #F2F5FC;
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle institutional scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080D17;
+}
+::-webkit-scrollbar-thumb {
+  background: #273449;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #364763;
+}
