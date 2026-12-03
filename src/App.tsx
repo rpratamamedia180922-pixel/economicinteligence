@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   Activity,
@@ -140,6 +140,10 @@ export default function App() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileMenuCloseRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
+  const mobileMenuWasOpen = useRef(false);
 
   const loadIndicatorsAndAnalytics = async (country = countryFilter) => {
     const qs = country !== "ALL" ? `?country=${encodeURIComponent(country)}` : "";
@@ -245,6 +249,44 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      if (mobileMenuWasOpen.current) {
+        mobileMenuWasOpen.current = false;
+        mobileMenuTriggerRef.current?.focus();
+      }
+      return;
+    }
+
+    mobileMenuWasOpen.current = true;
+    mobileMenuCloseRef.current?.focus();
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = mobileDrawerRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !mobileDrawerRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !mobileDrawerRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleMenuKeyDown);
+    return () => window.removeEventListener("keydown", handleMenuKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleGoogleLogin = async () => {
     setSigningIn(true);
     setBootError(null);
@@ -275,6 +317,10 @@ export default function App() {
     await loadIndicatorsAndAnalytics(newCountry);
   };
 
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+  };
+
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#080D17] p-6">
@@ -287,19 +333,19 @@ export default function App() {
 
   if (!idToken) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080D17] px-6 py-12">
-        <div className="w-full max-w-xl rounded-lg border border-[#273449] bg-[#111827] p-8">
-          <div className="text-xs font-medium text-[#22C9A0]">
+      <div className="login-screen flex min-h-screen items-center justify-center px-6 py-12">
+        <div className="login-card w-full max-w-xl rounded-lg border border-[#273449] bg-[#111827] p-8">
+          <div className="login-eyebrow text-xs font-medium text-[#22C9A0]">
             Institutional Macroeconomic Terminal · Indonesia & Global
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F2F5FC]">
+          <h1 className="login-title mt-2 font-bold tracking-tight text-[#F2F5FC]">
             Economic Intelligence & Macro Analysis OS
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#929EB3]">
+          <p className="login-copy mt-3 text-sm leading-relaxed text-[#929EB3]">
             Platform intelijen makroekonomi enterprise untuk analisis inflasi, suku bunga, kurs USD/IDR, komoditas, forecasting ekonometrika, stress testing Monte Carlo, dampak finansial korporasi, dan orkestrasi 12-Agent AI.
           </p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 border-y border-[#273449] py-4 text-xs text-[#929EB3]">
+          <div className="login-feature-grid mt-6 grid grid-cols-2 gap-3 border-y border-[#273449] py-4 text-xs text-[#929EB3]">
             <div>12 Modul Makro & Finansial Terintegrasi</div>
             <div>Walk-Forward Forecasting (ARIMA/VAR/Ensemble)</div>
             <div>Monte Carlo & Macro-to-P&L Reconciliation</div>
@@ -316,7 +362,7 @@ export default function App() {
             type="button"
             disabled={signingIn}
             onClick={handleGoogleLogin}
-            className="mt-6 w-full rounded-md bg-[#6578FF] px-5 py-3 text-sm font-semibold text-[#F2F5FC] transition-colors hover:bg-[#5366ee] disabled:opacity-50"
+            className="login-submit mt-6 w-full rounded-md bg-[#6578FF] px-5 py-3 text-sm font-semibold text-[#F2F5FC] transition-colors hover:bg-[#5366ee] disabled:opacity-50"
           >
             {signingIn ? "Menghubungkan Sesi..." : "Masuk dengan Akun Google Enterprise"}
           </button>
@@ -411,19 +457,24 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#080D17] text-[#F2F5FC]">
+    <div className="app-shell flex min-h-screen bg-[#080D17] text-[#F2F5FC]">
       {/* Desktop Sidebar (260px) */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#273449] bg-[#111827] lg:flex">
-        <div className="border-b border-[#273449] px-4 py-4">
-          <div className="text-sm font-bold tracking-tight text-[#F2F5FC]">
-            Economic Intelligence OS
+      <aside inert={mobileMenuOpen} className="desktop-sidebar hidden w-64 shrink-0 flex-col border-r border-[#273449] bg-[#111827] lg:flex">
+        <div className="sidebar-brand flex items-center gap-3 border-b border-[#273449] px-4 py-4">
+          <div className="sidebar-brand-mark">
+            <Activity className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div className="mt-0.5 text-[11px] text-[#929EB3]">
-            Indonesia & Global Terminal
+          <div className="min-w-0">
+            <div className="text-sm font-bold tracking-tight text-[#F2F5FC]">
+              Economic Intelligence OS
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#929EB3]">
+              Indonesia & Global Terminal
+            </div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
+        <nav aria-label="Primary navigation" className="sidebar-nav flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
           {visibleNavItems.map((item, idx) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
@@ -439,6 +490,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveNav(item.id)}
+                  aria-current={active ? "page" : undefined}
                   className={`flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                     active
                       ? "bg-[#192235] text-[#F2F5FC] ring-1 ring-[#6578FF]/60"
@@ -453,7 +505,7 @@ export default function App() {
           })}
         </nav>
 
-        <div className="border-t border-[#273449] px-4 py-3 text-[11px] text-[#929EB3]">
+        <div className="sidebar-footer border-t border-[#273449] px-4 py-3 text-[11px] text-[#929EB3]">
           <div className="truncate font-medium text-[#F2F5FC]">{user?.email}</div>
           <div className="mt-0.5 flex items-center justify-between">
             <span>{user?.role}</span>
@@ -464,16 +516,16 @@ export default function App() {
 
       {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative z-10 flex w-72 flex-col border-r border-[#273449] bg-[#111827]">
-            <div className="flex items-center justify-between border-b border-[#273449] px-4 py-4">
+        <div className="mobile-drawer fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Main navigation">
+          <button type="button" className="mobile-backdrop fixed inset-0 bg-black/70" onClick={closeMobileMenu} aria-label="Close navigation" />
+          <aside ref={mobileDrawerRef} className="mobile-drawer-panel relative z-10 flex w-72 flex-col border-r border-[#273449] bg-[#111827]">
+            <div className="mobile-drawer-header flex items-center justify-between border-b border-[#273449] px-4 py-4">
               <span className="text-sm font-bold text-[#F2F5FC]">Economic Intelligence OS</span>
-              <button type="button" onClick={() => setMobileMenuOpen(false)}>
+              <button ref={mobileMenuCloseRef} type="button" className="mobile-drawer-close" onClick={closeMobileMenu} aria-label="Close navigation">
                 <X className="h-4 w-4 text-[#929EB3]" />
               </button>
             </div>
-            <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+            <nav id="mobile-primary-navigation" aria-label="Primary navigation" className="flex-1 space-y-0.5 overflow-y-auto p-3">
               {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -482,8 +534,9 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setActiveNav(item.id);
-                      setMobileMenuOpen(false);
+                      closeMobileMenu();
                     }}
+                    aria-current={activeNav === item.id ? "page" : undefined}
                     className={`flex w-full items-center gap-2.5 rounded px-3 py-2 text-left text-xs ${
                       activeNav === item.id
                         ? "bg-[#192235] text-[#F2F5FC]"
@@ -501,23 +554,27 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div inert={mobileMenuOpen} className="flex min-w-0 flex-1 flex-col">
         {/* Top Workspace Control Bar */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#273449] bg-[#080D17]/95 px-4 py-3 backdrop-blur">
-          <div className="flex items-center gap-3">
+        <header className="app-topbar sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#273449] bg-[#080D17]/95 px-4 py-3 backdrop-blur">
+          <div className="app-search-row flex items-center gap-3">
             <button
               type="button"
+              ref={mobileMenuTriggerRef}
               onClick={() => setMobileMenuOpen(true)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-navigation"
               className="rounded border border-[#273449] p-1.5 text-[#929EB3] lg:hidden"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="relative">
+            <div className="app-search-field relative">
               <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#929EB3]" />
               <input
                 type="text"
+                aria-label="Cari indikator"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 onKeyDown={(e) => {
@@ -529,7 +586,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="workspace-controls flex flex-wrap items-center gap-2">
             {/* Company Selector */}
             <select
               value={activeCompanyId ?? ""}
@@ -588,6 +645,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLanguage(language === "id" ? "en" : "id")}
+              aria-label={language === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
               className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs font-medium text-[#929EB3] hover:text-[#F2F5FC]"
             >
               {language.toUpperCase()}
@@ -597,6 +655,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveNav("risk_radar")}
+              aria-label={`Peringatan Risiko Ekonomi${unreadAlertCount > 0 ? `, ${unreadAlertCount} belum dibaca` : ""}`}
               className="relative rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F2F5FC]"
               title="Peringatan Risiko Ekonomi"
             >
@@ -612,6 +671,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => signOutUser()}
+              aria-label="Keluar sesi"
               className="rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F15B68]"
               title="Keluar Sesi"
             >
@@ -620,7 +680,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+        <main className="app-content mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
           {bootError && (
             <div className="mb-4">
               <ErrorState
