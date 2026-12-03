@@ -195,6 +195,7 @@ async function writeAudit(
   }
 }
 
+
 // Public network & backend health probes
 const handleHealthCheck = async (req: express.Request, res: express.Response) => {
   const dbHealth = await checkDatabaseHealth(3000);
@@ -219,7 +220,7 @@ const handleHealthCheck = async (req: express.Request, res: express.Response) =>
     database: dbHealth,
     services: {
       backend: "ready",
-      auth: "firebase",
+      auth: "public",
       ai: aiConfigured ? "configured" : "deterministic-fallback",
     },
     endpoints: {
@@ -291,8 +292,15 @@ app.patch("/api/v1/auth/context", requireAuth, async (req: AuthRequest, res) => 
     if (parsed.data.activeCompanyId) updates.activeCompanyId = parsed.data.activeCompanyId;
     if (parsed.data.preferredLanguage) updates.preferredLanguage = parsed.data.preferredLanguage;
     if (parsed.data.role) {
-      if (!["Super Admin", "Organization Admin", "CFO"].includes(req.dbUser!.role)) {
-        return res.status(403).json({ error: "Only Admins or CFO can switch RBAC roles." });
+      const currentPermissions =
+        ROLE_PERMISSIONS[req.dbUser!.role as keyof typeof ROLE_PERMISSIONS] ?? [];
+      const requestedPermissions =
+        ROLE_PERMISSIONS[parsed.data.role as keyof typeof ROLE_PERMISSIONS] ?? [];
+      if (
+        (parsed.data.role === "Super Admin" && req.dbUser!.role !== "Super Admin") ||
+        requestedPermissions.some((permission) => !currentPermissions.includes(permission))
+      ) {
+        return res.status(403).json({ error: "You cannot assign yourself additional permissions." });
       }
       updates.role = parsed.data.role;
     }
@@ -1421,9 +1429,29 @@ app.get(
   "/api/v1/admin/users",
   requireAuth,
   requirePermission("manage_admin"),
-  async (_req: AuthRequest, res) => {
+  async (req: AuthRequest, res) => {
     try {
-      const allUsers = await db.select().from(users);
+      const fields = {
+        id: users.id,
+        uid: users.uid,
+        email: users.email,
+        displayName: users.displayName,
+        role: users.role,
+        organizationId: users.organizationId,
+      };
+      const allUsers =
+        req.dbUser!.role === "Super Admin"
+          ? await db
+              .select(fields)
+              .from(users)
+              .orderBy(users.displayName)
+          : req.dbUser!.organizationId
+            ? await db
+                .select(fields)
+                .from(users)
+                .where(eq(users.organizationId, req.dbUser!.organizationId))
+                .orderBy(users.displayName)
+            : [];
       res.json({ users: allUsers });
     } catch (err) {
       console.error("Admin users fetch error:", err);
@@ -1431,6 +1459,7 @@ app.get(
     }
   }
 );
+
 
 // Development Center / Dynamic Module Registry (Phases 0–10)
 app.get("/api/v1/dev-center/registry", requireAuth, async (_req: AuthRequest, res) => {

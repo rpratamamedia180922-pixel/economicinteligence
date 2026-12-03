@@ -1,7 +1,6 @@
 import { NextFunction, Request, Response } from "express";
-import { DecodedIdToken } from "firebase-admin/auth";
-import { adminAuth } from "../lib/firebase-admin.ts";
-import { getOrCreateUser } from "../db/users.ts";
+import { db } from "../db/index.ts";
+import { users } from "../db/schema.ts";
 import { hasPermission, Permission } from "../lib/rbac.ts";
 
 export interface AuthenticatedDbUser {
@@ -16,7 +15,6 @@ export interface AuthenticatedDbUser {
 }
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
   dbUser?: AuthenticatedDbUser;
 }
 
@@ -25,27 +23,32 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction
 ) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Unauthorized: Missing bearer token" });
-  }
-
-  const token = authHeader.split("Bearer ")[1];
   try {
-    const decodedToken = await adminAuth.verifyIdToken(token);
-    req.user = decodedToken;
-
-    const email = decodedToken.email ?? `${decodedToken.uid}@unknown.local`;
-    const dbUser = await getOrCreateUser(
-      decodedToken.uid,
-      email,
-      decodedToken.name
-    );
-    req.dbUser = dbUser;
+    const [existingUser] = await db.select().from(users).limit(1);
+    req.dbUser = existingUser
+      ? {
+          id: existingUser.id,
+          uid: existingUser.uid,
+          email: existingUser.email,
+          displayName: existingUser.displayName,
+          role: existingUser.role,
+          organizationId: existingUser.organizationId,
+          activeCompanyId: existingUser.activeCompanyId,
+          preferredLanguage: existingUser.preferredLanguage,
+        }
+      : {
+          id: "00000000-0000-0000-0000-000000000000",
+          uid: "public",
+          email: "public@localhost",
+          displayName: "Public Workspace",
+          role: "Super Admin",
+          organizationId: null,
+          activeCompanyId: null,
+          preferredLanguage: "id",
+        };
     next();
-  } catch (error) {
-    console.error("Error verifying Firebase ID token:", error);
-    return res.status(401).json({ error: "Unauthorized: Invalid or expired token" });
+  } catch {
+    res.status(503).json({ error: "Workspace database is temporarily unavailable." });
   }
 };
 

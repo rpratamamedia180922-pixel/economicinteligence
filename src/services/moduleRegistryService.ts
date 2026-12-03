@@ -116,14 +116,14 @@ export const MASTER_MODULE_CATALOG: ModuleSpec[] = [
     phaseName: "PHASE 1 – System Foundation",
     moduleName: "Core Architecture, Org/User RBAC, Master Data & Audit",
     moduleDescription:
-      "Fondasi PostgreSQL Cloud SQL, manajemen organisasi/perusahaan, autentikasi Firebase + 12-role RBAC, master negara/indikator/mata uang/konversi unit dimensional, dan audit trail.",
+      "Fondasi PostgreSQL Cloud SQL, manajemen organisasi/perusahaan, akses workspace langsung, master negara/indikator/mata uang/konversi unit dimensional, dan audit trail.",
     priority: "critical",
     dependencies: ["PH0-AUDIT"],
     assignedOwner: "Platform Engineering",
     featureList: [
       "PostgreSQL Cloud SQL + Drizzle ORM Foundation",
       "Organization & Company Multi-Tenant Isolation",
-      "Firebase Auth + 12-Role RBAC Middleware",
+      "Direct Public Workspace Context",
       "Economic Master (Countries, 15 Classifications, Currencies & Unit Converter)",
       "API Versioning, OpenAPI Spec & Audit Trail",
     ],
@@ -168,12 +168,12 @@ export const MASTER_MODULE_CATALOG: ModuleSpec[] = [
     submodules: [
       {
         submoduleCode: "PH1-AUTH",
-        name: "Authentication & 12-Role RBAC",
-        description: "Verifikasi JWT Firebase Admin dan matriks izin 12 peran enterprise.",
-        requiredFiles: ["src/lib/firebase.ts", "src/lib/firebase-admin.ts", "src/middleware/auth.ts", "src/lib/rbac.ts"],
+        name: "Direct Workspace Context",
+        description: "Akses workspace langsung dengan konteks database dan matriks izin 12 peran enterprise.",
+        requiredFiles: ["src/middleware/auth.ts", "src/lib/rbac.ts"],
         requiredTables: ["users", "memberships"],
         requiredEndpoints: ["/api/v1/bootstrap", "/api/v1/auth/context"],
-        missingNoteIfAbsent: "Middleware autentikasi atau RBAC belum lengkap.",
+        missingNoteIfAbsent: "Middleware konteks workspace atau RBAC belum lengkap.",
       },
       {
         submoduleCode: "PH1-ORG",
@@ -1662,7 +1662,7 @@ export async function generateSectionMReport(phaseFilter?: number) {
       notRun: mods.reduce((s, m) => s + Number((m.testSummary as { notRun?: number })?.notRun ?? 0), 0),
     },
     security:
-      "Firebase Auth JWT + 12-Role RBAC + Parameterized Drizzle ORM + Zod Validation + Server-only GEMINI_API_KEY verified.",
+      "Direct Public Workspace + 12-Role RBAC Context + Parameterized Drizzle ORM + Zod Validation + Server-only GEMINI_API_KEY verified.",
     dependencies: mods.map((m) => ({
       moduleId: m.moduleId,
       dependsOn: (m.dependencies as string[]) ?? [],

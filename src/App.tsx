@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
 import {
   Activity,
   AlertTriangle,
@@ -18,9 +17,7 @@ import {
   FileSpreadsheet,
   GitBranch,
   Globe,
-  KeyRound,
   Layers,
-  LogOut,
   Menu,
   Percent,
   Search,
@@ -35,20 +32,7 @@ import {
 } from "lucide-react";
 import { ErrorState, LoadingSkeleton } from "./components/UiPrimitives";
 import { apiFetch } from "./lib/apiClient";
-import {
-  auth,
-  getPinAuthErrorMessage,
-  saveAccountPin,
-  signInWithGoogle,
-  signInWithPin,
-  signOutUser,
-} from "./lib/firebase";
 import { SupportedCurrency } from "./lib/formatters";
-import {
-  flushOfflineQueue,
-  getPendingQueueCount,
-  syncIncrementalFromServer,
-} from "./lib/localIndex";
 import { Permission } from "./lib/rbac";
 import {
   CompanySummary,
@@ -127,7 +111,6 @@ export default function App() {
     globalSearch,
     unreadAlertCount,
     syncStatus,
-    setIdToken,
     setBootstrap,
     setActiveNav,
     setActiveCompanyId,
@@ -139,19 +122,8 @@ export default function App() {
     setIndicators,
     setSyncMeta,
     setUnreadAlertCount,
-    resetSession,
   } = useAppStore();
 
-  const [authChecking, setAuthChecking] = useState(true);
-  const [signingIn, setSigningIn] = useState(false);
-  const [pinSigningIn, setPinSigningIn] = useState(false);
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPin, setLoginPin] = useState("");
-  const [pinFormOpen, setPinFormOpen] = useState(false);
-  const [newPin, setNewPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
-  const [pinSaving, setPinSaving] = useState(false);
-  const [pinError, setPinError] = useState<string | null>(null);
   const [bootLoading, setBootLoading] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
@@ -183,7 +155,7 @@ export default function App() {
     }
   };
 
-  const initializeAuthenticatedWorkspace = async (token: string) => {
+  const initializeAuthenticatedWorkspace = async (_token: string) => {
     setBootLoading(true);
     setBootError(null);
     try {
@@ -204,19 +176,6 @@ export default function App() {
       await loadIndicatorsAndAnalytics("ALL");
       await loadAlertsCount(boot.activeCompany?.id ?? null);
 
-      // Background local IndexedDB incremental sync
-      setSyncMeta({ status: "syncing" });
-      await flushOfflineQueue(token).catch(() => null);
-      await syncIncrementalFromServer(token)
-        .then(async () => {
-          const pending = await getPendingQueueCount();
-          setSyncMeta({
-            status: "online",
-            pendingCount: pending,
-            lastSyncedAt: new Date().toISOString(),
-          });
-        })
-        .catch(() => setSyncMeta({ status: "failed" }));
     } catch (err) {
       setBootError(err instanceof Error ? err.message : "Gagal menginisialisasi platform.");
     } finally {
@@ -225,44 +184,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (fbUser) => {
-      if (!fbUser) {
-        resetSession();
-        setAuthChecking(false);
-        return;
-      }
-      try {
-        const token = await fbUser.getIdToken();
-        setIdToken(token);
-        setAuthChecking(false);
-        await initializeAuthenticatedWorkspace(token);
-      } catch (err) {
-        setBootError(err instanceof Error ? err.message : "Gagal memverifikasi sesi.");
-        setAuthChecking(false);
-      }
-    });
-
-    const handleOnline = async () => {
-      const token = useAppStore.getState().idToken;
-      if (!token) return;
-      setSyncMeta({ status: "syncing" });
-      await flushOfflineQueue(token).catch(() => null);
-      await syncIncrementalFromServer(token)
-        .then(async () => {
-          const pending = await getPendingQueueCount();
-          setSyncMeta({ status: "online", pendingCount: pending, lastSyncedAt: new Date().toISOString() });
-        })
-        .catch(() => setSyncMeta({ status: "failed" }));
-    };
-    const handleOffline = () => setSyncMeta({ status: "offline" });
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      unsub();
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
+    void initializeAuthenticatedWorkspace("");
   }, []);
 
   useEffect(() => {
@@ -303,69 +225,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleMenuKeyDown);
   }, [mobileMenuOpen]);
 
-  const handleGoogleLogin = async () => {
-    setSigningIn(true);
-    setBootError(null);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setBootError(err instanceof Error ? err.message : "Login Google dibatalkan atau gagal.");
-    } finally {
-      setSigningIn(false);
-    }
-  };
-
-  const handlePinLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setPinSigningIn(true);
-    setBootError(null);
-    try {
-      await signInWithPin(loginEmail, loginPin);
-      setLoginPin("");
-    } catch (err) {
-      setBootError(getPinAuthErrorMessage(err, "sign-in"));
-    } finally {
-      setPinSigningIn(false);
-    }
-  };
-
-  const handleManagePin = async () => {
-    setPinError(null);
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser?.providerData.some((provider) => provider.providerId === "google.com")) {
-        const credential = await signInWithGoogle();
-        const token = await credential.user.getIdToken();
-        setIdToken(token);
-      }
-      setPinFormOpen(true);
-    } catch (err) {
-      setPinError(err instanceof Error ? err.message : "Google verification was cancelled or failed.");
-    }
-  };
-
-  const handleSavePin = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setPinError(null);
-    if (newPin !== confirmPin) {
-      setPinError("The PIN entries do not match.");
-      return;
-    }
-
-    setPinSaving(true);
-    try {
-      const updatedUser = await saveAccountPin(newPin);
-      setIdToken(await updatedUser.getIdToken(true));
-      setNewPin("");
-      setConfirmPin("");
-      setPinFormOpen(false);
-    } catch (err) {
-      setPinError(err instanceof Error ? err.message : "Unable to save PIN.");
-    } finally {
-      setPinSaving(false);
-    }
-  };
-
   const handleCompanyChange = async (newId: string) => {
     setActiveCompanyId(newId);
     try {
@@ -387,102 +246,6 @@ export default function App() {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
-
-  if (authChecking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080D17] p-6">
-        <div className="w-full max-w-md space-y-4">
-          <LoadingSkeleton rows={3} />
-        </div>
-      </div>
-    );
-  }
-
-  if (!idToken) {
-    return (
-      <div className="login-screen flex min-h-screen items-center justify-center px-6 py-12">
-        <div className="login-card w-full max-w-xl rounded-lg border border-[#273449] bg-[#111827] p-6 sm:p-8">
-          <div className="login-eyebrow text-xs font-medium text-[#22C9A0]">
-            Institutional Macroeconomic Terminal · Indonesia & Global
-          </div>
-          <h1 className="login-title mt-2 font-bold tracking-tight text-[#F2F5FC]">
-            Economic Intelligence & Macro Analysis OS
-          </h1>
-          <p className="login-copy mt-3 text-sm leading-relaxed text-[#929EB3]">
-            Platform intelijen makroekonomi enterprise untuk analisis inflasi, suku bunga, kurs USD/IDR, komoditas, forecasting ekonometrika, stress testing Monte Carlo, dampak finansial korporasi, dan orkestrasi 12-Agent AI.
-          </p>
-
-          {bootError && (
-            <p id="login-error" className="login-error mt-5" role="status" aria-live="polite">
-              {bootError}
-            </p>
-          )}
-
-          <form className="login-form mt-6" onSubmit={handlePinLogin} aria-labelledby="login-form-title">
-            <h2 id="login-form-title" className="text-sm font-semibold text-[#F2F5FC]">
-              Sign in with your account PIN
-            </h2>
-            <div className="login-field">
-              <label htmlFor="login-email">Account email</label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="username"
-                spellCheck={false}
-                required
-                value={loginEmail}
-                onChange={(event) => setLoginEmail(event.target.value)}
-              />
-            </div>
-            <div className="login-field">
-              <label htmlFor="login-pin">8-digit PIN</label>
-              <input
-                id="login-pin"
-                name="pin"
-                type="password"
-                inputMode="numeric"
-                pattern="[0-9]{8}"
-                autoComplete="current-password"
-                maxLength={8}
-                minLength={8}
-                required
-                value={loginPin}
-                onChange={(event) => setLoginPin(event.target.value)}
-                aria-describedby="login-pin-help"
-              />
-              <p id="login-pin-help" className="login-field-help">
-                Use the PIN you created after verifying your Google account. Repeated failures may temporarily block sign-in.
-              </p>
-            </div>
-            <button type="submit" disabled={pinSigningIn} className="login-submit w-full">
-              {pinSigningIn ? "Verifying..." : "Sign in"}
-            </button>
-          </form>
-
-          <div className="login-divider"><span>or</span></div>
-          <button
-            type="button"
-            disabled={signingIn}
-            onClick={handleGoogleLogin}
-            className="login-google w-full"
-          >
-            {signingIn ? "Connecting..." : "Continue with Google"}
-          </button>
-          <p className="mt-2 text-center text-xs text-[#A4AFC4]">
-            First time or forgot your PIN? Sign in with Google, then choose Manage PIN.
-          </p>
-
-          <div className="login-feature-grid mt-6 grid grid-cols-2 gap-3 text-xs text-[#929EB3]">
-            <div>12 Modul Makro & Finansial Terintegrasi</div>
-            <div>Walk-Forward Forecasting (ARIMA/VAR/Ensemble)</div>
-            <div>Monte Carlo & Macro-to-P&L Reconciliation</div>
-            <div>PostgreSQL Cloud SQL + Local IndexedDB Sync</div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const visibleNavItems = NAV_ITEMS.filter(
     (item) => !item.requiredPermission || user?.permissions.includes(item.requiredPermission)
@@ -780,128 +543,15 @@ export default function App() {
               )}
             </button>
 
-            {/* Sign Out */}
-            <button
-              type="button"
-              onClick={handleManagePin}
-              aria-label="Create or change PIN"
-              title="Create or change PIN"
-              className="rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F2F5FC]"
-            >
-              <KeyRound className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => signOutUser()}
-              aria-label="Keluar sesi"
-              className="rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F15B68]"
-              title="Keluar Sesi"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
           </div>
         </header>
 
         <main className="app-content mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
-          {pinError && !pinFormOpen && (
-            <p className="login-error mb-4" role="status" aria-live="polite">
-              {pinError}
-            </p>
-          )}
-          {pinFormOpen && (
-            <section className="pin-settings-panel mb-5" aria-labelledby="pin-settings-title">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="login-eyebrow text-xs font-medium text-[#22C9A0]">Account security</p>
-                  <h2 id="pin-settings-title" className="mt-1 text-lg font-semibold text-[#F2F5FC]">
-                    Create or change your PIN
-                  </h2>
-                  <p className="mt-1 text-sm text-[#A4AFC4]">
-                    Verified account: {auth.currentUser?.email ?? user?.email}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="mobile-drawer-close"
-                  onClick={() => {
-                    setPinFormOpen(false);
-                    setNewPin("");
-                    setConfirmPin("");
-                    setPinError(null);
-                  }}
-                  aria-label="Close PIN settings"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <form className="pin-settings-form mt-5" onSubmit={handleSavePin} aria-labelledby="pin-settings-title">
-                <div className="login-field">
-                  <label htmlFor="new-pin">New 8-digit PIN</label>
-                  <input
-                    id="new-pin"
-                    name="new-pin"
-                    type="password"
-                    inputMode="numeric"
-                    pattern="[0-9]{8}"
-                    autoComplete="new-password"
-                    maxLength={8}
-                    minLength={8}
-                    required
-                    value={newPin}
-                    onChange={(event) => setNewPin(event.target.value)}
-                    aria-describedby="pin-format-help"
-                  />
-                </div>
-                <div className="login-field">
-                  <label htmlFor="confirm-pin">Confirm new PIN</label>
-                  <input
-                    id="confirm-pin"
-                    name="confirm-pin"
-                    type="password"
-                    inputMode="numeric"
-                    pattern="[0-9]{8}"
-                    autoComplete="new-password"
-                    maxLength={8}
-                    minLength={8}
-                    required
-                    value={confirmPin}
-                    onChange={(event) => setConfirmPin(event.target.value)}
-                    aria-invalid={Boolean(pinError)}
-                    aria-describedby={pinError ? "pin-error" : undefined}
-                  />
-                </div>
-                <p id="pin-format-help" className="login-field-help">
-                  Choose eight digits. Firebase Authentication manages this credential; the app never stores the PIN in plaintext.
-                </p>
-                {pinError && <p id="pin-error" className="login-error" role="status" aria-live="polite">{pinError}</p>}
-                <div className="flex flex-wrap gap-2">
-                  <button type="submit" disabled={pinSaving} className="login-submit px-5">
-                    {pinSaving ? "Saving..." : "Save PIN"}
-                  </button>
-                  <button
-                    type="button"
-                    className="login-cancel px-5"
-                    onClick={() => {
-                      setPinFormOpen(false);
-                      setNewPin("");
-                      setConfirmPin("");
-                      setPinError(null);
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </section>
-          )}
-
           {bootError && (
             <div className="mb-4">
               <ErrorState
                 message={bootError}
-                onRetry={() => idToken && initializeAuthenticatedWorkspace(idToken)}
+                onRetry={() => initializeAuthenticatedWorkspace("")}
               />
             </div>
           )}

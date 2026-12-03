@@ -3,7 +3,7 @@
 ## 1. System Architecture
 - **Frontend SPA:** React 19 + TypeScript + Tailwind CSS v4 (Institutional Dark Theme `#080D17` / `#111827` / `#6578FF` / `#22C9A0`) + Apache ECharts + OpenUI-compatible structured reports.
 - **Local Indexing & Offline Sync:** Dexie.js (`MacroIntelligenceLocalDB`) with incremental `updated_at` cursor synchronization, offline mutation queue, and server-authoritative conflict resolution.
-- **Backend API:** Modular Monolith Express server (`server.ts`, Port 3000) enforcing Firebase Auth ID Token verification and 12-role RBAC permissions.
+- **Backend API:** Modular Monolith Express server (`server.ts`, Port 3000) with direct public workspace access and database-backed application context.
 - **Database:** Cloud SQL PostgreSQL (`asia-southeast1`) managed with Drizzle ORM (`src/db/schema.ts`, 25 relational tables covering Enterprise, Economic Master, Observations/Revisions, Analytics, Forecasting, Scenarios, Finance OS/GL/Exposures, Risk, AI Runs, and Reports).
 - **Quantitative Engines (`src/engines/`):**
   - `economicCalculations.ts`: Centralized formulas with explicit expression, inputs, unit, methodology, and validation status.

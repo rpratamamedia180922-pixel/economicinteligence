@@ -7,10 +7,6 @@ export async function apiFetch<T>(
   queueIfOffline = false
 ): Promise<T> {
   const { idToken, setSyncMeta } = useAppStore.getState();
-  if (!idToken) {
-    throw new Error("Sesi autentikasi belum aktif.");
-  }
-
   const method = (options.method ?? "GET").toUpperCase();
   if (typeof navigator !== "undefined" && !navigator.onLine && queueIfOffline && (method === "POST" || method === "PUT" || method === "PATCH")) {
     await enqueueOfflineMutation(
@@ -24,7 +20,9 @@ export async function apiFetch<T>(
   }
 
   const headers = new Headers(options.headers);
-  headers.set("Authorization", `Bearer ${idToken}`);
+  if (idToken) {
+    headers.set("Authorization", `Bearer ${idToken}`);
+  }
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
