@@ -89,7 +89,7 @@
 }
 
 .sidebar-brand {
-  min-block-size: 5.25rem;
+  min-block-size: 4.5rem;
 }
 
 .sidebar-brand-mark {
@@ -129,7 +129,7 @@
 .login-card {
   container-type: inline-size;
   border-color: rgb(130 145 255 / 0.28);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   background: linear-gradient(145deg, rgb(25 34 53 / 0.98), rgb(14 22 37 / 0.98));
   box-shadow: var(--panel-shadow), var(--panel-highlight);
 }
@@ -156,7 +156,7 @@
 
 .login-feature-grid > div {
   min-block-size: 100%;
-  padding: 0.85rem 1rem;
+  padding: 0.7rem 0.85rem;
   border: 1px solid rgb(148 163 184 / 0.12);
   border-radius: 0.75rem;
   background: rgb(8 13 23 / 0.36);
@@ -164,10 +164,141 @@
 }
 
 .login-submit {
-  min-block-size: 3rem;
+  min-block-size: 2.85rem;
   border: 1px solid rgb(170 180 255 / 0.35);
-  border-radius: 0.8rem;
+  border-radius: 0.7rem;
+  background: #6578FF;
+  color: #F2F5FC;
+  font-size: 0.875rem;
+  font-weight: 650;
   box-shadow: 0 8px 24px rgb(101 120 255 / 0.18);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: #5366EE;
+}
+
+.login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.login-submit:disabled,
+.login-google:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.login-form,
+.pin-settings-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.login-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.login-field label {
+  color: #F2F5FC;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.login-field input {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  border: 1px solid rgb(148 163 184 / 0.32);
+  border-radius: 0.7rem;
+  background: rgb(8 13 23 / 0.58);
+  padding: 0.65rem 0.8rem;
+  color: #F2F5FC;
+  font-size: max(1rem, 1em);
+}
+
+.login-field input:focus-visible {
+  border-color: #AAB4FF;
+}
+
+.login-field-help {
+  color: #A4AFC4;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.login-error {
+  border: 1px solid rgb(255 113 128 / 0.35);
+  border-radius: 0.7rem;
+  background: rgb(255 113 128 / 0.08);
+  padding: 0.7rem 0.85rem;
+  color: #FFC3CA;
+  font-size: 0.85rem;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1.1rem;
+  color: #8291A8;
+  font-size: 0.75rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+  block-size: 1px;
+  flex: 1;
+  background: rgb(148 163 184 / 0.18);
+  content: "";
+}
+
+.login-google,
+.login-cancel {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(148 163 184 / 0.25);
+  border-radius: 0.7rem;
+  background: rgb(8 13 23 / 0.42);
+  color: #E1E7F3;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.login-google:hover,
+.login-cancel:hover {
+  border-color: rgb(170 180 255 / 0.48);
+  background: rgb(26 41 65 / 0.75);
+}
+
+.pin-settings-panel {
+  container-type: inline-size;
+  max-inline-size: 52rem;
+  border: 1px solid rgb(130 145 255 / 0.28);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgb(25 34 53 / 0.98), rgb(14 22 37 / 0.98));
+  padding: clamp(1rem, 3cqi, 1.5rem);
+  box-shadow: var(--panel-shadow), var(--panel-highlight);
+}
+
+.pin-settings-form {
+  max-inline-size: 30rem;
+}
+
+.app-topbar {
+  padding-block: 0.55rem;
+}
+
+.workspace-controls {
+  gap: 0.4rem;
+}
+
+.workspace-controls select,
+.workspace-controls > button {
+  min-block-size: 2.35rem;
 }
 
 .mobile-drawer {
@@ -234,8 +365,9 @@
 }
 
 .app-content {
-  max-inline-size: 100rem;
-  padding-block-end: 3rem;
+  max-inline-size: 112rem;
+  padding-block: 1.25rem 2rem;
+  padding-inline: 1.25rem;
 }
 
 .section-heading {
@@ -255,7 +387,7 @@
 }
 
 .metric-card {
-  min-block-size: 8rem;
+  min-block-size: 7rem;
   transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
@@ -294,10 +426,23 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   }
 
+  .app-content {
+    padding-block: 1rem 1.5rem;
+    padding-inline: 0.85rem;
+  }
+
   .workspace-controls select {
     inline-size: 100%;
     max-inline-size: none;
     min-inline-size: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .workspace-controls select,
+  .workspace-controls > button,
+  .app-search-row > button {
+    min-block-size: 2.75rem;
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
 import {
   Activity,
   AlertTriangle,
@@ -18,6 +18,7 @@ import {
   FileSpreadsheet,
   GitBranch,
   Globe,
+  KeyRound,
   Layers,
   LogOut,
   Menu,
@@ -34,7 +35,14 @@ import {
 } from "lucide-react";
 import { ErrorState, LoadingSkeleton } from "./components/UiPrimitives";
 import { apiFetch } from "./lib/apiClient";
-import { auth, signInWithGoogle, signOutUser } from "./lib/firebase";
+import {
+  auth,
+  getPinAuthErrorMessage,
+  saveAccountPin,
+  signInWithGoogle,
+  signInWithPin,
+  signOutUser,
+} from "./lib/firebase";
 import { SupportedCurrency } from "./lib/formatters";
 import {
   flushOfflineQueue,
@@ -136,6 +144,14 @@ export default function App() {
 
   const [authChecking, setAuthChecking] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
+  const [pinSigningIn, setPinSigningIn] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPin, setLoginPin] = useState("");
+  const [pinFormOpen, setPinFormOpen] = useState(false);
+  const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [pinSaving, setPinSaving] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
   const [bootLoading, setBootLoading] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
@@ -299,6 +315,57 @@ export default function App() {
     }
   };
 
+  const handlePinLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPinSigningIn(true);
+    setBootError(null);
+    try {
+      await signInWithPin(loginEmail, loginPin);
+      setLoginPin("");
+    } catch (err) {
+      setBootError(getPinAuthErrorMessage(err, "sign-in"));
+    } finally {
+      setPinSigningIn(false);
+    }
+  };
+
+  const handleManagePin = async () => {
+    setPinError(null);
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser?.providerData.some((provider) => provider.providerId === "google.com")) {
+        const credential = await signInWithGoogle();
+        const token = await credential.user.getIdToken();
+        setIdToken(token);
+      }
+      setPinFormOpen(true);
+    } catch (err) {
+      setPinError(err instanceof Error ? err.message : "Google verification was cancelled or failed.");
+    }
+  };
+
+  const handleSavePin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPinError(null);
+    if (newPin !== confirmPin) {
+      setPinError("The PIN entries do not match.");
+      return;
+    }
+
+    setPinSaving(true);
+    try {
+      const updatedUser = await saveAccountPin(newPin);
+      setIdToken(await updatedUser.getIdToken(true));
+      setNewPin("");
+      setConfirmPin("");
+      setPinFormOpen(false);
+    } catch (err) {
+      setPinError(err instanceof Error ? err.message : "Unable to save PIN.");
+    } finally {
+      setPinSaving(false);
+    }
+  };
+
   const handleCompanyChange = async (newId: string) => {
     setActiveCompanyId(newId);
     try {
@@ -334,7 +401,7 @@ export default function App() {
   if (!idToken) {
     return (
       <div className="login-screen flex min-h-screen items-center justify-center px-6 py-12">
-        <div className="login-card w-full max-w-xl rounded-lg border border-[#273449] bg-[#111827] p-8">
+        <div className="login-card w-full max-w-xl rounded-lg border border-[#273449] bg-[#111827] p-6 sm:p-8">
           <div className="login-eyebrow text-xs font-medium text-[#22C9A0]">
             Institutional Macroeconomic Terminal · Indonesia & Global
           </div>
@@ -345,27 +412,73 @@ export default function App() {
             Platform intelijen makroekonomi enterprise untuk analisis inflasi, suku bunga, kurs USD/IDR, komoditas, forecasting ekonometrika, stress testing Monte Carlo, dampak finansial korporasi, dan orkestrasi 12-Agent AI.
           </p>
 
-          <div className="login-feature-grid mt-6 grid grid-cols-2 gap-3 border-y border-[#273449] py-4 text-xs text-[#929EB3]">
+          {bootError && (
+            <p id="login-error" className="login-error mt-5" role="status" aria-live="polite">
+              {bootError}
+            </p>
+          )}
+
+          <form className="login-form mt-6" onSubmit={handlePinLogin} aria-labelledby="login-form-title">
+            <h2 id="login-form-title" className="text-sm font-semibold text-[#F2F5FC]">
+              Sign in with your account PIN
+            </h2>
+            <div className="login-field">
+              <label htmlFor="login-email">Account email</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                spellCheck={false}
+                required
+                value={loginEmail}
+                onChange={(event) => setLoginEmail(event.target.value)}
+              />
+            </div>
+            <div className="login-field">
+              <label htmlFor="login-pin">8-digit PIN</label>
+              <input
+                id="login-pin"
+                name="pin"
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]{8}"
+                autoComplete="current-password"
+                maxLength={8}
+                minLength={8}
+                required
+                value={loginPin}
+                onChange={(event) => setLoginPin(event.target.value)}
+                aria-describedby="login-pin-help"
+              />
+              <p id="login-pin-help" className="login-field-help">
+                Use the PIN you created after verifying your Google account. Repeated failures may temporarily block sign-in.
+              </p>
+            </div>
+            <button type="submit" disabled={pinSigningIn} className="login-submit w-full">
+              {pinSigningIn ? "Verifying..." : "Sign in"}
+            </button>
+          </form>
+
+          <div className="login-divider"><span>or</span></div>
+          <button
+            type="button"
+            disabled={signingIn}
+            onClick={handleGoogleLogin}
+            className="login-google w-full"
+          >
+            {signingIn ? "Connecting..." : "Continue with Google"}
+          </button>
+          <p className="mt-2 text-center text-xs text-[#A4AFC4]">
+            First time or forgot your PIN? Sign in with Google, then choose Manage PIN.
+          </p>
+
+          <div className="login-feature-grid mt-6 grid grid-cols-2 gap-3 text-xs text-[#929EB3]">
             <div>12 Modul Makro & Finansial Terintegrasi</div>
             <div>Walk-Forward Forecasting (ARIMA/VAR/Ensemble)</div>
             <div>Monte Carlo & Macro-to-P&L Reconciliation</div>
             <div>PostgreSQL Cloud SQL + Local IndexedDB Sync</div>
           </div>
-
-          {bootError && (
-            <div className="mt-4">
-              <ErrorState message={bootError} />
-            </div>
-          )}
-
-          <button
-            type="button"
-            disabled={signingIn}
-            onClick={handleGoogleLogin}
-            className="login-submit mt-6 w-full rounded-md bg-[#6578FF] px-5 py-3 text-sm font-semibold text-[#F2F5FC] transition-colors hover:bg-[#5366ee] disabled:opacity-50"
-          >
-            {signingIn ? "Menghubungkan Sesi..." : "Masuk dengan Akun Google Enterprise"}
-          </button>
         </div>
       </div>
     );
@@ -459,7 +572,7 @@ export default function App() {
   return (
     <div className="app-shell flex min-h-screen bg-[#080D17] text-[#F2F5FC]">
       {/* Desktop Sidebar (260px) */}
-      <aside inert={mobileMenuOpen} className="desktop-sidebar hidden w-64 shrink-0 flex-col border-r border-[#273449] bg-[#111827] lg:flex">
+      <aside inert={mobileMenuOpen} className="desktop-sidebar hidden w-60 shrink-0 flex-col border-r border-[#273449] bg-[#111827] lg:flex">
         <div className="sidebar-brand flex items-center gap-3 border-b border-[#273449] px-4 py-4">
           <div className="sidebar-brand-mark">
             <Activity className="h-5 w-5" aria-hidden="true" />
@@ -670,6 +783,16 @@ export default function App() {
             {/* Sign Out */}
             <button
               type="button"
+              onClick={handleManagePin}
+              aria-label="Create or change PIN"
+              title="Create or change PIN"
+              className="rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F2F5FC]"
+            >
+              <KeyRound className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => signOutUser()}
               aria-label="Keluar sesi"
               className="rounded border border-[#273449] bg-[#111827] p-1.5 text-[#929EB3] hover:text-[#F15B68]"
@@ -681,6 +804,99 @@ export default function App() {
         </header>
 
         <main className="app-content mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
+          {pinError && !pinFormOpen && (
+            <p className="login-error mb-4" role="status" aria-live="polite">
+              {pinError}
+            </p>
+          )}
+          {pinFormOpen && (
+            <section className="pin-settings-panel mb-5" aria-labelledby="pin-settings-title">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="login-eyebrow text-xs font-medium text-[#22C9A0]">Account security</p>
+                  <h2 id="pin-settings-title" className="mt-1 text-lg font-semibold text-[#F2F5FC]">
+                    Create or change your PIN
+                  </h2>
+                  <p className="mt-1 text-sm text-[#A4AFC4]">
+                    Verified account: {auth.currentUser?.email ?? user?.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="mobile-drawer-close"
+                  onClick={() => {
+                    setPinFormOpen(false);
+                    setNewPin("");
+                    setConfirmPin("");
+                    setPinError(null);
+                  }}
+                  aria-label="Close PIN settings"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <form className="pin-settings-form mt-5" onSubmit={handleSavePin} aria-labelledby="pin-settings-title">
+                <div className="login-field">
+                  <label htmlFor="new-pin">New 8-digit PIN</label>
+                  <input
+                    id="new-pin"
+                    name="new-pin"
+                    type="password"
+                    inputMode="numeric"
+                    pattern="[0-9]{8}"
+                    autoComplete="new-password"
+                    maxLength={8}
+                    minLength={8}
+                    required
+                    value={newPin}
+                    onChange={(event) => setNewPin(event.target.value)}
+                    aria-describedby="pin-format-help"
+                  />
+                </div>
+                <div className="login-field">
+                  <label htmlFor="confirm-pin">Confirm new PIN</label>
+                  <input
+                    id="confirm-pin"
+                    name="confirm-pin"
+                    type="password"
+                    inputMode="numeric"
+                    pattern="[0-9]{8}"
+                    autoComplete="new-password"
+                    maxLength={8}
+                    minLength={8}
+                    required
+                    value={confirmPin}
+                    onChange={(event) => setConfirmPin(event.target.value)}
+                    aria-invalid={Boolean(pinError)}
+                    aria-describedby={pinError ? "pin-error" : undefined}
+                  />
+                </div>
+                <p id="pin-format-help" className="login-field-help">
+                  Choose eight digits. Firebase Authentication manages this credential; the app never stores the PIN in plaintext.
+                </p>
+                {pinError && <p id="pin-error" className="login-error" role="status" aria-live="polite">{pinError}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" disabled={pinSaving} className="login-submit px-5">
+                    {pinSaving ? "Saving..." : "Save PIN"}
+                  </button>
+                  <button
+                    type="button"
+                    className="login-cancel px-5"
+                    onClick={() => {
+                      setPinFormOpen(false);
+                      setNewPin("");
+                      setConfirmPin("");
+                      setPinError(null);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
           {bootError && (
             <div className="mb-4">
               <ErrorState
