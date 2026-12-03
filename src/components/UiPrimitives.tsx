@@ -28,7 +28,7 @@ export function KpiCard({
       ? "text-[#F5B942]"
       : "text-[#929EB3]";
 
-  const baseClass = `w-full text-left rounded-lg border p-4 transition-colors ${
+  const baseClass = `metric-card w-full text-left rounded-lg border p-4 transition-colors ${
     active
       ? "border-[#6578FF] bg-[#192235]"
       : "border-[#273449] bg-[#111827] hover:bg-[#192235]/80"
@@ -62,7 +62,7 @@ export function KpiCard({
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={baseClass}>
+      <button type="button" onClick={onClick} aria-pressed={active} className={baseClass}>
         {content}
       </button>
     );
@@ -80,7 +80,7 @@ export function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#273449] pb-4">
+    <div className="section-heading mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#273449] pb-4">
       <div>
         <h2 className="text-xl font-semibold tracking-tight text-[#F2F5FC]">{title}</h2>
         {subtitle && <p className="mt-1 text-sm text-[#929EB3]">{subtitle}</p>}

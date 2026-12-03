@@ -46,7 +46,7 @@ export function ChartContainer({
   }, [option, loading, error]);
 
   return (
-    <section className="rounded-lg border border-[#273449] bg-[#111827] p-4">
+    <section className="chart-panel rounded-lg border border-[#273449] bg-[#111827] p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>

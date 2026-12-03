@@ -235,7 +235,7 @@ export function ExecutiveOverviewView({
 
       {/* Company Baseline & Direct Action Grid */}
       {activeCompany && (
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
+        <div className="company-panel rounded-lg border border-[#273449] bg-[#111827] p-5">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#273449] pb-3">
             <div>
               <h3 className="text-sm font-semibold text-[#F2F5FC]">
