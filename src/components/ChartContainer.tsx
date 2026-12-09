@@ -10,6 +10,9 @@ interface ChartContainerProps {
   error?: string | null;
   emptyMessage?: string;
   rightSlot?: React.ReactNode;
+  chartLabel?: string;
+  dataTable?: React.ReactNode;
+  className?: string;
 }
 
 export function ChartContainer({
@@ -21,6 +24,9 @@ export function ChartContainer({
   error = null,
   emptyMessage = "Tidak ada observasi untuk periode terpilih.",
   rightSlot,
+  chartLabel,
+  dataTable,
+  className = "",
 }: ChartContainerProps) {
   const chartRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
@@ -46,7 +52,7 @@ export function ChartContainer({
   }, [option, loading, error]);
 
   return (
-    <section className="chart-panel rounded-lg border border-[#273449] bg-[#111827] p-4">
+    <section className={`chart-panel rounded-lg border border-[#273449] bg-[#111827] p-4 ${className}`}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>
@@ -77,7 +83,18 @@ export function ChartContainer({
           {emptyMessage}
         </div>
       ) : (
-        <div ref={chartRef} style={{ height, width: "100%" }} />
+        <div
+          ref={chartRef}
+          style={{ height, width: "100%" }}
+          role="img"
+          aria-label={chartLabel ?? `${title}${subtitle ? `. ${subtitle}` : ""}`}
+        />
+      )}
+      {dataTable && (
+        <details className="chart-data-disclosure">
+          <summary>Lihat data sebagai tabel / View data as a table</summary>
+          {dataTable}
+        </details>
       )}
     </section>
   );
