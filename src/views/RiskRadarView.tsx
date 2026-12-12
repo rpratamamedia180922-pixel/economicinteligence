@@ -112,40 +112,40 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
       {errorMsg && <ErrorState message={errorMsg} />}
 
       {/* Active Alerts */}
-      <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-        <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Peringatan Makro Aktif ({alerts.length})</h3>
+      <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+        <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Peringatan Makro Aktif ({alerts.length})</h3>
         <div className="space-y-3">
           {alerts.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded border border-[#273449] bg-[#080D17]/60 p-3.5"
+              className="flex flex-wrap items-center justify-between gap-4 rounded border border-[#2B3139] bg-[#0B0E11]/60 p-3.5"
             >
               <div>
                 <div className="flex items-center gap-2 text-xs">
                   <span
                     className={`font-semibold uppercase ${
                       a.severity === "high" || a.severity === "critical"
-                        ? "text-[#F15B68]"
+                        ? "text-[#F6465D]"
                         : a.severity === "warning"
-                        ? "text-[#F5B942]"
-                        : "text-[#6578FF]"
+                        ? "text-[#FCD535]"
+                        : "text-[#FCD535]"
                     }`}
                   >
                     {a.severity}
                   </span>
-                  <span className="text-[#929EB3]">·</span>
-                  <span className="font-mono-tabular text-[#929EB3]">{a.indicatorCode}</span>
+                  <span className="text-[#929AA5]">·</span>
+                  <span className="font-mono-tabular text-[#929AA5]">{a.indicatorCode}</span>
                 </div>
-                <div className="mt-1 text-sm font-medium text-[#F2F5FC]">{a.title}</div>
-                <p className="mt-0.5 text-xs text-[#929EB3]">{a.message}</p>
+                <div className="mt-1 text-sm font-medium text-[#EAECEF]">{a.title}</div>
+                <p className="mt-0.5 text-xs text-[#929AA5]">{a.message}</p>
               </div>
               {a.isAcknowledged ? (
-                <span className="text-xs text-[#22C9A0]">Diakui</span>
+                <span className="text-xs text-[#0ECB81]">Diakui</span>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleAcknowledge(a.id)}
-                  className="rounded border border-[#273449] bg-[#192235] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0] whitespace-nowrap"
+                  className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81] whitespace-nowrap"
                 >
                   Tandai Dipantau
                 </button>
@@ -157,10 +157,10 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
 
       {/* Risk Register Table + Add Form */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827] p-4 lg:col-span-8">
-          <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Corporate Macro Risk Register</h3>
+        <div className="overflow-x-auto rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 lg:col-span-8">
+          <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Corporate Macro Risk Register</h3>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] text-[#929EB3]">
+            <thead className="border-b border-[#2B3139] text-[#929AA5]">
               <tr>
                 <th className="py-2 pr-3 font-medium">Kode</th>
                 <th className="py-2 pr-3 font-medium">Risiko & Mitigasi</th>
@@ -169,21 +169,21 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
                 <th className="py-2 font-medium">Pemilik</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/50">
+            <tbody className="divide-y divide-[#2B3139]/50">
               {risks.map((r) => (
                 <tr key={r.id}>
-                  <td className="font-mono-tabular py-2.5 pr-3 text-[#6578FF]">{r.riskCode}</td>
+                  <td className="font-mono-tabular py-2.5 pr-3 text-[#FCD535]">{r.riskCode}</td>
                   <td className="py-2.5 pr-3">
-                    <div className="font-medium text-[#F2F5FC]">{r.title}</div>
-                    <div className="mt-0.5 text-[11px] text-[#929EB3]">{r.mitigationPlan}</div>
+                    <div className="font-medium text-[#EAECEF]">{r.title}</div>
+                    <div className="mt-0.5 text-[11px] text-[#929AA5]">{r.mitigationPlan}</div>
                   </td>
-                  <td className="font-mono-tabular py-2.5 pr-3 text-center font-semibold text-[#F5B942]">
+                  <td className="font-mono-tabular py-2.5 pr-3 text-center font-semibold text-[#FCD535]">
                     {r.likelihoodScore * r.impactScore} ({r.likelihoodScore}×{r.impactScore})
                   </td>
-                  <td className="font-mono-tabular py-2.5 pr-3 text-right font-semibold text-[#F15B68]">
+                  <td className="font-mono-tabular py-2.5 pr-3 text-right font-semibold text-[#F6465D]">
                     {formatCurrencyAmount(Number(r.estimatedEbitdaAtRiskIdr), currency)}
                   </td>
-                  <td className="py-2.5 text-[#929EB3]">{r.ownerRole}</td>
+                  <td className="py-2.5 text-[#929AA5]">{r.ownerRole}</td>
                 </tr>
               ))}
             </tbody>
@@ -192,16 +192,16 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
 
         <form
           onSubmit={handleAddRisk}
-          className="space-y-3 rounded-lg border border-[#273449] bg-[#111827] p-4 lg:col-span-4"
+          className="space-y-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 lg:col-span-4"
         >
-          <h3 className="text-sm font-semibold text-[#F2F5FC]">Tambah Risiko & Action Plan</h3>
+          <h3 className="text-sm font-semibold text-[#EAECEF]">Tambah Risiko & Action Plan</h3>
           <input
             type="text"
             placeholder="Kode Risiko (mis. FX-03)"
             value={riskCode}
             onChange={(e) => setRiskCode(e.target.value)}
             required
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           />
           <input
             type="text"
@@ -209,13 +209,13 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           />
           <div className="grid grid-cols-2 gap-2">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
             >
               <option value="fx">FX / Kurs</option>
               <option value="inflation">Inflasi</option>
@@ -229,11 +229,11 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
               placeholder="EBITDA-at-Risk (Miliar)"
               value={ebitdaAtRiskB}
               onChange={(e) => setEbitdaAtRiskB(Number(e.target.value))}
-              className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+              className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <label className="text-xs text-[#929EB3]">
+            <label className="text-xs text-[#929AA5]">
               Likelihood (1-5)
               <input
                 type="number"
@@ -241,10 +241,10 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
                 max={5}
                 value={likelihood}
                 onChange={(e) => setLikelihood(Number(e.target.value))}
-                className="font-mono-tabular mt-1 w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+                className="font-mono-tabular mt-1 w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
               />
             </label>
-            <label className="text-xs text-[#929EB3]">
+            <label className="text-xs text-[#929AA5]">
               Impact (1-5)
               <input
                 type="number"
@@ -252,7 +252,7 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
                 max={5}
                 value={impact}
                 onChange={(e) => setImpact(Number(e.target.value))}
-                className="font-mono-tabular mt-1 w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+                className="font-mono-tabular mt-1 w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
               />
             </label>
           </div>
@@ -262,18 +262,18 @@ export function RiskRadarView({ onAlertsChanged }: { onAlertsChanged: () => void
             value={mitigation}
             onChange={(e) => setMitigation(e.target.value)}
             required
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           />
           <input
             type="text"
             placeholder="Role Penanggung Jawab"
             value={ownerRole}
             onChange={(e) => setOwnerRole(e.target.value)}
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           />
           <button
             type="submit"
-            className="w-full rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee]"
+            className="w-full rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B]"
           >
             Simpan ke Risk Register
           </button>

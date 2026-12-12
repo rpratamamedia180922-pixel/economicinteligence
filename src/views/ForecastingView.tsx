@@ -159,20 +159,20 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
       ...TERMINAL_CHART_BASE,
       legend: {
         top: 0,
-        textStyle: { color: "#929EB3", fontSize: 11 },
+        textStyle: { color: "#929AA5", fontSize: 11 },
       },
       grid: { top: 40, left: 56, right: 24, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: allDates,
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
         scale: true,
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
       },
       series: [
         {
@@ -215,22 +215,22 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
           name: "Aktual Historis",
           type: "line",
           data: histSeries,
-          lineStyle: { color: "#F2F5FC", width: 2 },
-          itemStyle: { color: "#F2F5FC" },
+          lineStyle: { color: "#EAECEF", width: 2 },
+          itemStyle: { color: "#EAECEF" },
         },
         {
           name: `Forecast (${forecastData.result.modelCode})`,
           type: "line",
           data: predSeries,
-          lineStyle: { color: "#22C9A0", width: 2.5 },
-          itemStyle: { color: "#22C9A0" },
+          lineStyle: { color: "#0ECB81", width: 2.5 },
+          itemStyle: { color: "#0ECB81" },
         },
         {
           name: "Naive Baseline",
           type: "line",
           data: baselineSeries,
-          lineStyle: { color: "#929EB3", width: 1.5, type: "dashed" },
-          itemStyle: { color: "#929EB3" },
+          lineStyle: { color: "#929AA5", width: 1.5, type: "dashed" },
+          itemStyle: { color: "#929AA5" },
         },
       ],
     };
@@ -246,9 +246,9 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
         />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+        <div className="overflow-x-auto rounded-lg border border-[#2B3139] bg-[#1E2329]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] bg-[#192235] text-[#929EB3]">
+            <thead className="border-b border-[#2B3139] bg-[#2B3139] text-[#929AA5]">
               <tr>
                 <th className="px-4 py-3 font-medium">Model</th>
                 <th className="px-4 py-3 font-medium">Family</th>
@@ -258,21 +258,21 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
                 {canApprove && <th className="px-4 py-3 text-right font-medium">Tata Kelola</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/60">
+            <tbody className="divide-y divide-[#2B3139]/60">
               {models.map((m) => (
-                <tr key={m.id} className="hover:bg-[#192235]/40">
-                  <td className="font-mono-tabular px-4 py-3 font-semibold text-[#6578FF]">{m.code}</td>
-                  <td className="px-4 py-3 text-[#F2F5FC]">{m.family}</td>
-                  <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">{m.version}</td>
-                  <td className="px-4 py-3 text-[#929EB3]">{m.description}</td>
+                <tr key={m.id} className="hover:bg-[#2B3139]/40">
+                  <td className="font-mono-tabular px-4 py-3 font-semibold text-[#FCD535]">{m.code}</td>
+                  <td className="px-4 py-3 text-[#EAECEF]">{m.family}</td>
+                  <td className="font-mono-tabular px-4 py-3 text-[#929AA5]">{m.version}</td>
+                  <td className="px-4 py-3 text-[#929AA5]">{m.description}</td>
                   <td className="px-4 py-3">
                     <span
                       className={
                         m.status === "approved"
-                          ? "text-[#22C9A0] font-medium"
+                          ? "text-[#0ECB81] font-medium"
                           : m.status === "candidate"
-                          ? "text-[#F5B942] font-medium"
-                          : "text-[#F15B68] font-medium"
+                          ? "text-[#FCD535] font-medium"
+                          : "text-[#F6465D] font-medium"
                       }
                     >
                       {m.status}
@@ -285,7 +285,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
                         onChange={(e) =>
                           handleUpdateModelStatus(m.code, e.target.value as "approved" | "candidate" | "deprecated")
                         }
-                        className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1 text-xs text-[#F2F5FC]"
+                        className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1 text-xs text-[#EAECEF]"
                       >
                         <option value="approved">approved</option>
                         <option value="candidate">candidate</option>
@@ -299,11 +299,11 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
           </table>
         </div>
 
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-          <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Audit Log Eksekusi Forecast</h3>
+        <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+          <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Audit Log Eksekusi Forecast</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] text-[#929EB3]">
+              <thead className="border-b border-[#2B3139] text-[#929AA5]">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Model</th>
                   <th className="py-2 pr-3 font-medium">Training Window</th>
@@ -313,15 +313,15 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
                   <th className="py-2 text-right font-medium">Skill vs Baseline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/50">
+              <tbody className="divide-y divide-[#2B3139]/50">
                 {recentRuns.map((r) => (
                   <tr key={r.id}>
-                    <td className="font-mono-tabular py-2 pr-3 text-[#F2F5FC]">{r.modelCode} ({r.modelVersion})</td>
-                    <td className="font-mono-tabular py-2 pr-3 text-[#929EB3]">{r.trainingStart} → {r.trainingEnd}</td>
-                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#F2F5FC]">{r.horizonSteps}</td>
-                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#22C9A0]">{formatNumber(r.metricsJson.rmse)}</td>
-                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#F2F5FC]">{formatNumber(r.metricsJson.mape)}%</td>
-                    <td className="font-mono-tabular py-2 text-right text-[#6578FF]">{formatNumber(r.metricsJson.skillVsBaselinePct)}%</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-[#EAECEF]">{r.modelCode} ({r.modelVersion})</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-[#929AA5]">{r.trainingStart} → {r.trainingEnd}</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#EAECEF]">{r.horizonSteps}</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#0ECB81]">{formatNumber(r.metricsJson.rmse)}</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-right text-[#EAECEF]">{formatNumber(r.metricsJson.mape)}%</td>
+                    <td className="font-mono-tabular py-2 text-right text-[#FCD535]">{formatNumber(r.metricsJson.skillVsBaselinePct)}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -342,13 +342,13 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
       {errorMsg && <ErrorState message={errorMsg} />}
 
       {/* Controls */}
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 sm:grid-cols-4">
         <div>
-          <label className="mb-1 block text-xs text-[#929EB3]">Indikator Target</label>
+          <label className="mb-1 block text-xs text-[#929AA5]">Indikator Target</label>
           <select
             value={selectedIndicator}
             onChange={(e) => setSelectedIndicator(e.target.value)}
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           >
             {indicators.map((ind) => (
               <option key={ind.code} value={ind.code}>
@@ -359,11 +359,11 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
         </div>
 
         <div>
-          <label className="mb-1 block text-xs text-[#929EB3]">Model Ekonometrika</label>
+          <label className="mb-1 block text-xs text-[#929AA5]">Model Ekonometrika</label>
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           >
             {["Ensemble", "ARIMA", "SARIMA", "VAR", "GARCH", "StateSpace", "ML_Ridge"].map((m) => (
               <option key={m} value={m}>
@@ -374,11 +374,11 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
         </div>
 
         <div>
-          <label className="mb-1 block text-xs text-[#929EB3]">Horizon Proyeksi (Periode)</label>
+          <label className="mb-1 block text-xs text-[#929AA5]">Horizon Proyeksi (Periode)</label>
           <select
             value={horizon}
             onChange={(e) => setHorizon(Number(e.target.value))}
-            className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           >
             {[3, 6, 9, 12, 18].map((h) => (
               <option key={h} value={h}>
@@ -393,7 +393,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
             type="button"
             disabled={running}
             onClick={handleRunForecast}
-            className="w-full rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50 whitespace-nowrap"
+            className="w-full rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50 whitespace-nowrap"
           >
             {running ? "Menghitung Backtest..." : "Jalankan Forecast & Backtest"}
           </button>

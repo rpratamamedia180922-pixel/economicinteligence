@@ -304,16 +304,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const quadrantOption: echarts.EChartsCoreOption | null = cycHist.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          tooltip: { trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC" } },
-          xAxis: { name: "PDB YoY (%)", type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { name: "Inflasi IHK (%)", type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
+          tooltip: { trigger: "item", backgroundColor: "#2B3139", borderColor: "#2B3139", textStyle: { color: "#EAECEF" } },
+          xAxis: { name: "PDB YoY (%)", type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { name: "Inflasi IHK (%)", type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
           series: [
             {
               name: "Trajektori Makro",
               type: "scatter",
               symbolSize: 11,
               data: cycHist.map((c: any) => [c.gdpGrowth, c.cpiInflation, c.date, c.phase]),
-              itemStyle: { color: "#22C9A0" },
+              itemStyle: { color: "#0ECB81" },
             },
           ],
         }
@@ -323,9 +323,9 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const rollOption: echarts.EChartsCoreOption | null = rollSeries.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          xAxis: { type: "category", data: rollSeries.map((r: any) => r.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "value", min: -1, max: 1, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          series: [{ name: "Rolling r (FX_USD_IDR vs IDN_PPI_YOY)", type: "line", data: rollSeries.map((r: any) => r.r), lineStyle: { color: "#6578FF", width: 2.5 } }],
+          xAxis: { type: "category", data: rollSeries.map((r: any) => r.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "value", min: -1, max: 1, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          series: [{ name: "Rolling r (FX_USD_IDR vs IDN_PPI_YOY)", type: "line", data: rollSeries.map((r: any) => r.r), lineStyle: { color: "#FCD535", width: 2.5 } }],
         }
       : null;
 
@@ -335,7 +335,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           title="Economic Analytics & Research Intelligence Overview"
           subtitle="Pusat analitik ekonometrika institusional (P4.01–P4.10) dengan pelacakan rezim riil, korelasi, transmisi 16-pos keuangan & narasi 5-level."
           actions={
-            <button type="button" onClick={loadOverview} className="rounded border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs text-[#929EB3] hover:text-[#F2F5FC]">
+            <button type="button" onClick={loadOverview} className="rounded border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs text-[#929AA5] hover:text-[#EAECEF]">
               Segarkan Analitik
             </button>
           }
@@ -385,19 +385,19 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs lg:col-span-2">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs lg:col-span-2">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-semibold text-[#F2F5FC]">Ringkasan Narasi 5-Level & Sinyal Finansial (16 Pos)</span>
-                  <button type="button" onClick={() => setActiveNav("p4_narrative")} className="text-[#6578FF] hover:underline">Buka Narasi Lengkap</button>
+                  <span className="font-semibold text-[#EAECEF]">Ringkasan Narasi 5-Level & Sinyal Finansial (16 Pos)</span>
+                  <button type="button" onClick={() => setActiveNav("p4_narrative")} className="text-[#FCD535] hover:underline">Buka Narasi Lengkap</button>
                 </div>
-                <p className="text-[#D7E0F1]">{overview.fiveLevelNarrative?.level1Descriptive?.narrative}</p>
-                <p className="mt-2 text-[#929EB3]">{overview.fiveLevelNarrative?.level5Prescriptive?.narrative}</p>
+                <p className="text-[#EAECEF]">{overview.fiveLevelNarrative?.level1Descriptive?.narrative}</p>
+                <p className="mt-2 text-[#929AA5]">{overview.fiveLevelNarrative?.level5Prescriptive?.narrative}</p>
                 {overview.financial16?.lines && (
-                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#273449] pt-3 sm:grid-cols-4">
+                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#2B3139] pt-3 sm:grid-cols-4">
                     {overview.financial16.lines.slice(0, 4).map((l: any) => (
-                      <div key={l.lineItem} className="rounded bg-[#080D17] p-2">
-                        <div className="text-[10px] text-[#929EB3]">{l.lineItem}</div>
-                        <div className="font-mono-tabular mt-0.5 font-semibold text-[#F2F5FC]">
+                      <div key={l.lineItem} className="rounded bg-[#0B0E11] p-2">
+                        <div className="text-[10px] text-[#929AA5]">{l.lineItem}</div>
+                        <div className="font-mono-tabular mt-0.5 font-semibold text-[#EAECEF]">
                           {l.unit === "%" ? `${l.forecastAnalytical}%` : formatCurrencyIdr(l.forecastAnalytical)}
                         </div>
                       </div>
@@ -406,20 +406,20 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 )}
               </div>
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs">
-                <div className="mb-2 font-semibold text-[#F2F5FC]">Background Analytics Jobs</div>
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs">
+                <div className="mb-2 font-semibold text-[#EAECEF]">Background Analytics Jobs</div>
                 <div className="space-y-2">
                   {(overview.recentJobs ?? []).length === 0 ? (
-                    <div className="text-[#929EB3]">Belum ada background job terekam. Jalankan modul P4.01–P4.10.</div>
+                    <div className="text-[#929AA5]">Belum ada background job terekam. Jalankan modul P4.01–P4.10.</div>
                   ) : (
                     overview.recentJobs.slice(0, 5).map((j: any) => (
-                      <div key={j.id} className="flex items-center justify-between rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5">
+                      <div key={j.id} className="flex items-center justify-between rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5">
                         <div>
-                          <div className="font-semibold text-[#F2F5FC]">{j.moduleCode} · {j.jobType}</div>
-                          <div className="font-mono-tabular text-[10px] text-[#22C9A0]">{j.status} ({j.progressPct}%)</div>
+                          <div className="font-semibold text-[#EAECEF]">{j.moduleCode} · {j.jobType}</div>
+                          <div className="font-mono-tabular text-[10px] text-[#0ECB81]">{j.status} ({j.progressPct}%)</div>
                         </div>
                         {j.status === "running" && (
-                          <button type="button" onClick={() => handleCancelJob(j.id)} className="rounded border border-[#F15B68]/50 px-2 py-0.5 text-[10px] text-[#F15B68]">
+                          <button type="button" onClick={() => handleCancelJob(j.id)} className="rounded border border-[#F6465D]/50 px-2 py-0.5 text-[10px] text-[#F6465D]">
                             Batal
                           </button>
                         )}
@@ -443,15 +443,15 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const p401Option: echarts.EChartsCoreOption | null = sOut.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          legend: { data: [`Raw (${calcResult.originalUnit})`, `Transformed (${calcResult.unit})`], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-          xAxis: { type: "category", data: sOut.map((p: any) => p.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
+          legend: { data: [`Raw (${calcResult.originalUnit})`, `Transformed (${calcResult.unit})`], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+          xAxis: { type: "category", data: sOut.map((p: any) => p.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
           yAxis: [
-            { type: "value", name: calcResult.originalUnit, scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-            { type: "value", name: calcResult.unit, scale: true, splitLine: { show: false }, axisLabel: { color: "#22C9A0", fontSize: 10 } },
+            { type: "value", name: calcResult.originalUnit, scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+            { type: "value", name: calcResult.unit, scale: true, splitLine: { show: false }, axisLabel: { color: "#0ECB81", fontSize: 10 } },
           ],
           series: [
-            { name: `Raw (${calcResult.originalUnit})`, type: "line", data: sOut.map((p: any) => p.rawValue), lineStyle: { color: "#6578FF", width: 2 }, yAxisIndex: 0 },
-            { name: `Transformed (${calcResult.unit})`, type: "line", data: sOut.map((p: any) => p.transformedValue), lineStyle: { color: "#22C9A0", width: 2.5 }, yAxisIndex: 1 },
+            { name: `Raw (${calcResult.originalUnit})`, type: "line", data: sOut.map((p: any) => p.rawValue), lineStyle: { color: "#FCD535", width: 2 }, yAxisIndex: 0 },
+            { name: `Transformed (${calcResult.unit})`, type: "line", data: sOut.map((p: any) => p.transformedValue), lineStyle: { color: "#0ECB81", width: 2.5 }, yAxisIndex: 1 },
           ],
         }
       : null;
@@ -461,29 +461,29 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.01 Indicator Calculation Engine" subtitle="23 metode pertumbuhan, inflasi, rebasing indeks, Fisher real rates & transformasi statistik dengan audit kualitas data." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs md:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs md:grid-cols-5">
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator Utama</label>
-            <select value={calcInd} onChange={(e) => setCalcInd(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator Utama</label>
+            <select value={calcInd} onChange={(e) => setCalcInd(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator Pembanding / Deflator</label>
-            <select value={calcSecInd} onChange={(e) => setCalcSecInd(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator Pembanding / Deflator</label>
+            <select value={calcSecInd} onChange={(e) => setCalcSecInd(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               <option value="">Otomatis / Tidak Ada</option>
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Formula / Transformasi (P4.01)</label>
-            <select value={calcMethod} onChange={(e) => setCalcMethod(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Formula / Transformasi (P4.01)</label>
+            <select value={calcMethod} onChange={(e) => setCalcMethod(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               {P401_METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
           </div>
           <div className="flex items-end gap-2">
-            <input type="number" min={2} max={24} value={calcWin} onChange={(e) => setCalcWin(Number(e.target.value))} title="Rolling Window" className="font-mono-tabular w-16 rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]" />
-            <button type="button" onClick={runP401} disabled={loading} className="flex-1 rounded bg-[#6578FF] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+            <input type="number" min={2} max={24} value={calcWin} onChange={(e) => setCalcWin(Number(e.target.value))} title="Rolling Window" className="font-mono-tabular w-16 rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]" />
+            <button type="button" onClick={runP401} disabled={loading} className="flex-1 rounded bg-[#FCD535] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
               Hitung
             </button>
           </div>
@@ -503,14 +503,14 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 </div>
                 <ChartContainer title={`${calcResult.indicatorCode} — Raw vs ${calcResult.method}`} subtitle={calcResult.narrativeSummary} option={p401Option} height={290} />
                 {(calcResult.caveats?.length ?? 0) > 0 && (
-                  <div className="rounded border border-[#F5B942]/40 bg-[#080D17] p-3 text-xs text-[#F5B942]">
+                  <div className="rounded border border-[#FCD535]/40 bg-[#0B0E11] p-3 text-xs text-[#FCD535]">
                     {calcResult.caveats.join(" ")}
                   </div>
                 )}
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
-          analyticsContent={<div className="text-xs text-[#D7E0F1]">{calcResult?.narrativeSummary ?? "—"}</div>}
+          analyticsContent={<div className="text-xs text-[#EAECEF]">{calcResult?.narrativeSummary ?? "—"}</div>}
           dataRows={sOut}
           chartTitle={`Transformasi ${calcInd} (${calcMethod})`}
           chartSubtitle={`Satuan Output: ${calcResult?.unit ?? "—"}`}
@@ -546,16 +546,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const heatOption: echarts.EChartsCoreOption | null = mCodes.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          tooltip: { trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC" } },
+          tooltip: { trigger: "item", backgroundColor: "#2B3139", borderColor: "#2B3139", textStyle: { color: "#EAECEF" } },
           grid: { top: 20, left: 105, right: 30, bottom: 45 },
-          xAxis: { type: "category", data: mCodes, axisLabel: { color: "#929EB3", fontSize: 10, rotate: 20 } },
-          yAxis: { type: "category", data: mCodes, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          visualMap: { min: -1, max: 1, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#F15B68", "#192235", "#22C9A0"] }, textStyle: { color: "#929EB3", fontSize: 10 } },
+          xAxis: { type: "category", data: mCodes, axisLabel: { color: "#929AA5", fontSize: 10, rotate: 20 } },
+          yAxis: { type: "category", data: mCodes, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          visualMap: { min: -1, max: 1, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#F6465D", "#2B3139", "#0ECB81"] }, textStyle: { color: "#929AA5", fontSize: 10 } },
           series: [{
             name: "Correlation r",
             type: "heatmap",
             data: matrix.map((cell) => [mCodes.indexOf(cell.xCode), mCodes.indexOf(cell.yCode), cell.r]),
-            label: { show: true, fontSize: 10, color: "#F2F5FC" },
+            label: { show: true, fontSize: 10, color: "#EAECEF" },
           }],
         }
       : null;
@@ -563,10 +563,10 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const scatterOption: echarts.EChartsCoreOption | null = cr?.scatterPairs?.length
       ? {
           ...TERMINAL_CHART_BASE,
-          tooltip: { trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC" } },
-          xAxis: { name: corrPrim, type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { name: corrSec, type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          series: [{ type: "scatter", data: cr.scatterPairs.map((p: any) => [p.x, p.y]), itemStyle: { color: "#6578FF" }, symbolSize: 9 }],
+          tooltip: { trigger: "item", backgroundColor: "#2B3139", borderColor: "#2B3139", textStyle: { color: "#EAECEF" } },
+          xAxis: { name: corrPrim, type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { name: corrSec, type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          series: [{ type: "scatter", data: cr.scatterPairs.map((p: any) => [p.x, p.y]), itemStyle: { color: "#FCD535" }, symbolSize: 9 }],
         }
       : null;
 
@@ -575,41 +575,41 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.02 Economic Correlation Analysis" subtitle="Pearson, Spearman rank, Kendall Tau-b, Partial Correlation, Rolling Stability, Cross-Correlation Lag & anti-spurious First Difference." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs md:grid-cols-6">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs md:grid-cols-6">
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator X</label>
-            <select value={corrPrim} onChange={(e) => setCorrPrim(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator X</label>
+            <select value={corrPrim} onChange={(e) => setCorrPrim(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator Y</label>
-            <select value={corrSec} onChange={(e) => setCorrSec(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator Y</label>
+            <select value={corrSec} onChange={(e) => setCorrSec(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Kontrol (Partial)</label>
-            <select value={corrCtrl} onChange={(e) => setCorrCtrl(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Kontrol (Partial)</label>
+            <select value={corrCtrl} onChange={(e) => setCorrCtrl(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
               <option value="">Tanpa Kontrol</option>
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Lag (-6..+6) / Win</label>
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Lag (-6..+6) / Win</label>
             <div className="flex gap-1">
-              <input type="number" min={-6} max={6} value={corrLag} onChange={(e) => setCorrLag(Number(e.target.value))} className="font-mono-tabular w-1/2 rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]" />
-              <input type="number" min={4} max={12} value={corrWin} onChange={(e) => setCorrWin(Number(e.target.value))} className="font-mono-tabular w-1/2 rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]" />
+              <input type="number" min={-6} max={6} value={corrLag} onChange={(e) => setCorrLag(Number(e.target.value))} className="font-mono-tabular w-1/2 rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]" />
+              <input type="number" min={4} max={12} value={corrWin} onChange={(e) => setCorrWin(Number(e.target.value))} className="font-mono-tabular w-1/2 rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]" />
             </div>
           </div>
           <div className="flex items-end">
-            <label className="flex cursor-pointer items-center gap-2 rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[11px] text-[#F2F5FC]">
+            <label className="flex cursor-pointer items-center gap-2 rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[11px] text-[#EAECEF]">
               <input type="checkbox" checked={corrDiff} onChange={(e) => setCorrDiff(e.target.checked)} />
               First-Difference (Anti-Spurious)
             </label>
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={runP402} disabled={loading} className="w-full rounded bg-[#6578FF] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+            <button type="button" onClick={runP402} disabled={loading} className="w-full rounded bg-[#FCD535] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
               Hitung Korelasi
             </button>
           </div>
@@ -631,16 +631,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                   <ChartContainer title="Correlation Matrix Heatmap (6 Indikator Inti)" subtitle="Diselaraskan secara sinkron" option={heatOption} height={300} />
                   <ChartContainer title={`Scatter Plot: ${corrPrim} vs ${corrSec}`} subtitle={cr.spuriousWarning} option={scatterOption} height={300} />
                 </div>
-                <p className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs text-[#D7E0F1]">{cr.narrative}</p>
+                <p className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs text-[#EAECEF]">{cr.narrative}</p>
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
           analyticsContent={
             <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
               {(cr?.crossCorrelation ?? []).map((cc: any) => (
-                <div key={cc.lag} className="rounded border border-[#273449] bg-[#080D17] p-2.5">
-                  <div className="text-[#929EB3]">Lag {cc.lag} Periode</div>
-                  <div className="font-mono-tabular mt-1 font-bold text-[#F2F5FC]">r = {cc.r}</div>
+                <div key={cc.lag} className="rounded border border-[#2B3139] bg-[#0B0E11] p-2.5">
+                  <div className="text-[#929AA5]">Lag {cc.lag} Periode</div>
+                  <div className="font-mono-tabular mt-1 font-bold text-[#EAECEF]">r = {cc.r}</div>
                 </div>
               ))}
             </div>
@@ -677,9 +677,9 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const distOption: echarts.EChartsCoreOption | null = bins.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          xAxis: { type: "category", data: bins.map((b: any) => b.rangeLabel), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "value", splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          series: [{ name: "Frekuensi", type: "bar", data: bins.map((b: any) => b.count), itemStyle: { color: "#6578FF" } }],
+          xAxis: { type: "category", data: bins.map((b: any) => b.rangeLabel), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "value", splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          series: [{ name: "Frekuensi", type: "bar", data: bins.map((b: any) => b.count), itemStyle: { color: "#FCD535" } }],
         }
       : null;
 
@@ -687,12 +687,12 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const regOption: echarts.EChartsCoreOption | null = regPts.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          legend: { data: ["Actual", "Fitted"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-          xAxis: { type: "category", data: regPts.map((p: any) => p.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
+          legend: { data: ["Actual", "Fitted"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+          xAxis: { type: "category", data: regPts.map((p: any) => p.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
           series: [
-            { name: "Actual", type: "line", data: regPts.map((p: any) => p.actual), lineStyle: { color: "#22C9A0", width: 2.5 } },
-            { name: "Fitted", type: "line", data: regPts.map((p: any) => p.predicted), lineStyle: { color: "#F5B942", width: 2, type: "dashed" } },
+            { name: "Actual", type: "line", data: regPts.map((p: any) => p.actual), lineStyle: { color: "#0ECB81", width: 2.5 } },
+            { name: "Fitted", type: "line", data: regPts.map((p: any) => p.predicted), lineStyle: { color: "#FCD535", width: 2, type: "dashed" } },
           ],
         }
       : null;
@@ -710,30 +710,30 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.03 Statistical Analysis & Regression Engine" subtitle="Statistik deskriptif, uji normalitas/stasioneritas (ADF, KPSS, JB, Shapiro, Ljung-Box) & 8 model regresi + diagnostik (DW, BP, VIF)." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-4 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs lg:grid-cols-2">
-          <div className="space-y-2 border-b border-[#273449] pb-3 lg:border-b-0 lg:border-r lg:pr-4 lg:pb-0">
-            <div className="font-semibold text-[#F2F5FC]">Statistik Deskriptif & 14 Uji Hipotesis</div>
+        <div className="mb-4 grid grid-cols-1 gap-4 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs lg:grid-cols-2">
+          <div className="space-y-2 border-b border-[#2B3139] pb-3 lg:border-b-0 lg:border-r lg:pr-4 lg:pb-0">
+            <div className="font-semibold text-[#EAECEF]">Statistik Deskriptif & 14 Uji Hipotesis</div>
             <div className="grid grid-cols-3 gap-2">
-              <select value={statInd} onChange={(e) => setStatInd(e.target.value)} className="rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+              <select value={statInd} onChange={(e) => setStatInd(e.target.value)} className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
                 {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={statSecInd} onChange={(e) => setStatSecInd(e.target.value)} className="rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+              <select value={statSecInd} onChange={(e) => setStatSecInd(e.target.value)} className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
                 <option value="">2-Sample (Opsional)</option>
                 {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <button type="button" onClick={runP403Stats} className="rounded bg-[#22C9A0] px-3 py-1.5 font-semibold text-[#080D17] hover:bg-[#1db38d]">
+              <button type="button" onClick={runP403Stats} className="rounded bg-[#0ECB81] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#0CA96B]">
                 Uji Statistik
               </button>
             </div>
           </div>
 
           <div className="space-y-2">
-            <div className="font-semibold text-[#F2F5FC]">Pemodelan Regresi (8 Keluarga Model)</div>
+            <div className="font-semibold text-[#EAECEF]">Pemodelan Regresi (8 Keluarga Model)</div>
             <div className="grid grid-cols-4 gap-2">
-              <select value={regTarget} onChange={(e) => setRegTarget(e.target.value)} className="rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+              <select value={regTarget} onChange={(e) => setRegTarget(e.target.value)} className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
                 {indicatorCodes.map((c) => <option key={c} value={c}>Y: {c}</option>)}
               </select>
-              <select value={regType} onChange={(e) => setRegType(e.target.value)} className="col-span-2 rounded border border-[#273449] bg-[#080D17] px-2 py-1.5 text-[#F2F5FC]">
+              <select value={regType} onChange={(e) => setRegType(e.target.value)} className="col-span-2 rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1.5 text-[#EAECEF]">
                 <option value="simple_ols">Simple Linear OLS</option>
                 <option value="multiple_ols">Multiple OLS</option>
                 <option value="polynomial">Polynomial (Quadratic)</option>
@@ -743,27 +743,27 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 <option value="quantile">Quantile Regression (IRLS)</option>
                 <option value="robust">Robust Regression (Huber)</option>
               </select>
-              <button type="button" onClick={runP403Regression} className="rounded bg-[#6578FF] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+              <button type="button" onClick={runP403Regression} className="rounded bg-[#FCD535] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
                 Estimasi
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-[#929EB3]">Prediktor X:</span>
+              <span className="text-[11px] text-[#929AA5]">Prediktor X:</span>
               {indicatorCodes.filter((c) => c !== regTarget).slice(0, 7).map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => togglePred(c)}
-                  className={`rounded px-2 py-0.5 text-[10px] ${regPreds.includes(c) ? "bg-[#6578FF] text-[#F2F5FC]" : "border border-[#273449] bg-[#080D17] text-[#929EB3]"}`}
+                  className={`rounded px-2 py-0.5 text-[10px] ${regPreds.includes(c) ? "bg-[#FCD535] text-[#181A20]" : "border border-[#2B3139] bg-[#0B0E11] text-[#929AA5]"}`}
                 >
                   {c}
                 </button>
               ))}
               {(regType === "ridge" || regType === "lasso" || regType === "elastic_net") && (
-                <input type="number" step="0.1" value={regAlpha} onChange={(e) => setRegAlpha(Number(e.target.value))} title="Alpha penalty" className="font-mono-tabular w-16 rounded border border-[#273449] bg-[#080D17] px-1.5 py-0.5 text-[10px] text-[#F2F5FC]" />
+                <input type="number" step="0.1" value={regAlpha} onChange={(e) => setRegAlpha(Number(e.target.value))} title="Alpha penalty" className="font-mono-tabular w-16 rounded border border-[#2B3139] bg-[#0B0E11] px-1.5 py-0.5 text-[10px] text-[#EAECEF]" />
               )}
               {regType === "quantile" && (
-                <input type="number" step="0.1" min={0.1} max={0.9} value={regTau} onChange={(e) => setRegTau(Number(e.target.value))} title="Quantile tau" className="font-mono-tabular w-16 rounded border border-[#273449] bg-[#080D17] px-1.5 py-0.5 text-[10px] text-[#F2F5FC]" />
+                <input type="number" step="0.1" min={0.1} max={0.9} value={regTau} onChange={(e) => setRegTau(Number(e.target.value))} title="Quantile tau" className="font-mono-tabular w-16 rounded border border-[#2B3139] bg-[#0B0E11] px-1.5 py-0.5 text-[10px] text-[#EAECEF]" />
               )}
             </div>
           </div>
@@ -785,16 +785,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                   <ChartContainer title={`Histogram Distribusi: ${statInd}`} subtitle={`Skewness ${statResult.descriptive.skewness} · Excess Kurtosis ${statResult.descriptive.kurtosisExcess}`} option={distOption} height={270} />
                   <ChartContainer title={`Fitted vs Actual (${regTarget})`} subtitle={regResult.observationPeriod} option={regOption} height={270} />
                 </div>
-                <p className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs text-[#D7E0F1]">{regResult.economicInterpretation}</p>
+                <p className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs text-[#EAECEF]">{regResult.economicInterpretation}</p>
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
           analyticsContent={
             regResult && statResult ? (
               <div className="space-y-4 text-xs">
-                <div className="overflow-x-auto rounded border border-[#273449]">
+                <div className="overflow-x-auto rounded border border-[#2B3139]">
                   <table className="w-full text-left">
-                    <thead className="bg-[#192235] text-[#929EB3]">
+                    <thead className="bg-[#2B3139] text-[#929AA5]">
                       <tr>
                         <th className="px-3 py-2">Variabel</th>
                         <th className="px-3 py-2 text-right">Estimate (Beta)</th>
@@ -805,26 +805,26 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                         <th className="px-3 py-2 text-right">VIF</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+                    <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                       {regResult.coefficients.map((c: any) => (
                         <tr key={c.variable}>
-                          <td className="px-3 py-2 font-semibold text-[#F2F5FC]">{c.variable}</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#22C9A0]">{c.estimate}</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#929EB3]">{c.stdError}</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{c.tStat}</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#F5B942]">{c.pValue}</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#929EB3]">[{c.ci95Low}, {c.ci95High}]</td>
-                          <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{c.vif}</td>
+                          <td className="px-3 py-2 font-semibold text-[#EAECEF]">{c.variable}</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#0ECB81]">{c.estimate}</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#929AA5]">{c.stdError}</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{c.tStat}</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#FCD535]">{c.pValue}</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#929AA5]">[{c.ci95Low}, {c.ci95High}]</td>
+                          <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{c.vif}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-2.5"><div className="text-[#929EB3]">Jarque-Bera Normality</div><div className="font-mono-tabular mt-1 font-semibold text-[#F2F5FC]">JB={statResult.tests.jarqueBera.statistic} (p={statResult.tests.jarqueBera.pValue})</div></div>
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-2.5"><div className="text-[#929EB3]">Shapiro-Wilk Approx</div><div className="font-mono-tabular mt-1 font-semibold text-[#F2F5FC]">W={statResult.tests.shapiroWilkApprox.W}</div></div>
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-2.5"><div className="text-[#929EB3]">KPSS Stationarity</div><div className="font-mono-tabular mt-1 font-semibold text-[#F2F5FC]">LM={statResult.tests.kpssStationarity.lmStat} ({statResult.tests.kpssStationarity.isStationary ? "Stasioner" : "Tren"})</div></div>
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-2.5"><div className="text-[#929EB3]">Ljung-Box Q(1)</div><div className="font-mono-tabular mt-1 font-semibold text-[#F2F5FC]">Q={statResult.tests.ljungBoxLag1.qStat} (p={statResult.tests.ljungBoxLag1.pValue})</div></div>
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-2.5"><div className="text-[#929AA5]">Jarque-Bera Normality</div><div className="font-mono-tabular mt-1 font-semibold text-[#EAECEF]">JB={statResult.tests.jarqueBera.statistic} (p={statResult.tests.jarqueBera.pValue})</div></div>
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-2.5"><div className="text-[#929AA5]">Shapiro-Wilk Approx</div><div className="font-mono-tabular mt-1 font-semibold text-[#EAECEF]">W={statResult.tests.shapiroWilkApprox.W}</div></div>
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-2.5"><div className="text-[#929AA5]">KPSS Stationarity</div><div className="font-mono-tabular mt-1 font-semibold text-[#EAECEF]">LM={statResult.tests.kpssStationarity.lmStat} ({statResult.tests.kpssStationarity.isStationary ? "Stasioner" : "Tren"})</div></div>
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-2.5"><div className="text-[#929AA5]">Ljung-Box Q(1)</div><div className="font-mono-tabular mt-1 font-semibold text-[#EAECEF]">Q={statResult.tests.ljungBoxLag1.qStat} (p={statResult.tests.ljungBoxLag1.pValue})</div></div>
                 </div>
               </div>
             ) : null
@@ -864,16 +864,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
     const cycOption: echarts.EChartsCoreOption | null = cycHist.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          legend: { data: ["Momentum Composite", "PMI Manufaktur", "GDP YoY (%)"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-          xAxis: { type: "category", data: cycHist.map((c: any) => c.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
+          legend: { data: ["Momentum Composite", "PMI Manufaktur", "GDP YoY (%)"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+          xAxis: { type: "category", data: cycHist.map((c: any) => c.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
           yAxis: [
-            { type: "value", name: "Momentum / GDP", splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-            { type: "value", name: "PMI", scale: true, splitLine: { show: false }, axisLabel: { color: "#F5B942", fontSize: 10 } },
+            { type: "value", name: "Momentum / GDP", splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+            { type: "value", name: "PMI", scale: true, splitLine: { show: false }, axisLabel: { color: "#FCD535", fontSize: 10 } },
           ],
           series: [
-            { name: "Momentum Composite", type: "bar", data: cycHist.map((c: any) => c.momentumScore), itemStyle: { color: "#6578FF" } },
-            { name: "GDP YoY (%)", type: "line", data: cycHist.map((c: any) => c.gdpGrowth), lineStyle: { color: "#22C9A0", width: 2.5 } },
-            { name: "PMI Manufaktur", type: "line", yAxisIndex: 1, data: cycHist.map((c: any) => c.pmi), lineStyle: { color: "#F5B942", width: 2 } },
+            { name: "Momentum Composite", type: "bar", data: cycHist.map((c: any) => c.momentumScore), itemStyle: { color: "#FCD535" } },
+            { name: "GDP YoY (%)", type: "line", data: cycHist.map((c: any) => c.gdpGrowth), lineStyle: { color: "#0ECB81", width: 2.5 } },
+            { name: "PMI Manufaktur", type: "line", yAxisIndex: 1, data: cycHist.map((c: any) => c.pmi), lineStyle: { color: "#FCD535", width: 2 } },
           ],
         }
       : null;
@@ -885,11 +885,11 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           subtitle="Klasifikasi fase siklus bisnis multi-indikator (Expansion, Peak, Contraction, Trough, Recovery) & matriks transisi empiris."
           actions={
             <div className="flex gap-2">
-              <select value={cycleCountry} onChange={(e) => setCycleCountry(e.target.value)} className="rounded border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs text-[#F2F5FC]">
+              <select value={cycleCountry} onChange={(e) => setCycleCountry(e.target.value)} className="rounded border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs text-[#EAECEF]">
                 <option value="IDN">Indonesia (IDN)</option>
                 <option value="USA">United States (USA)</option>
               </select>
-              <button type="button" onClick={runP404} className="rounded bg-[#6578FF] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC]">
+              <button type="button" onClick={runP404} className="rounded bg-[#FCD535] px-3 py-1.5 text-xs font-semibold text-[#181A20]">
                 Evaluasi Siklus
               </button>
             </div>
@@ -916,28 +916,28 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           analyticsContent={
             cycleResult ? (
               <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
-                <div className="rounded border border-[#273449] bg-[#080D17] p-3 space-y-1.5">
-                  <div className="font-semibold text-[#22C9A0]">Implikasi Strategis & Operasional Perusahaan</div>
-                  <div><strong className="text-[#F2F5FC]">Revenue:</strong> <span className="text-[#929EB3]">{cycleResult.companyImplications.revenue}</span></div>
-                  <div><strong className="text-[#F2F5FC]">Cost:</strong> <span className="text-[#929EB3]">{cycleResult.companyImplications.cost}</span></div>
-                  <div><strong className="text-[#F2F5FC]">CAPEX:</strong> <span className="text-[#929EB3]">{cycleResult.companyImplications.investment}</span></div>
-                  <div><strong className="text-[#F2F5FC]">Cash Flow:</strong> <span className="text-[#929EB3]">{cycleResult.companyImplications.cashFlow}</span></div>
+                <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 space-y-1.5">
+                  <div className="font-semibold text-[#0ECB81]">Implikasi Strategis & Operasional Perusahaan</div>
+                  <div><strong className="text-[#EAECEF]">Revenue:</strong> <span className="text-[#929AA5]">{cycleResult.companyImplications.revenue}</span></div>
+                  <div><strong className="text-[#EAECEF]">Cost:</strong> <span className="text-[#929AA5]">{cycleResult.companyImplications.cost}</span></div>
+                  <div><strong className="text-[#EAECEF]">CAPEX:</strong> <span className="text-[#929AA5]">{cycleResult.companyImplications.investment}</span></div>
+                  <div><strong className="text-[#EAECEF]">Cash Flow:</strong> <span className="text-[#929AA5]">{cycleResult.companyImplications.cashFlow}</span></div>
                 </div>
-                <div className="rounded border border-[#273449] bg-[#080D17] p-3">
-                  <div className="mb-2 font-semibold text-[#F2F5FC]">Matriks Probabilitas Transisi Fase (%)</div>
+                <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3">
+                  <div className="mb-2 font-semibold text-[#EAECEF]">Matriks Probabilitas Transisi Fase (%)</div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-[11px]">
                       <thead>
-                        <tr className="text-[#929EB3]">
+                        <tr className="text-[#929AA5]">
                           <th className="py-1">Dari \ Ke</th>
                           {Object.keys(cycleResult.transitionProbabilities).map((ph) => <th key={ph} className="py-1 text-right">{ph}</th>)}
                         </tr>
                       </thead>
                       <tbody>
                         {Object.entries(cycleResult.transitionProbabilities).map(([fromPh, row]: any) => (
-                          <tr key={fromPh} className="border-t border-[#273449]/60">
-                            <td className="py-1 font-medium text-[#F2F5FC]">{fromPh}</td>
-                            {Object.values(row).map((p: any, idx: number) => <td key={idx} className="font-mono-tabular py-1 text-right text-[#22C9A0]">{p}%</td>)}
+                          <tr key={fromPh} className="border-t border-[#2B3139]/60">
+                            <td className="py-1 font-medium text-[#EAECEF]">{fromPh}</td>
+                            {Object.values(row).map((p: any, idx: number) => <td key={idx} className="font-mono-tabular py-1 text-right text-[#0ECB81]">{p}%</td>)}
                           </tr>
                         ))}
                       </tbody>
@@ -978,14 +978,14 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
   const regimeOption: echarts.EChartsCoreOption | null = regSeries.length > 0
     ? {
         ...TERMINAL_CHART_BASE,
-        legend: { data: [regIndCode, "Probabilitas High-Pressure Regime (%)"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-        xAxis: { type: "category", data: regSeries.map((r: any) => r.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
+        legend: { data: [regIndCode, "Probabilitas High-Pressure Regime (%)"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+        xAxis: { type: "category", data: regSeries.map((r: any) => r.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
         yAxis: [
-          { type: "value", name: regIndCode, scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          { type: "value", name: "Prob %", min: 0, max: 100, splitLine: { show: false }, axisLabel: { color: "#F15B68", fontSize: 10 } },
+          { type: "value", name: regIndCode, scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          { type: "value", name: "Prob %", min: 0, max: 100, splitLine: { show: false }, axisLabel: { color: "#F6465D", fontSize: 10 } },
         ],
         series: [
-          { name: regIndCode, type: "line", data: regSeries.map((r: any) => r.value), lineStyle: { color: "#6578FF", width: 2.5 }, yAxisIndex: 0 },
+          { name: regIndCode, type: "line", data: regSeries.map((r: any) => r.value), lineStyle: { color: "#FCD535", width: 2.5 }, yAxisIndex: 0 },
           { name: "Probabilitas High-Pressure Regime (%)", type: "bar", yAxisIndex: 1, data: regSeries.map((r: any) => Math.round(r.probHighRegime * 1000) / 10), itemStyle: { color: "rgba(241,91,104,0.45)" } },
         ],
       }
@@ -996,10 +996,10 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
       <SectionHeader title="P4.05 Economic Regime & Structural Break Detection" subtitle="Deteksi probabilitas posterior Markov-Switching EM murni dari data serta uji structural break Bai-Perron Sup-F & Recursive CUSUM." />
       {errorMsg && <ErrorState message={errorMsg} />}
 
-      <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs md:grid-cols-4">
         <div>
-          <label className="mb-1 block text-[11px] text-[#929EB3]">Domain Rezim</label>
-          <select value={regDomain} onChange={(e) => setRegDomain(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+          <label className="mb-1 block text-[11px] text-[#929AA5]">Domain Rezim</label>
+          <select value={regDomain} onChange={(e) => setRegDomain(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
             <option value="inflation">Inflation Regime</option>
             <option value="growth">Growth Regime</option>
             <option value="interest_rate">Interest Rate Regime</option>
@@ -1009,14 +1009,14 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator</label>
-          <select value={regIndCode} onChange={(e) => setRegIndCode(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+          <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator</label>
+          <select value={regIndCode} onChange={(e) => setRegIndCode(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
             {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[11px] text-[#929EB3]">Algoritma Deteksi</label>
-          <select value={regimeMethod} onChange={(e) => setRegimeMethod(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+          <label className="mb-1 block text-[11px] text-[#929AA5]">Algoritma Deteksi</label>
+          <select value={regimeMethod} onChange={(e) => setRegimeMethod(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
             <option value="markov_switching">Markov-Switching Gaussian EM</option>
             <option value="hmm">Hidden Markov Model (HMM)</option>
             <option value="bai_perron">Bai-Perron Sup-F Structural Break</option>
@@ -1026,7 +1026,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           </select>
         </div>
         <div className="flex items-end">
-          <button type="button" onClick={runP405} disabled={loading} className="w-full rounded bg-[#6578FF] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+          <button type="button" onClick={runP405} disabled={loading} className="w-full rounded bg-[#FCD535] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
             Deteksi Rezim & Break
           </button>
         </div>
@@ -1049,9 +1049,9 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           ) : <LoadingSkeleton rows={4} />
         }
         analyticsContent={
-          <div className="overflow-x-auto rounded border border-[#273449] text-xs">
+          <div className="overflow-x-auto rounded border border-[#2B3139] text-xs">
             <table className="w-full text-left">
-              <thead className="bg-[#192235] text-[#929EB3]">
+              <thead className="bg-[#2B3139] text-[#929AA5]">
                 <tr>
                   <th className="px-3 py-2">Tanggal Break</th>
                   <th className="px-3 py-2">Tipe Pergeseran</th>
@@ -1062,16 +1062,16 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                   <th className="px-3 py-2">Signifikansi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+              <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                 {(regimeResult?.structuralBreaks ?? []).map((b: any, idx: number) => (
                   <tr key={idx}>
-                    <td className="font-mono-tabular px-3 py-2 font-semibold text-[#F2F5FC]">{b.breakDate}</td>
-                    <td className="px-3 py-2 text-[#F5B942]">{b.breakType}</td>
-                    <td className="px-3 py-2 text-[#929EB3]">{b.detectedByMethod}</td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{b.testStatistic}</td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#929EB3]">{b.pValue ?? "—"}</td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#22C9A0]">{b.preMean} &rarr; {b.postMean}</td>
-                    <td className="px-3 py-2 text-[#F2F5FC]">{b.isSignificant ? "Signifikan (alpha 5%)" : "Moderat"}</td>
+                    <td className="font-mono-tabular px-3 py-2 font-semibold text-[#EAECEF]">{b.breakDate}</td>
+                    <td className="px-3 py-2 text-[#FCD535]">{b.breakType}</td>
+                    <td className="px-3 py-2 text-[#929AA5]">{b.detectedByMethod}</td>
+                    <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{b.testStatistic}</td>
+                    <td className="font-mono-tabular px-3 py-2 text-right text-[#929AA5]">{b.pValue ?? "—"}</td>
+                    <td className="font-mono-tabular px-3 py-2 text-right text-[#0ECB81]">{b.preMean} &rarr; {b.postMean}</td>
+                    <td className="px-3 py-2 text-[#EAECEF]">{b.isSignificant ? "Signifikan (alpha 5%)" : "Moderat"}</td>
                   </tr>
                 ))}
               </tbody>

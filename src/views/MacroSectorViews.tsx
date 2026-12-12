@@ -10,7 +10,13 @@ import {
   calcRealInterestRate,
 } from "../engines/economicCalculations";
 import type { Phase3ModuleId } from "../engines/phase3DomainAnalytics";
-import { formatNumber, formatSignedPct } from "../lib/formatters";
+import {
+  formatIndicatorValue,
+  formatNumber,
+  formatRupiah,
+  formatSignedNumber,
+  formatSignedPct,
+} from "../lib/formatters";
 import { NavSectionId, useAppStore } from "../store/useAppStore";
 import { SectorDeepAnalyticsView } from "./SectorDeepAnalyticsView";
 
@@ -99,7 +105,7 @@ export function MacroSectorViews({
     const baseSeries = (seriesByCode[primary.code] ?? []).slice(-sliceCount);
     if (baseSeries.length === 0) return null;
 
-    const palette = ["#6578FF", "#22C9A0", "#F5B942", "#F15B68", "#A78BFA"];
+    const palette = ["#FCD535", "#0ECB81", "#3B82F6", "#F6465D", "#2DBDB6"];
     const dates = baseSeries.map((p) => p.date);
 
     // If scales differ widely (e.g. commodities Brent 74 vs Gold 3070), normalize or pick top 3 compatible
@@ -115,28 +121,43 @@ export function MacroSectorViews({
       };
     });
 
+    const isFxSection = section === "fx_intelligence";
+
     return {
       ...TERMINAL_CHART_BASE,
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        valueFormatter: (v: unknown) => {
+          const num = Number(v);
+          if (!Number.isFinite(num)) return "—";
+          return isFxSection ? formatRupiah(num) : formatNumber(num, Math.abs(num) >= 100 ? 0 : 2);
+        },
+      },
       legend: {
         top: 0,
-        textStyle: { color: "#929EB3", fontSize: 11 },
+        textStyle: { color: "#929AA5", fontSize: 11 },
       },
-      grid: { top: 38, left: 52, right: 20, bottom: 28, containLabel: true },
+      grid: { top: 38, left: 64, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: dates,
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 11, fontFamily: "IBM Plex Mono" },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
         scale: true,
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
+        axisLabel: {
+          color: "#929AA5",
+          fontSize: 11,
+          fontFamily: "IBM Plex Mono",
+          formatter: (v: number) => (isFxSection ? formatRupiah(v) : formatNumber(v, Math.abs(v) >= 100 ? 0 : 2)),
+        },
       },
       series: seriesList,
     };
-  }, [sectorIndicators, seriesByCode, sliceCount]);
+  }, [sectorIndicators, seriesByCode, sliceCount, section]);
 
   // Special Yield Curve chart for Module 03
   const yieldCurveOption = useMemo<echarts.EChartsCoreOption | null>(() => {
@@ -149,20 +170,29 @@ export function MacroSectorViews({
 
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        valueFormatter: (v: unknown) => `${formatNumber(Number(v), 2)}%`,
+      },
+      legend: { top: 0, textStyle: { color: "#929AA5", fontSize: 11 } },
       grid: { top: 38, left: 48, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: ["Policy Rate", "2Y Benchmark", "5Y Interpolated", "10Y Benchmark"],
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
         min: 3,
         max: 8,
-        axisLabel: { color: "#929EB3", fontSize: 11, formatter: "{value}%" },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        axisLabel: {
+          color: "#929AA5",
+          fontSize: 11,
+          fontFamily: "IBM Plex Mono",
+          formatter: (v: number) => `${formatNumber(v, 1)}%`,
+        },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
       },
       series: [
         {
@@ -170,16 +200,16 @@ export function MacroSectorViews({
           type: "line",
           smooth: 0.3,
           data: [bi, sbn2, Number(((sbn2 + sbn10) / 2).toFixed(2)), sbn10],
-          lineStyle: { color: "#22C9A0", width: 2.5 },
-          itemStyle: { color: "#22C9A0" },
+          lineStyle: { color: "#0ECB81", width: 2.5 },
+          itemStyle: { color: "#0ECB81" },
         },
         {
           name: "United States (UST / Fed)",
           type: "line",
           smooth: 0.3,
           data: [fed, Number((fed + 0.15).toFixed(2)), Number(((fed + ust10) / 2).toFixed(2)), ust10],
-          lineStyle: { color: "#6578FF", width: 2.5 },
-          itemStyle: { color: "#6578FF" },
+          lineStyle: { color: "#FCD535", width: 2.5 },
+          itemStyle: { color: "#FCD535" },
         },
       ],
     };
@@ -217,10 +247,12 @@ export function MacroSectorViews({
           <KpiCard
             key={ind.code}
             title={ind.name}
-            value={ind.latestValue !== null ? `${formatNumber(ind.latestValue)} ${ind.unit}` : "—"}
+            value={formatIndicatorValue(ind.latestValue, ind.unit)}
             deltaText={
               ind.delta !== null
-                ? `${ind.delta >= 0 ? "+" : ""}${ind.delta.toFixed(2)}`
+                ? ind.unit.toUpperCase().includes("IDR")
+                  ? formatRupiah(ind.delta, { includeSign: true })
+                  : formatSignedNumber(ind.delta, 2)
                 : undefined
             }
             deltaTone={
@@ -258,20 +290,20 @@ export function MacroSectorViews({
               loading={loading}
             />
           ) : (
-            <div className="h-full rounded-lg border border-[#273449] bg-[#111827] p-5">
-              <h3 className="text-sm font-semibold text-[#F2F5FC]">
+            <div className="h-full rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+              <h3 className="text-sm font-semibold text-[#EAECEF]">
                 Kalkulator Transmisi Perusahaan
               </h3>
-              <p className="mt-1 text-xs text-[#929EB3]">
+              <p className="mt-1 text-xs text-[#929AA5]">
                 {activeCompany?.name ?? "Perusahaan Aktif"} · Formula Terpusat v1.0.0
               </p>
 
               {section === "inflation" && (
                 <div className="mt-4 space-y-3">
                   <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
+                    <div className="flex justify-between text-xs text-[#929AA5]">
                       <span>Bobot Energi & Logistik</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">{energyWeight}%</span>
+                      <span className="font-mono-tabular text-[#EAECEF]">{energyWeight}%</span>
                     </div>
                     <input
                       type="range"
@@ -279,13 +311,13 @@ export function MacroSectorViews({
                       max={50}
                       value={energyWeight}
                       onChange={(e) => setEnergyWeight(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
+                      className="mt-1 w-full accent-[#FCD535]"
                     />
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
+                    <div className="flex justify-between text-xs text-[#929AA5]">
                       <span>Bobot Upah & Tenaga Kerja</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">{wageWeight}%</span>
+                      <span className="font-mono-tabular text-[#EAECEF]">{wageWeight}%</span>
                     </div>
                     <input
                       type="range"
@@ -293,15 +325,15 @@ export function MacroSectorViews({
                       max={50}
                       value={wageWeight}
                       onChange={(e) => setWageWeight(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
+                      className="mt-1 w-full accent-[#FCD535]"
                     />
                   </div>
-                  <div className="border-t border-[#273449] pt-3">
-                    <div className="text-xs text-[#929EB3]">Company Inflation Index</div>
-                    <div className="font-mono-tabular mt-1 text-2xl font-semibold text-[#F5B942]">
+                  <div className="border-t border-[#2B3139] pt-3">
+                    <div className="text-xs text-[#929AA5]">Company Inflation Index</div>
+                    <div className="font-mono-tabular mt-1 text-2xl font-semibold text-[#FCD535]">
                       {formatNumber(customCompanyInflation.output)}%
                     </div>
-                    <div className="mt-1 text-[11px] text-[#929EB3]">
+                    <div className="mt-1 text-[11px] text-[#929AA5]">
                       Formula: {customCompanyInflation.formulaExpression}
                     </div>
                   </div>
@@ -311,21 +343,21 @@ export function MacroSectorViews({
               {section === "fx_intelligence" && (
                 <div className="mt-4 space-y-3">
                   <div className="flex justify-between text-xs">
-                    <span className="text-[#929EB3]">Return USD/IDR MoM</span>
-                    <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                    <span className="text-[#929AA5]">Return USD/IDR MoM</span>
+                    <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                       {formatSignedPct(fxRet?.output)}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-[#929EB3]">Volatilitas Tahunan (24M)</span>
-                    <span className="font-mono-tabular font-semibold text-[#F5B942]">
+                    <span className="text-[#929AA5]">Volatilitas Tahunan (24M)</span>
+                    <span className="font-mono-tabular font-semibold text-[#FCD535]">
                       {formatNumber(fxVol.output)}%
                     </span>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
+                    <div className="flex justify-between text-xs text-[#929AA5]">
                       <span>Simulasi Rasio Hedging FX</span>
-                      <span className="font-mono-tabular text-[#22C9A0]">{hedgeRatioInput}%</span>
+                      <span className="font-mono-tabular text-[#0ECB81]">{hedgeRatioInput}%</span>
                     </div>
                     <input
                       type="range"
@@ -333,13 +365,13 @@ export function MacroSectorViews({
                       max={100}
                       value={hedgeRatioInput}
                       onChange={(e) => setHedgeRatioInput(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#22C9A0]"
+                      className="mt-1 w-full accent-[#0ECB81]"
                     />
                   </div>
-                  <div className="border-t border-[#273449] pt-3 text-xs text-[#929EB3]">
+                  <div className="border-t border-[#2B3139] pt-3 text-xs text-[#929AA5]">
                     Eksposur COGS Impor Terbuka (Unhedged) pada depresiasi +5%:{" "}
-                    <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                      +{((1 - hedgeRatioInput / 100) * 5 * 0.44).toFixed(2)}% COGS
+                    <span className="font-mono-tabular font-semibold text-[#EAECEF]">
+                      +{formatNumber((1 - hedgeRatioInput / 100) * 5 * 0.44, 2)}% COGS
                     </span>
                   </div>
                 </div>
@@ -348,9 +380,11 @@ export function MacroSectorViews({
               {section !== "inflation" && section !== "fx_intelligence" && (
                 <div className="mt-4 space-y-3 text-xs">
                   <div>
-                    <div className="flex justify-between text-[#929EB3]">
-                      <span>Utang Floating Rate (Miliar IDR)</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">Rp {floatingDebtB} M</span>
+                    <div className="flex flex-wrap justify-between gap-1 text-[#929AA5]">
+                      <span>Utang Floating Rate</span>
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
+                        {formatRupiah(floatingDebtB * 1e9)}
+                      </span>
                     </div>
                     <input
                       type="range"
@@ -359,16 +393,16 @@ export function MacroSectorViews({
                       step={50}
                       value={floatingDebtB}
                       onChange={(e) => setFloatingDebtB(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
+                      className="mt-1 w-full accent-[#FCD535]"
                     />
                   </div>
-                  <div className="flex justify-between border-t border-[#273449] pt-3">
-                    <span className="text-[#929EB3]">Dampak +100 bps Suku Bunga</span>
-                    <span className="font-mono-tabular font-semibold text-[#F15B68]">
-                      +Rp {(floatingDebtB * 0.01).toFixed(1)} M / tahun
+                  <div className="flex flex-wrap justify-between gap-1 border-t border-[#2B3139] pt-3">
+                    <span className="text-[#929AA5]">Dampak +100 bps Suku Bunga</span>
+                    <span className="font-mono-tabular font-semibold text-[#F6465D]">
+                      {formatRupiah(floatingDebtB * 0.01 * 1e9, { includeSign: true })} / tahun
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#929EB3]">
+                  <div className="text-[11px] text-[#929AA5]">
                     Gunakan tab Financial Impact Engine untuk simulasi penuh ke EBITDA, Net Income, Working Capital, dan Cash Flow.
                   </div>
                 </div>

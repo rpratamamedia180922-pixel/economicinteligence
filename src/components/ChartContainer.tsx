@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
+import { CHART_THEME_BASE } from "../lib/designTokens";
 
 interface ChartContainerProps {
   title: string;
@@ -46,12 +47,12 @@ export function ChartContainer({
   }, [option, loading, error]);
 
   return (
-    <section className="chart-panel rounded-lg border border-[#273449] bg-[#111827] p-4">
+    <section className="chart-panel rounded-xl border border-[#2B3139] bg-[#1E2329]">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>
+          <h3 className="text-sm font-bold tracking-tight text-white">{title}</h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#929EB3]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#848E9C]">{subtitle}</p>
           )}
         </div>
         {rightSlot && <div className="flex items-center gap-2">{rightSlot}</div>}
@@ -60,19 +61,19 @@ export function ChartContainer({
       {loading ? (
         <div
           style={{ height }}
-          className="animate-pulse rounded border border-[#273449]/60 bg-[#192235]"
+          className="animate-pulse rounded-lg border border-[#2B3139] bg-[#2B3139]/40"
         />
       ) : error ? (
         <div
           style={{ height }}
-          className="flex items-center justify-center rounded border border-[#F15B68]/30 bg-[#192235] px-4 text-center text-xs text-[#F15B68]"
+          className="flex items-center justify-center rounded-lg border border-[#F6465D]/40 bg-[#0B0E11] px-4 text-center text-xs text-[#FFBBC4]"
         >
           {error}
         </div>
       ) : !option ? (
         <div
           style={{ height }}
-          className="flex items-center justify-center rounded border border-[#273449]/60 bg-[#192235] px-4 text-center text-xs text-[#929EB3]"
+          className="flex items-center justify-center rounded-lg border border-[#2B3139] bg-[#0B0E11] px-4 text-center text-xs text-[#848E9C]"
         >
           {emptyMessage}
         </div>
@@ -83,24 +84,4 @@ export function ChartContainer({
   );
 }
 
-export const TERMINAL_CHART_BASE = {
-  backgroundColor: "transparent",
-  textStyle: {
-    color: "#929EB3",
-    fontFamily: "DM Sans, system-ui, sans-serif",
-  },
-  grid: {
-    top: 28,
-    left: 52,
-    right: 20,
-    bottom: 28,
-    containLabel: true,
-  },
-  tooltip: {
-    trigger: "axis",
-    backgroundColor: "#192235",
-    borderColor: "#273449",
-    borderWidth: 1,
-    textStyle: { color: "#F2F5FC", fontSize: 12 },
-  },
-};
+export const TERMINAL_CHART_BASE = CHART_THEME_BASE;

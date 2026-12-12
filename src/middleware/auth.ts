@@ -1,7 +1,13 @@
 import { NextFunction, Request, Response } from "express";
+import * as dbModule from "../db/index.ts";
 import { db } from "../db/index.ts";
 import { users } from "../db/schema.ts";
 import { hasPermission, Permission } from "../lib/rbac.ts";
+import {
+  extractSessionToken,
+  getOrInitPinConfig,
+  isSessionValid,
+} from "../services/pinAuthService.ts";
 
 export interface AuthenticatedDbUser {
   id: string;
@@ -18,12 +24,38 @@ export interface AuthRequest extends Request {
   dbUser?: AuthenticatedDbUser;
 }
 
+export const requirePinSession = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const config = await getOrInitPinConfig();
+    if (!config.enabled) {
+      return next();
+    }
+    const token = extractSessionToken(req);
+    if (!isSessionValid(token, config.autoLockMinutes)) {
+      return res.status(401).json({
+        error: "Autentikasi PIN diperlukan untuk mengakses aplikasi.",
+        code: "PIN_REQUIRED",
+      });
+    }
+    return next();
+  } catch {
+    return res.status(503).json({ error: "Workspace database is temporarily unavailable." });
+  }
+};
+
 export const requireAuth = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
 ) => {
   try {
+    if ("ensureDatabaseReady" in dbModule && typeof dbModule.ensureDatabaseReady === "function") {
+      await dbModule.ensureDatabaseReady();
+    }
     const [existingUser] = await db.select().from(users).limit(1);
     req.dbUser = existingUser
       ? {

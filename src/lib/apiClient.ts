@@ -22,16 +22,26 @@ export async function apiFetch<T>(
   const headers = new Headers(options.headers);
   if (idToken) {
     headers.set("Authorization", `Bearer ${idToken}`);
+    headers.set("X-Pin-Session", idToken);
   }
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const resp = await fetch(path, { ...options, headers });
+  const resp = await fetch(path, { credentials: "same-origin", ...options, headers });
   const contentType = resp.headers.get("content-type") ?? "";
   const data = contentType.includes("application/json") ? await resp.json() : await resp.text();
 
   if (!resp.ok) {
+    if (
+      resp.status === 401 &&
+      typeof data === "object" &&
+      data &&
+      "code" in data &&
+      (data as { code: unknown }).code === "PIN_REQUIRED"
+    ) {
+      useAppStore.getState().lockWorkspace();
+    }
     const msg = typeof data === "object" && data && "error" in data ? String((data as { error: unknown }).error) : `HTTP ${resp.status}`;
     throw new Error(msg);
   }

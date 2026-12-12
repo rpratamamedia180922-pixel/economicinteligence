@@ -106,20 +106,20 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
     const out = gdpNowcastRes.output;
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#929AA5", fontSize: 11 } },
       grid: { top: 36, left: 48, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: ["Konsumsi (54%)", "Investasi PMTB (31%)", "Eksternal (15%)", "Sinyal PMI"],
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
         name: "Kontribusi (pp)",
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        nameTextStyle: { color: "#929AA5", fontSize: 10 },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
       },
       series: [
         {
@@ -131,7 +131,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
             Number((out.compositeNowcastGdpPct - out.consumptionContributionPp - out.investmentContributionPp - out.pmiSignalAdjustmentPp).toFixed(2)),
             out.pmiSignalAdjustmentPp,
           ],
-          itemStyle: { color: "#22C9A0", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#0ECB81", borderRadius: [3, 3, 0, 0] },
         },
       ],
     };
@@ -141,20 +141,20 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
     if (section !== "global_macro") return null;
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#929AA5", fontSize: 11 } },
       grid: { top: 36, left: 48, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: ["Indonesia", "Tiongkok", "Global", "Amerika Serikat"],
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
         name: "% YoY",
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        nameTextStyle: { color: "#929AA5", fontSize: 10 },
+        axisLabel: { color: "#929AA5", fontSize: 11 },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
       },
       series: [
         {
@@ -166,7 +166,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
             getLatest("GLB_GDP_YOY", 3.32),
             getLatest("USA_GDP_YOY", 2.35),
           ],
-          itemStyle: { color: "#6578FF", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#FCD535", borderRadius: [3, 3, 0, 0] },
         },
       ],
     };
@@ -183,26 +183,26 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
   }
 
   return (
-    <section className="mt-6 rounded-lg border border-[#273449] bg-[#111827] p-5">
-      <div className="mb-4 border-b border-[#273449] pb-3">
-        <h3 className="text-sm font-semibold text-[#F2F5FC]">
+    <section className="mt-6 rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+      <div className="mb-4 border-b border-[#2B3139] pb-3">
+        <h3 className="text-sm font-semibold text-[#EAECEF]">
           Kalkulator Analitik Sektoral Mendalam ({activeCompany?.name ?? "Perusahaan Aktif"})
         </h3>
-        <p className="mt-0.5 text-xs text-[#929EB3]">
+        <p className="mt-0.5 text-xs text-[#929AA5]">
           Simulasi terkalibrasi berbasis formula terstandar untuk struktur biaya, permintaan, produktivitas, dan risiko eksternal
         </p>
       </div>
 
       {section === "commodities" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#273449]/70 bg-[#080D17]/50 p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#F5B942]">
+          <div className="space-y-3 rounded border border-[#2B3139]/70 bg-[#0B0E11]/50 p-4 lg:col-span-5">
+            <div className="text-xs font-semibold text-[#FCD535]">
               P3.05 Commodity Procurement & Logistics Stress Calculator
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Kenaikan Harga Minyak Brent (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">+{brentShockPct}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">+{brentShockPct}%</span>
               </div>
               <input
                 type="range"
@@ -210,13 +210,13 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 max={50}
                 value={brentShockPct}
                 onChange={(e) => setBrentShockPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#F5B942]"
+                className="mt-1 w-full accent-[#FCD535]"
               />
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Kenaikan Harga Batu Bara (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">+{coalShockPct}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">+{coalShockPct}%</span>
               </div>
               <input
                 type="range"
@@ -224,13 +224,13 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 max={50}
                 value={coalShockPct}
                 onChange={(e) => setCoalShockPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#6578FF]"
+                className="mt-1 w-full accent-[#FCD535]"
               />
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Porsi Energi dalam COGS (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">{energySharePct}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">{energySharePct}%</span>
               </div>
               <input
                 type="range"
@@ -239,7 +239,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 step={0.5}
                 value={energySharePct}
                 onChange={(e) => setEnergySharePct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#22C9A0]"
+                className="mt-1 w-full accent-[#0ECB81]"
               />
             </div>
           </div>
@@ -271,14 +271,14 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
 
       {section === "gdp_growth" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#273449]/70 bg-[#080D17]/50 p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#22C9A0]">
+          <div className="space-y-3 rounded border border-[#2B3139]/70 bg-[#0B0E11]/50 p-4 lg:col-span-5">
+            <div className="text-xs font-semibold text-[#0ECB81]">
               P3.06 GDP Nowcast & Corporate Demand Elasticity
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Elastisitas Permintaan Produk vs PDB</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">{demandElasticity.toFixed(2)}x</span>
+                <span className="font-mono-tabular text-[#EAECEF]">{formatNumber(demandElasticity, 2)}x</span>
               </div>
               <input
                 type="range"
@@ -287,10 +287,10 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 step={0.05}
                 value={demandElasticity}
                 onChange={(e) => setDemandElasticity(Number(e.target.value))}
-                className="mt-1 w-full accent-[#22C9A0]"
+                className="mt-1 w-full accent-[#0ECB81]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
               <KpiCard
                 title="GDP Nowcast (ESTIMASI SEMENTARA)"
                 value={`${formatNumber(gdpNowcastRes.output.compositeNowcastGdpPct)}%`}
@@ -300,7 +300,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
               <KpiCard
                 title="Proyeksi Dampak Volume Revenue"
                 value={formatCurrencyAmount(gdpNowcastRes.output.projectedRevenueDeltaIdr, currency)}
-                deltaText={`${gdpNowcastRes.output.projectedRevenueGrowthPct >= 0 ? "+" : ""}${gdpNowcastRes.output.projectedRevenueGrowthPct}%`}
+                deltaText={`${gdpNowcastRes.output.projectedRevenueGrowthPct >= 0 ? "+" : ""}${formatNumber(gdpNowcastRes.output.projectedRevenueGrowthPct, 2)}%`}
                 deltaTone={gdpNowcastRes.output.projectedRevenueDeltaIdr >= 0 ? "positive" : "negative"}
               />
             </div>
@@ -317,14 +317,14 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
 
       {section === "labor" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#273449]/70 bg-[#080D17]/50 p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#6578FF]">
+          <div className="space-y-3 rounded border border-[#2B3139]/70 bg-[#0B0E11]/50 p-4 lg:col-span-5">
+            <div className="text-xs font-semibold text-[#FCD535]">
               P3.07 Unit Labor Cost (ULC) & Payroll Sensitivity
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Asumsi Pertumbuhan Produktivitas (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">{productivityPct.toFixed(1)}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">{formatNumber(productivityPct, 1)}%</span>
               </div>
               <input
                 type="range"
@@ -333,10 +333,10 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 step={0.1}
                 value={productivityPct}
                 onChange={(e) => setProductivityPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#6578FF]"
+                className="mt-1 w-full accent-[#FCD535]"
               />
             </div>
-            <div className="text-[11px] text-[#929EB3]">
+            <div className="text-[11px] text-[#929AA5]">
               Formula: {ulcRes.formulaExpression}
             </div>
           </div>
@@ -344,7 +344,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
             <KpiCard
               title="Pertumbuhan Upah Riil"
               value={`${formatNumber(ulcRes.output.realWageGrowthPct)}%`}
-              deltaText={`Nominal: ${ulcRes.output.nominalWageGrowthPct}%`}
+              deltaText={`Nominal: ${formatNumber(ulcRes.output.nominalWageGrowthPct)}%`}
               deltaTone="neutral"
               meta={[`Pasar Kerja: ${ulcRes.output.laborTightnessSignal}`]}
             />
@@ -357,7 +357,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
             <KpiCard
               title="Tambahan Beban Payroll Tahunan"
               value={formatCurrencyAmount(ulcRes.output.annualPayrollImpactIdr, currency)}
-              deltaText={`${ulcRes.output.operatingMarginImpactBps} bps margin`}
+              deltaText={`${formatNumber(ulcRes.output.operatingMarginImpactBps, 0)} bps margin`}
               deltaTone="negative"
             />
           </div>
@@ -366,14 +366,14 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
 
       {section === "industry" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#273449]/70 bg-[#080D17]/50 p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#22C9A0]">
+          <div className="space-y-3 rounded border border-[#2B3139]/70 bg-[#0B0E11]/50 p-4 lg:col-span-5">
+            <div className="text-xs font-semibold text-[#0ECB81]">
               P3.08 Industry Cycle & PPI-CPI Margin Pass-Through
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Kemampuan Pass-Through Harga Jual (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">{passThroughPct}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">{passThroughPct}%</span>
               </div>
               <input
                 type="range"
@@ -381,7 +381,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 max={100}
                 value={passThroughPct}
                 onChange={(e) => setPassThroughPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#22C9A0]"
+                className="mt-1 w-full accent-[#0ECB81]"
               />
             </div>
           </div>
@@ -394,14 +394,14 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
             />
             <KpiCard
               title="Spread PPI vs CPI"
-              value={`${industryRes.output.ppiCpiMarginSpreadPp >= 0 ? "+" : ""}${industryRes.output.ppiCpiMarginSpreadPp} pp`}
-              deltaText={`Tekanan Margin: ${industryRes.output.estimatedGrossMarginPressureBps} bps`}
+              value={`${industryRes.output.ppiCpiMarginSpreadPp >= 0 ? "+" : ""}${formatNumber(industryRes.output.ppiCpiMarginSpreadPp)} pp`}
+              deltaText={`Tekanan Margin: ${formatNumber(industryRes.output.estimatedGrossMarginPressureBps, 0)} bps`}
               deltaTone="warning"
             />
             <KpiCard
               title="Benchmark Margin EBITDA"
               value={`${formatNumber(baseMargin)}%`}
-              deltaText={`vs Sektor (18%): ${industryRes.output.companyMarginVsThresholdPp >= 0 ? "+" : ""}${industryRes.output.companyMarginVsThresholdPp} pp`}
+              deltaText={`vs Sektor (18%): ${industryRes.output.companyMarginVsThresholdPp >= 0 ? "+" : ""}${formatNumber(industryRes.output.companyMarginVsThresholdPp)} pp`}
               deltaTone={industryRes.output.companyMarginVsThresholdPp >= 0 ? "positive" : "negative"}
             />
           </div>
@@ -410,14 +410,14 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
 
       {section === "global_macro" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#273449]/70 bg-[#080D17]/50 p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#6578FF]">
+          <div className="space-y-3 rounded border border-[#2B3139]/70 bg-[#0B0E11]/50 p-4 lg:col-span-5">
+            <div className="text-xs font-semibold text-[#FCD535]">
               P3.09 Global Contagion & Policy Differential Matrix
             </div>
             <div>
-              <div className="flex justify-between text-xs text-[#929EB3]">
+              <div className="flex justify-between text-xs text-[#929AA5]">
                 <span>Asumsi Volatilitas FX Tahunan (%)</span>
-                <span className="font-mono-tabular text-[#F2F5FC]">{fxVolPct.toFixed(1)}%</span>
+                <span className="font-mono-tabular text-[#EAECEF]">{formatNumber(fxVolPct, 1)}%</span>
               </div>
               <input
                 type="range"
@@ -426,7 +426,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
                 step={0.5}
                 value={fxVolPct}
                 onChange={(e) => setFxVolPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#6578FF]"
+                className="mt-1 w-full accent-[#FCD535]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">

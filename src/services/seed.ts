@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db/index.ts";
+import { db, ensureDatabaseReady } from "../db/index.ts";
 import {
   coaAccounts,
   companies,
@@ -17,6 +17,7 @@ import {
   glSnapshots,
   organizations,
   riskRegister,
+  users,
 } from "../db/schema.ts";
 import { STANDARD_UNITS } from "../engines/masterDataEngine.ts";
 import { runDataQualityEvaluation } from "./dataQualityService.ts";
@@ -479,6 +480,7 @@ export async function ensureSeedData(): Promise<void> {
 }
 
 async function runSeed(): Promise<void> {
+  await ensureDatabaseReady();
   const existingOrgs = await db.select().from(organizations).limit(1);
   let orgId = existingOrgs[0]?.id;
 
@@ -666,6 +668,24 @@ async function runSeed(): Promise<void> {
         },
       ]);
     }
+  }
+
+  // Ensure a default local workspace user exists so context updates & RBAC work out of the box
+  const existingUsers = await db.select().from(users).limit(1);
+  if (existingUsers.length === 0 && orgId) {
+    const allCompanies = await db.select().from(companies).limit(1);
+    await db
+      .insert(users)
+      .values({
+        uid: "local-admin",
+        email: "admin@economic-intelligence.local",
+        displayName: "Workspace Administrator",
+        role: "Super Admin",
+        organizationId: orgId,
+        activeCompanyId: allCompanies[0]?.id ?? null,
+        preferredLanguage: "id",
+      })
+      .onConflictDoNothing();
   }
 
   // Seed Data Sources if empty

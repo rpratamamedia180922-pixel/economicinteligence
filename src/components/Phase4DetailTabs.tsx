@@ -3,7 +3,12 @@ import ExcelJS from "exceljs";
 import { jsPDF } from "jspdf";
 import { ChartContainer } from "./ChartContainer";
 import type * as echarts from "echarts";
-import { formatCurrencyIdr } from "../lib/formatters";
+import {
+  formatCurrencyIdr,
+  formatNumber,
+  formatRupiah,
+  formatSignedPct,
+} from "../lib/formatters";
 import { useAppStore } from "../store/useAppStore";
 
 export type DetailTabId =
@@ -234,9 +239,9 @@ export function Phase4DetailTabs({
   const dataCols = dataRows.length > 0 ? Object.keys(dataRows[0]) : [];
 
   return (
-    <div className="mt-6 rounded-lg border border-[#273449] bg-[#111827]">
+    <div className="mt-6 rounded-lg border border-[#2B3139] bg-[#1E2329]">
       {/* 10-Tab Header Switcher */}
-      <div className="flex items-center justify-between gap-2 overflow-x-auto border-b border-[#273449] px-3 py-2">
+      <div className="flex items-center justify-between gap-2 overflow-x-auto border-b border-[#2B3139] px-3 py-2">
         <div className="flex items-center gap-1">
           {TABS.map((t) => (
             <button
@@ -245,15 +250,15 @@ export function Phase4DetailTabs({
               onClick={() => setActiveTab(t.id)}
               className={`whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === t.id
-                  ? "bg-[#6578FF] text-[#F2F5FC]"
-                  : "text-[#929EB3] hover:bg-[#192235] hover:text-[#F2F5FC]"
+                  ? "bg-[#FCD535] text-[#181A20]"
+                  : "text-[#929AA5] hover:bg-[#2B3139] hover:text-[#EAECEF]"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <span className="font-mono-tabular hidden text-[11px] text-[#929EB3] xl:inline">
+        <span className="font-mono-tabular hidden text-[11px] text-[#929AA5] xl:inline">
           {moduleCode} · v{methodology?.modelVersion ?? "4.0.0"}
         </span>
       </div>
@@ -263,21 +268,21 @@ export function Phase4DetailTabs({
 
         {activeTab === "data" && (
           <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#929EB3]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#929AA5]">
               <span>
                 Dataset Observasi & Output ({dataRows.length} baris) · Sumber:{" "}
-                <strong className="text-[#F2F5FC]">{methodology?.source ?? "PostgreSQL Live"}</strong>
+                <strong className="text-[#EAECEF]">{methodology?.source ?? "PostgreSQL Live"}</strong>
               </span>
               <span className="font-mono-tabular">Vintage: {methodology?.vintage ?? "latest"}</span>
             </div>
             {dataRows.length === 0 ? (
-              <div className="rounded border border-[#273449] bg-[#080D17] p-6 text-center text-xs text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-6 text-center text-xs text-[#929AA5]">
                 Jalankan analisis pada modul ini untuk menampilkan tabel observasi dan hasil perhitungan.
               </div>
             ) : (
-              <div className="max-h-96 overflow-auto rounded border border-[#273449]">
+              <div className="max-h-96 overflow-auto rounded border border-[#2B3139]">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-[#192235] text-[#929EB3]">
+                  <thead className="sticky top-0 bg-[#2B3139] text-[#929AA5]">
                     <tr>
                       {dataCols.map((c) => (
                         <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
@@ -286,11 +291,11 @@ export function Phase4DetailTabs({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+                  <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                     {dataRows.slice(0, 60).map((row, idx) => (
-                      <tr key={idx} className="hover:bg-[#192235]/50">
+                      <tr key={idx} className="hover:bg-[#2B3139]/50">
                         {dataCols.map((c) => (
-                          <td key={c} className="font-mono-tabular whitespace-nowrap px-3 py-1.5 text-[#F2F5FC]">
+                          <td key={c} className="font-mono-tabular whitespace-nowrap px-3 py-1.5 text-[#EAECEF]">
                             {String(row[c] ?? "—")}
                           </td>
                         ))}
@@ -312,34 +317,34 @@ export function Phase4DetailTabs({
         {activeTab === "narrative" && (
           <div className="space-y-4">
             {!narrativeData ? (
-              <div className="rounded border border-[#273449] bg-[#080D17] p-5 text-xs text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-5 text-xs text-[#929AA5]">
                 Narasi 5-Level belum dimuat untuk konteks ini.
               </div>
             ) : (
               <>
                 {[
-                  { lvl: narrativeData.level1Descriptive, color: "border-[#22C9A0]/50" },
-                  { lvl: narrativeData.level2Diagnostic, color: "border-[#6578FF]/50" },
-                  { lvl: narrativeData.level3Causal, color: "border-[#F5B942]/50" },
-                  { lvl: narrativeData.level4Predictive, color: "border-[#38BDF8]/50" },
-                  { lvl: narrativeData.level5Prescriptive, color: "border-[#F15B68]/50" },
+                  { lvl: narrativeData.level1Descriptive, color: "border-[#0ECB81]/50" },
+                  { lvl: narrativeData.level2Diagnostic, color: "border-[#FCD535]/50" },
+                  { lvl: narrativeData.level3Causal, color: "border-[#FCD535]/50" },
+                  { lvl: narrativeData.level4Predictive, color: "border-[#3B82F6]/50" },
+                  { lvl: narrativeData.level5Prescriptive, color: "border-[#F6465D]/50" },
                 ].map(
                   (item, idx) =>
                     item.lvl && (
-                      <div key={idx} className={`rounded border-l-2 ${item.color} bg-[#080D17] p-4`}>
-                        <div className="text-xs font-semibold text-[#F2F5FC]">{item.lvl.title}</div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#D7E0F1]">{item.lvl.narrative}</p>
+                      <div key={idx} className={`rounded border-l-2 ${item.color} bg-[#0B0E11] p-4`}>
+                        <div className="text-xs font-semibold text-[#EAECEF]">{item.lvl.title}</div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#EAECEF]">{item.lvl.narrative}</p>
                         {item.lvl.recommendedActions && (
                           <div className="mt-3 space-y-2">
                             {item.lvl.recommendedActions.map((act: any, ai: number) => (
-                              <div key={ai} className="rounded border border-[#273449] bg-[#111827] p-2.5 text-[11px]">
-                                <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#F2F5FC]">
+                              <div key={ai} className="rounded border border-[#2B3139] bg-[#1E2329] p-2.5 text-[11px]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#EAECEF]">
                                   <span>{act.action}</span>
-                                  <span className="font-mono-tabular text-[#22C9A0]">
+                                  <span className="font-mono-tabular text-[#0ECB81]">
                                     {act.priority} · {act.responsibleOwner} · {act.timeline}
                                   </span>
                                 </div>
-                                <div className="mt-1 text-[#929EB3]">
+                                <div className="mt-1 text-[#929AA5]">
                                   Dampak: {act.expectedImpact} | Biaya: {act.costOfAction}
                                 </div>
                               </div>
@@ -352,17 +357,17 @@ export function Phase4DetailTabs({
 
                 {narrativeData.epistemicBoundary && (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
-                      <div className="font-semibold text-[#22C9A0]">Observed Facts (Data Aktual)</div>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929EB3]">
+                    <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
+                      <div className="font-semibold text-[#0ECB81]">Observed Facts (Data Aktual)</div>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929AA5]">
                         {(narrativeData.epistemicBoundary.observedFacts ?? []).map((x: string, i: number) => (
                           <li key={i}>{x}</li>
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
-                      <div className="font-semibold text-[#F5B942]">Model Estimates & Hypotheses</div>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929EB3]">
+                    <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
+                      <div className="font-semibold text-[#FCD535]">Model Estimates & Hypotheses</div>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929AA5]">
                         {[...(narrativeData.epistemicBoundary.modelEstimates ?? []), ...(narrativeData.epistemicBoundary.hypotheses ?? [])].map(
                           (x: string, i: number) => (
                             <li key={i}>{x}</li>
@@ -370,9 +375,9 @@ export function Phase4DetailTabs({
                         )}
                       </ul>
                     </div>
-                    <div className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
-                      <div className="font-semibold text-[#6578FF]">Forecasts & Recommendations</div>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929EB3]">
+                    <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
+                      <div className="font-semibold text-[#FCD535]">Forecasts & Recommendations</div>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929AA5]">
                         {[...(narrativeData.epistemicBoundary.forecasts ?? []), ...(narrativeData.epistemicBoundary.recommendations ?? [])].map(
                           (x: string, i: number) => (
                             <li key={i}>{x}</li>
@@ -389,24 +394,24 @@ export function Phase4DetailTabs({
 
         {activeTab === "methodology" && (
           <div className="space-y-3 text-xs">
-            <div className="rounded border border-[#273449] bg-[#080D17] p-4">
-              <div className="font-semibold text-[#F2F5FC]">{methodology?.title ?? moduleTitle}</div>
-              <div className="font-mono-tabular mt-2 rounded bg-[#111827] p-2.5 text-[#22C9A0]">
+            <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-4">
+              <div className="font-semibold text-[#EAECEF]">{methodology?.title ?? moduleTitle}</div>
+              <div className="font-mono-tabular mt-2 rounded bg-[#1E2329] p-2.5 text-[#0ECB81]">
                 {methodology?.formula ?? "Formula ekonometrika terstandar."}
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="rounded border border-[#273449] bg-[#080D17] p-4">
-                <div className="font-semibold text-[#F2F5FC]">Asumsi Identifikasi</div>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-4">
+                <div className="font-semibold text-[#EAECEF]">Asumsi Identifikasi</div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929AA5]">
                   {(methodology?.assumptions ?? ["Observasi selaras tanpa zero-filling"]).map((a, i) => (
                     <li key={i}>{a}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded border border-[#273449] bg-[#080D17] p-4">
-                <div className="font-semibold text-[#F5B942]">Keterbatasan & Caveats</div>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-4">
+                <div className="font-semibold text-[#FCD535]">Keterbatasan & Caveats</div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929AA5]">
                   {(methodology?.limitations ?? ["Asosiasi historis tidak otomatis menjadi kausalitas tunggal"]).map((l, i) => (
                     <li key={i}>{l}</li>
                   ))}
@@ -419,18 +424,18 @@ export function Phase4DetailTabs({
         {activeTab === "financial_impact" && (
           <div className="space-y-3">
             {readOnlyNotice && (
-              <div className="rounded border border-[#22C9A0]/40 bg-[#080D17] px-3 py-2 text-xs text-[#22C9A0]">
+              <div className="rounded border border-[#0ECB81]/40 bg-[#0B0E11] px-3 py-2 text-xs text-[#0ECB81]">
                 {readOnlyNotice}
               </div>
             )}
             {financial16Lines.length === 0 ? (
-              <div className="rounded border border-[#273449] bg-[#080D17] p-5 text-xs text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-5 text-xs text-[#929AA5]">
                 Data transmisi 16-pos Finance OS belum tersedia untuk perusahaan aktif.
               </div>
             ) : (
-              <div className="overflow-x-auto rounded border border-[#273449]">
+              <div className="overflow-x-auto rounded border border-[#2B3139]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#192235] text-[#929EB3]">
+                  <thead className="bg-[#2B3139] text-[#929AA5]">
                     <tr>
                       <th className="px-3 py-2">Pos Finansial (16 Line Items)</th>
                       <th className="px-3 py-2 text-right">Historical Actual</th>
@@ -440,30 +445,31 @@ export function Phase4DetailTabs({
                       <th className="px-3 py-2">Macro Driver Channel</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+                  <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                     {financial16Lines.map((row) => (
-                      <tr key={row.lineItem} className="hover:bg-[#192235]/50">
-                        <td className="px-3 py-2 font-medium text-[#F2F5FC]">{row.lineItem}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">
-                          {row.unit === "%" ? `${row.historicalActual}%` : formatCurrencyIdr(row.historicalActual)}
+                      <tr key={row.lineItem} className="hover:bg-[#2B3139]/50">
+                        <td className="px-3 py-2 font-medium text-[#EAECEF]">{row.lineItem}</td>
+                        <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#EAECEF]">
+                          {row.unit === "%" ? `${formatNumber(row.historicalActual)}%` : formatCurrencyIdr(row.historicalActual)}
                         </td>
                         <td
-                          className={`font-mono-tabular px-3 py-2 text-right ${
-                            row.estimatedImpactDelta < 0 ? "text-[#F15B68]" : "text-[#22C9A0]"
+                          className={`font-mono-tabular whitespace-nowrap px-3 py-2 text-right ${
+                            row.estimatedImpactDelta < 0 ? "text-[#F6465D]" : "text-[#0ECB81]"
                           }`}
                         >
-                          {row.estimatedImpactDelta >= 0 ? "+" : ""}
-                          {row.unit === "%" ? `${row.estimatedImpactDelta}%` : formatCurrencyIdr(row.estimatedImpactDelta)}
-                        </td>
-                        <td className="font-mono-tabular px-3 py-2 text-right text-[#D7E0F1]">
-                          {row.unit === "%" ? `${row.forecastAnalytical}%` : formatCurrencyIdr(row.forecastAnalytical)}
-                        </td>
-                        <td className="font-mono-tabular px-3 py-2 text-right text-[#F5B942]">
                           {row.unit === "%"
-                            ? `${row.scenarioSimulationStress}%`
+                            ? formatSignedPct(row.estimatedImpactDelta)
+                            : formatRupiah(row.estimatedImpactDelta, { includeSign: true })}
+                        </td>
+                        <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#EAECEF]">
+                          {row.unit === "%" ? `${formatNumber(row.forecastAnalytical)}%` : formatCurrencyIdr(row.forecastAnalytical)}
+                        </td>
+                        <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#FCD535]">
+                          {row.unit === "%"
+                            ? `${formatNumber(row.scenarioSimulationStress)}%`
                             : formatCurrencyIdr(row.scenarioSimulationStress)}
                         </td>
-                        <td className="px-3 py-2 text-[11px] text-[#929EB3]">{row.macroDriverChannel}</td>
+                        <td className="px-3 py-2 text-[11px] text-[#929AA5]">{row.macroDriverChannel}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -481,12 +487,12 @@ export function Phase4DetailTabs({
                 value={noteTitle}
                 onChange={(e) => setNoteTitle(e.target.value)}
                 placeholder="Judul catatan analisis..."
-                className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-[#F2F5FC] outline-none focus:border-[#6578FF] md:col-span-2"
+                className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-[#EAECEF] outline-none focus:border-[#FCD535] md:col-span-2"
               />
               <select
                 value={noteStep}
                 onChange={(e) => setNoteStep(Number(e.target.value))}
-                className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-[#F2F5FC]"
+                className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-[#EAECEF]"
               >
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((st) => (
                   <option key={st} value={st}>
@@ -500,17 +506,17 @@ export function Phase4DetailTabs({
               value={noteContent}
               onChange={(e) => setNoteContent(e.target.value)}
               placeholder="Catat temuan ekonomi, hipotesis, bukti pendukung, dan keterbatasan identifikasi..."
-              className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+              className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-[#EAECEF] outline-none focus:border-[#FCD535]"
             />
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleSaveNote}
-                className="rounded bg-[#6578FF] px-4 py-2 font-medium text-[#F2F5FC] hover:bg-[#5366ee]"
+                className="rounded bg-[#FCD535] px-4 py-2 font-semibold text-[#181A20] hover:bg-[#F0B90B]"
               >
                 Simpan ke Research Workspace
               </button>
-              {noteStatus && <span className="text-[#22C9A0]">{noteStatus}</span>}
+              {noteStatus && <span className="text-[#0ECB81]">{noteStatus}</span>}
             </div>
           </div>
         )}
@@ -518,13 +524,13 @@ export function Phase4DetailTabs({
         {activeTab === "history" && (
           <div>
             {historyRows.length === 0 ? (
-              <div className="rounded border border-[#273449] bg-[#080D17] p-5 text-xs text-[#929EB3]">
+              <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-5 text-xs text-[#929AA5]">
                 Belum ada riwayat kalkulasi tersimpan untuk modul ini.
               </div>
             ) : (
-              <div className="overflow-x-auto rounded border border-[#273449]">
+              <div className="overflow-x-auto rounded border border-[#2B3139]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#192235] text-[#929EB3]">
+                  <thead className="bg-[#2B3139] text-[#929AA5]">
                     <tr>
                       <th className="px-3 py-2">Analisis / Metode</th>
                       <th className="px-3 py-2">Periode</th>
@@ -533,14 +539,14 @@ export function Phase4DetailTabs({
                       <th className="px-3 py-2">Waktu Eksekusi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+                  <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                     {historyRows.map((h) => (
                       <tr key={h.id}>
-                        <td className="px-3 py-2 font-medium text-[#F2F5FC]">{h.label}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-[#929EB3]">{h.period ?? "latest"}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-[#22C9A0]">{h.metric ?? "—"}</td>
-                        <td className="px-3 py-2 text-[#F5B942]">{h.status ?? "validated"}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-[#929EB3]">
+                        <td className="px-3 py-2 font-medium text-[#EAECEF]">{h.label}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-[#929AA5]">{h.period ?? "latest"}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-[#0ECB81]">{h.metric ?? "—"}</td>
+                        <td className="px-3 py-2 text-[#FCD535]">{h.status ?? "validated"}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-[#929AA5]">
                           {h.timestamp ? h.timestamp.slice(0, 19).replace("T", " ") : "—"}
                         </td>
                       </tr>
@@ -554,11 +560,11 @@ export function Phase4DetailTabs({
 
         {activeTab === "export" && (
           <div className="space-y-3 text-xs">
-            <p className="text-[#929EB3]">
+            <p className="text-[#929AA5]">
               Ekspor hasil {moduleCode} ke format institusional PDF (ringkasan narasi & sampel tabel) atau XLSX (dataset terstruktur & proyeksi 16-pos keuangan).
             </p>
             {!canExport ? (
-              <div className="rounded border border-[#F5B942]/40 bg-[#080D17] p-3 text-[#F5B942]">
+              <div className="rounded border border-[#FCD535]/40 bg-[#0B0E11] p-3 text-[#FCD535]">
                 Akses ekspor dibatasi. Peran Anda tidak memiliki izin generate_reports.
               </div>
             ) : (
@@ -566,18 +572,18 @@ export function Phase4DetailTabs({
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="rounded bg-[#6578FF] px-4 py-2 font-medium text-[#F2F5FC] hover:bg-[#5366ee]"
+                  className="rounded bg-[#FCD535] px-4 py-2 font-semibold text-[#181A20] hover:bg-[#F0B90B]"
                 >
                   Unduh Laporan PDF
                 </button>
                 <button
                   type="button"
                   onClick={handleExportXlsx}
-                  className="rounded border border-[#22C9A0]/60 bg-[#080D17] px-4 py-2 font-medium text-[#22C9A0] hover:bg-[#22C9A0]/10"
+                  className="rounded border border-[#0ECB81]/60 bg-[#0B0E11] px-4 py-2 font-medium text-[#0ECB81] hover:bg-[#0ECB81]/10"
                 >
                   Unduh Workbook XLSX
                 </button>
-                {exportStatus && <span className="text-[#22C9A0]">{exportStatus}</span>}
+                {exportStatus && <span className="text-[#0ECB81]">{exportStatus}</span>}
               </div>
             )}
           </div>

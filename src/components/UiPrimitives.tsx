@@ -6,8 +6,51 @@ interface KpiCardProps {
   deltaText?: string;
   deltaTone?: "positive" | "negative" | "neutral" | "warning";
   meta?: string[];
+  sparkline?: Array<{ date: string; value: number }>;
   onClick?: () => void;
   active?: boolean;
+}
+
+function MiniSparkline({
+  points,
+  color,
+}: {
+  points: Array<{ date: string; value: number }>;
+  color: string;
+}) {
+  if (points.length < 2) return null;
+  const vals = points.map((p) => p.value);
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  const span = max - min || 1;
+  const width = 92;
+  const height = 28;
+  const coords = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * width;
+    const y = height - ((v - min) / span) * (height - 4) - 2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const areaCoords = `0,${height} ${coords.join(" ")} ${width},${height}`;
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className="shrink-0 overflow-visible"
+      aria-hidden="true"
+    >
+      <polygon points={areaCoords} fill={color} fillOpacity="0.14" />
+      <polyline
+        points={coords.join(" ")}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function KpiCard({
@@ -16,42 +59,65 @@ export function KpiCard({
   deltaText,
   deltaTone = "neutral",
   meta = [],
+  sparkline,
   onClick,
   active = false,
 }: KpiCardProps) {
   const toneClass =
     deltaTone === "positive"
-      ? "text-[#22C9A0]"
+      ? "border-[#0ECB81]/30 bg-[#0ECB81]/10 text-[#0ECB81]"
       : deltaTone === "negative"
-      ? "text-[#F15B68]"
+      ? "border-[#F6465D]/35 bg-[#F6465D]/10 text-[#F6465D]"
       : deltaTone === "warning"
-      ? "text-[#F5B942]"
-      : "text-[#929EB3]";
+      ? "border-[#FCD535]/35 bg-[#FCD535]/10 text-[#FCD535]"
+      : "border-[#2B3139] bg-[#2B3139]/60 text-[#EAECEF]";
 
-  const baseClass = `metric-card w-full text-left rounded-lg border p-4 transition-colors ${
+  const sparkColor =
+    deltaTone === "positive"
+      ? "#0ECB81"
+      : deltaTone === "negative"
+      ? "#F6465D"
+      : deltaTone === "warning"
+      ? "#FCD535"
+      : "#FCD535";
+
+  const baseClass = `metric-card w-full text-left rounded-lg border transition-colors ${
     active
-      ? "border-[#6578FF] bg-[#192235]"
-      : "border-[#273449] bg-[#111827] hover:bg-[#192235]/80"
+      ? "border-[#FCD535] bg-[#232931]"
+      : "border-[#2B3139] hover:border-[#474D57]"
   }`;
+
+  const isLongValue = value.length > 14;
 
   const content = (
     <>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-[#929EB3]">{title}</span>
+      <div className="flex flex-wrap items-start justify-between gap-1.5">
+        <span className="text-xs font-medium text-[#848E9C]">{title}</span>
         {deltaText && (
-          <span className={`font-mono-tabular text-xs font-medium ${toneClass}`}>
+          <span
+            className={`font-mono-tabular max-w-full rounded-[4px] border px-1.5 py-0.5 text-[10.5px] font-semibold leading-tight break-words ${toneClass}`}
+          >
             {deltaText}
           </span>
         )}
       </div>
-      <div className="font-mono-tabular mt-2 text-2xl font-semibold tracking-tight text-[#F2F5FC]">
-        {value}
+      <div className="mt-2.5 flex items-end justify-between gap-2">
+        <div
+          className={`${
+            isLongValue ? "kpi-nominal" : "kpi-value"
+          } font-mono-tabular min-w-0 font-bold tracking-tight text-white`}
+        >
+          {value}
+        </div>
+        {sparkline && sparkline.length >= 2 && (
+          <MiniSparkline points={sparkline.slice(-14)} color={sparkColor} />
+        )}
       </div>
       {meta.length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-[#929EB3]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#2B3139] pt-2 text-[11px] text-[#848E9C]">
           {meta.map((m, i) => (
             <React.Fragment key={i}>
-              {i > 0 && <span aria-hidden="true">·</span>}
+              {i > 0 && <span aria-hidden="true" className="text-[#474D57]">·</span>}
               <span>{m}</span>
             </React.Fragment>
           ))}
@@ -80,10 +146,10 @@ export function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="section-heading mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#273449] pb-4">
+    <div className="section-heading mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#2B3139] pb-4">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-[#F2F5FC]">{title}</h2>
-        {subtitle && <p className="mt-1 text-sm text-[#929EB3]">{subtitle}</p>}
+        <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
+        {subtitle && <p className="mt-1 text-sm text-[#929AA5]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -96,7 +162,7 @@ export function LoadingSkeleton({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-11 animate-pulse rounded border border-[#273449]/60 bg-[#111827]"
+          className="h-11 animate-pulse rounded-lg border border-[#2B3139] bg-[#1E2329]"
         />
       ))}
     </div>
@@ -115,14 +181,14 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#273449] bg-[#111827] px-6 py-10 text-center">
-      <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>
-      <p className="mx-auto mt-1.5 max-w-md text-xs text-[#929EB3]">{description}</p>
+    <div className="rounded-xl border border-[#2B3139] bg-[#1E2329] px-6 py-10 text-center">
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      <p className="mx-auto mt-1.5 max-w-md text-xs text-[#929AA5]">{description}</p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 rounded-md bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#5366ee] whitespace-nowrap"
+          className="btn-binance-primary mt-4"
         >
           {actionLabel}
         </button>
@@ -139,14 +205,14 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#F15B68]/40 bg-[#111827] px-5 py-4 text-xs text-[#F15B68]">
+    <div className="rounded-lg border border-[#F6465D]/45 bg-[#1E2329] px-5 py-4 text-xs text-[#FFBBC4]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span>{message}</span>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="rounded border border-[#F15B68]/50 px-3 py-1 text-xs font-medium text-[#F2F5FC] hover:bg-[#F15B68]/20 whitespace-nowrap"
+            className="rounded-md border border-[#F6465D]/50 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#F6465D]/20 whitespace-nowrap"
           >
             Coba Lagi
           </button>

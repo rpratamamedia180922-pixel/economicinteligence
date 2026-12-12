@@ -2,35 +2,110 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-terminal-bg: #0A1020;
-  --color-terminal-surface: #111B2D;
-  --color-terminal-elevated: #1A2941;
-  --color-terminal-border: #2B3B57;
-  --color-terminal-primary: #8291FF;
-  --color-terminal-accent: #45D6B1;
-  --color-terminal-warning: #F4C767;
-  --color-terminal-danger: #FF7180;
-  --color-terminal-text: #F4F7FF;
-  --color-terminal-muted: #A4AFC4;
+  /* Binance Financial Terminal (DESIGN.md) — Flat Surface & Hairline Tokens */
+  --color-terminal-bg: #0B0E11;
+  --color-terminal-rail: #12161C;
+  --color-terminal-surface: #1E2329;
+  --color-terminal-elevated: #2B3139;
+  --color-terminal-inset: #0B0E11;
+  --color-terminal-border: #2B3139;
 
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
+  /* Brand Voltage & Directional Trading Semantics */
+  --color-terminal-primary: #FCD535;
+  --color-terminal-primary-active: #F0B90B;
+  --color-terminal-on-primary: #181A20;
+  --color-terminal-accent: #0ECB81;
+  --color-terminal-warning: #FCD535;
+  --color-terminal-danger: #F6465D;
+  --color-terminal-cyan: #2DBDB6;
+  --color-terminal-info: #3B82F6;
+
+  /* Typography Ink Hierarchy */
+  --color-terminal-text: #EAECEF;
+  --color-terminal-strong: #FFFFFF;
+  --color-terminal-secondary: #929AA5;
+  --color-terminal-muted: #848E9C;
+
+  /* Dual-Voice Font Stacks (Inter for BinanceNova + IBM Plex Mono for BinancePlex) */
+  --font-display: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: dark;
-  --panel-shadow: 0 18px 48px rgb(0 0 0 / 0.24);
-  --panel-highlight: inset 0 1px 0 rgb(255 255 255 / 0.035);
-  --focus-ring: #AAB4FF;
+
+  /* Core Surface & Hairline Variables (DESIGN.md) */
+  --bg-canvas: #0B0E11;
+  --bg-rail: #12161C;
+  --bg-surface: #1E2329;
+  --bg-elevated: #2B3139;
+  --bg-inset: #0B0E11;
+
+  --border-subtle: #232931;
+  --border-default: #2B3139;
+  --border-strong: #474D57;
+  --border-accent: rgb(252 213 53 / 0.55);
+  --border-emerald: rgb(14 203 129 / 0.45);
+
+  --brand-primary: #FCD535;
+  --brand-primary-hover: #F0B90B;
+  --brand-primary-disabled: #3A3A1F;
+  --on-primary: #181A20;
+
+  --brand-accent: #0ECB81;
+  --trading-up: #0ECB81;
+  --trading-down: #F6465D;
+  --signal-gold: #FCD535;
+  --signal-danger: #F6465D;
+  --signal-cyan: #2DBDB6;
+  --signal-info: #3B82F6;
+
+  --ink-strong: #FFFFFF;
+  --ink-primary: #EAECEF;
+  --ink-secondary: #929AA5;
+  --ink-muted: #848E9C;
+
+  /* Focus Ring ({colors.info-ring} per DESIGN.md) */
+  --focus-ring: #3B82F6;
+
+  /* Reactive Density Tokens (4px Base Unit) */
+  --ui-density: comfortable;
+  --card-pad: 1.25rem;
+  --grid-gap: 1rem;
+  --control-height: 2.5rem;
+}
+
+:where([data-density="compact"]) {
+  --ui-density: compact;
+  --card-pad: 0.85rem;
+  --grid-gap: 0.75rem;
+  --control-height: 2.1rem;
+}
+
+@container style(--ui-density: compact) {
+  .metric-card,
+  .chart-panel,
+  .company-panel,
+  .guide-banner {
+    padding: var(--card-pad);
+  }
 }
 
 @layer base {
   html, body {
-    background-color: #080D17;
-    color: #F2F5FC;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
-    letter-spacing: 0.005em;
+    accent-color: var(--brand-primary);
+    scrollbar-color: #474D57 #0B0E11;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--brand-primary);
+    color: var(--on-primary);
   }
 
   html, body, #root {
@@ -42,8 +117,21 @@
     line-height: 1.5;
   }
 
+  /* BinanceNova Display Role: Bold 600–700 weights, tighter cap-height rhythm */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    color: var(--ink-strong);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  th {
     text-wrap: balance;
   }
 
@@ -51,359 +139,613 @@
     font: inherit;
   }
 
+  /* BinancePlex Numerical Role: Tabular, lining, slashed-zero figures for all financial data */
   .font-mono-tabular {
     font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+    letter-spacing: -0.015em;
   }
 }
 
-/* Subtle institutional scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #080D17;
-}
-::-webkit-scrollbar-thumb {
-  background: #273449;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #364763;
+/* Signature Binance Primary Button ({component.button-primary}: Yellow #FCD535 + Ink #181A20, 6px radius, 40px height) */
+.btn-binance-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background-color: var(--brand-primary);
+  padding: 0.5rem 1rem;
+  color: var(--on-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms ease, transform 100ms ease;
 }
 
+.btn-binance-primary:hover:not(:disabled) {
+  background-color: var(--brand-primary-hover);
+}
+
+.btn-binance-primary:active:not(:disabled) {
+  background-color: var(--brand-primary-hover);
+  transform: translateY(1px);
+}
+
+.btn-binance-primary:disabled {
+  background-color: var(--brand-primary-disabled);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+/* Secondary Button on Dark ({component.button-secondary-on-dark}: #2B3139 / #1E2329 + 1px hairline, 6px radius) */
+.btn-binance-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-surface);
+  padding: 0.5rem 0.9rem;
+  color: var(--ink-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-binance-secondary:hover:not(:disabled) {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+/* Fluid Container-Aware Financial Numerals ({typography.number-display}) */
+.kpi-value {
+  font-size: clamp(1.08rem, 0.88rem + 1.1cqi, 1.52rem);
+  line-height: 1.18;
+  overflow-wrap: break-word;
+}
+
+.kpi-nominal {
+  font-size: clamp(0.92rem, 0.8rem + 0.65cqi, 1.15rem);
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+}
+
+/* Accessible Responsive Table Wrapper with Sticky Headers */
+.table-wrapper {
+  container-type: inline-size;
+  overflow: auto;
+  max-block-size: 32rem;
+  border-radius: 0.5rem;
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.table-wrapper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #14181F;
+}
+
+/* High-Contrast Institutional Scrollbars (>= 3:1 thumb vs track) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: #474D57;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5E6673;
+}
+
+/* Main Terminal Shell — Pure Flat Carbon Dark (#0B0E11) with Zero Atmospheric Gradients per DESIGN.md */
 .app-shell {
   min-block-size: 100svh;
-  background:
-    radial-gradient(ellipse at 68% -12%, rgb(101 120 255 / 0.12), transparent 42%),
-    #080D17;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
 }
 
 .desktop-sidebar {
   position: sticky;
   inset-block-start: 0;
   block-size: 100svh;
-  background: linear-gradient(180deg, rgb(17 24 39 / 0.98), rgb(12 18 31 / 0.98));
-  box-shadow: 8px 0 32px rgb(0 0 0 / 0.12);
+  background-color: var(--bg-rail);
+  border-color: var(--border-default);
 }
 
 .sidebar-brand {
-  min-block-size: 4.5rem;
+  min-block-size: 4rem;
+  border-color: var(--border-default);
+  background-color: var(--bg-canvas);
 }
 
 .sidebar-brand-mark {
   display: grid;
   flex: none;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
   place-items: center;
-  border: 1px solid rgb(130 145 255 / 0.36);
-  border-radius: 0.8rem;
-  background: linear-gradient(145deg, rgb(130 145 255 / 0.22), rgb(69 214 177 / 0.08));
-  color: #AAB4FF;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-.sidebar-nav {
-  scrollbar-width: thin;
-  scrollbar-color: #2B3B57 transparent;
+  border-radius: 0.5rem;
+  background-color: var(--brand-primary);
+  color: var(--on-primary);
 }
 
 .sidebar-nav [aria-current="page"] {
-  box-shadow: inset 3px 0 0 #8291FF;
+  background-color: var(--bg-surface);
+  color: var(--ink-strong);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
 }
 
 .sidebar-footer {
-  background: rgb(8 13 23 / 0.28);
+  background-color: var(--bg-canvas);
+  border-color: var(--border-default);
 }
 
+/* Markets Telemetry Ticker Strip ({component.markets-row} inspired) */
+.telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border-default);
+  border-radius: 0.5rem;
+  background-color: var(--bg-surface);
+  padding: 0.45rem 0.75rem;
+}
+
+.telemetry-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.42rem;
+  border: 1px solid var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-canvas);
+  padding: 0.3rem 0.55rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.telemetry-pill:hover {
+  border-color: var(--brand-primary);
+  background-color: var(--bg-elevated);
+}
+
+/* Single-Row Scrollable Accessible Hub Tabs */
+.hub-tablist-wrap {
+  position: relative;
+  border-block-end: 1px solid var(--border-default);
+}
+
+.hub-tablist {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  padding-block-end: 0.1rem;
+}
+
+.hub-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  scroll-snap-align: start;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.4rem;
+  border-radius: 0.375rem 0.375rem 0 0;
+  padding: 0.45rem 0.85rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.hub-tab:hover {
+  color: var(--ink-strong);
+  background-color: rgb(43 49 57 / 0.55);
+}
+
+.hub-tab[aria-selected="true"] {
+  color: var(--brand-primary);
+  font-weight: 600;
+  background-color: rgb(252 213 53 / 0.08);
+}
+
+.hub-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--brand-primary);
+}
+
+/* Contextual Persuasive Module Guide Banner — Flat Card Surface (#1E2329) */
+.guide-banner {
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  background-color: var(--bg-surface);
+  padding: var(--card-pad);
+}
+
+/* Logical Flow Diagram Nodes */
+.flow-stage-card {
+  position: relative;
+  border: 1px solid var(--border-default);
+  border-radius: 0.5rem;
+  background-color: var(--bg-canvas);
+  padding: 1rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.flow-stage-card:hover,
+.flow-stage-card[data-active="true"] {
+  border-color: var(--brand-primary);
+  background-color: rgb(43 49 57 / 0.45);
+}
+
+/* Login Screen & PIN Security — Flat Carbon Canvas + Flat Card Block */
 .login-screen {
   min-block-size: 100svh;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(101 120 255 / 0.2), transparent 38rem),
-    radial-gradient(ellipse at 10% 100%, rgb(34 201 160 / 0.08), transparent 34rem),
-    #080D17;
+  background-color: var(--bg-canvas);
 }
 
 .login-card {
   container-type: inline-size;
-  border-color: rgb(130 145 255 / 0.28);
-  border-radius: 1rem;
-  background: linear-gradient(145deg, rgb(25 34 53 / 0.98), rgb(14 22 37 / 0.98));
-  box-shadow: var(--panel-shadow), var(--panel-highlight);
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  background-color: var(--bg-surface);
 }
 
 .login-eyebrow {
-  letter-spacing: 0.11em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
 .login-title {
-  font-size: clamp(1.75rem, 1.3rem + 2.8cqi, 2.4rem);
-  line-height: 1.12;
+  font-size: clamp(1.5rem, 1.2rem + 2.2cqi, 2rem);
+  line-height: 1.15;
 }
 
 .login-copy {
-  max-inline-size: 60ch;
+  max-inline-size: 62ch;
 }
 
-.login-feature-grid {
-  border-block: 0;
-  padding-block: 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-
-.login-feature-grid > div {
-  min-block-size: 100%;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid rgb(148 163 184 / 0.12);
-  border-radius: 0.75rem;
-  background: rgb(8 13 23 / 0.36);
-  line-height: 1.55;
-}
-
+/* Signature Yellow + Black Ink Submit CTA ({component.button-primary}) */
 .login-submit {
-  min-block-size: 2.85rem;
-  border: 1px solid rgb(170 180 255 / 0.35);
-  border-radius: 0.7rem;
-  background: #6578FF;
-  color: #F2F5FC;
+  min-block-size: 2.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background-color: var(--brand-primary);
+  color: var(--on-primary);
   font-size: 0.875rem;
-  font-weight: 650;
-  box-shadow: 0 8px 24px rgb(101 120 255 / 0.18);
-  transition: background-color 160ms ease, transform 160ms ease;
+  font-weight: 600;
+  transition: background-color 140ms ease, transform 100ms ease;
 }
 
 .login-submit:hover:not(:disabled) {
-  background: #5366EE;
+  background-color: var(--brand-primary-hover);
 }
 
 .login-submit:active:not(:disabled) {
+  background-color: var(--brand-primary-hover);
   transform: translateY(1px);
 }
 
-.login-submit:disabled,
-.login-google:disabled {
+.login-submit:disabled {
+  background-color: var(--brand-primary-disabled);
+  color: var(--ink-muted);
   cursor: wait;
-  opacity: 0.65;
 }
 
 .login-form,
 .pin-settings-form {
   display: grid;
-  gap: 1rem;
+  gap: 0.95rem;
 }
 
 .login-field {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .login-field label {
-  color: #F2F5FC;
-  font-size: 0.8rem;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .login-field input {
   inline-size: 100%;
-  min-block-size: 3rem;
-  border: 1px solid rgb(148 163 184 / 0.32);
-  border-radius: 0.7rem;
-  background: rgb(8 13 23 / 0.58);
-  padding: 0.65rem 0.8rem;
-  color: #F2F5FC;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-canvas);
+  padding: 0.6rem 0.85rem;
+  color: var(--ink-strong);
   font-size: max(1rem, 1em);
 }
 
 .login-field input:focus-visible {
-  border-color: #AAB4FF;
+  border-color: var(--brand-primary);
 }
 
 .login-field-help {
-  color: #A4AFC4;
+  color: var(--ink-muted);
   font-size: 0.75rem;
   line-height: 1.5;
 }
 
 .login-error {
-  border: 1px solid rgb(255 113 128 / 0.35);
-  border-radius: 0.7rem;
-  background: rgb(255 113 128 / 0.08);
+  border: 1px solid rgb(246 70 93 / 0.45);
+  border-radius: 0.5rem;
+  background-color: rgb(246 70 93 / 0.1);
   padding: 0.7rem 0.85rem;
-  color: #FFC3CA;
-  font-size: 0.85rem;
-}
-
-.login-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-block: 1.1rem;
-  color: #8291A8;
-  font-size: 0.75rem;
-}
-
-.login-divider::before,
-.login-divider::after {
-  block-size: 1px;
-  flex: 1;
-  background: rgb(148 163 184 / 0.18);
-  content: "";
-}
-
-.login-google,
-.login-cancel {
-  display: inline-flex;
-  min-block-size: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(148 163 184 / 0.25);
-  border-radius: 0.7rem;
-  background: rgb(8 13 23 / 0.42);
-  color: #E1E7F3;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
-
-.login-google:hover,
-.login-cancel:hover {
-  border-color: rgb(170 180 255 / 0.48);
-  background: rgb(26 41 65 / 0.75);
+  color: #FFBBC4;
+  font-size: 0.84rem;
 }
 
 .pin-settings-panel {
   container-type: inline-size;
-  max-inline-size: 52rem;
-  border: 1px solid rgb(130 145 255 / 0.28);
-  border-radius: 1rem;
-  background: linear-gradient(145deg, rgb(25 34 53 / 0.98), rgb(14 22 37 / 0.98));
+  max-inline-size: 54rem;
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  background-color: var(--bg-surface);
   padding: clamp(1rem, 3cqi, 1.5rem);
-  box-shadow: var(--panel-shadow), var(--panel-highlight);
 }
 
 .pin-settings-form {
-  max-inline-size: 30rem;
+  max-inline-size: 34rem;
 }
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.login-field input:not([type="range"]):user-invalid,
+.login-field input[aria-invalid="true"] {
+  border-color: var(--trading-down);
+  background-color: rgb(246 70 93 / 0.08);
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  padding-block-start: 0.35rem;
+}
+
+.pin-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.pin-dot-filled {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  transform: scale(1.12);
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pin-key {
+  display: inline-flex;
+  min-block-size: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-canvas);
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pin-key:hover:not(:disabled) {
+  border-color: var(--brand-primary);
+  background-color: var(--bg-elevated);
+}
+
+.pin-key:active:not(:disabled) {
+  background-color: var(--bg-elevated);
+}
+
+.pin-key:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pin-key-muted {
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.pin-switch-control,
+input[type="checkbox"][switch] {
+  inline-size: 2.75rem;
+  block-size: 1.55rem;
+  flex: none;
+  accent-color: var(--brand-primary);
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Top Navigation Bar ({component.top-nav-dark}: 64px rhythm, #0B0E11 floor, #2B3139 hairline) */
 .app-topbar {
+  min-block-size: 4rem;
   padding-block: 0.55rem;
+  border-color: var(--border-default);
+  background-color: var(--bg-canvas);
+}
+
+.app-search-row {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.app-search-field {
+  flex: 0 1 17.5rem;
+  min-inline-size: 0;
+}
+
+/* {component.search-input-on-dark}: #1E2329 surface, 8px radius, 40px height */
+.app-search-field input {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  border-color: var(--border-default);
+  border-radius: 0.5rem;
+  background-color: var(--bg-surface);
 }
 
 .workspace-controls {
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .workspace-controls select,
 .workspace-controls > button {
-  min-block-size: 2.35rem;
+  min-block-size: var(--control-height);
+  border-color: var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-surface);
 }
 
+.workspace-controls select:hover,
+.workspace-controls > button:hover {
+  background-color: var(--bg-elevated);
+}
+
+/* Mobile Drawer */
 .mobile-drawer {
   min-block-size: 100dvh;
 }
 
 .mobile-backdrop {
   border: 0;
-  background: rgb(3 7 15 / 0.7);
-  backdrop-filter: blur(5px);
+  background: rgb(0 0 0 / 0.76);
 }
 
 .mobile-drawer-panel {
   inline-size: min(20rem, calc(100dvw - 3rem));
-  border-radius: 0 1.25rem 1.25rem 0;
-  background: linear-gradient(180deg, #121d30, #0d1525);
-  box-shadow: 20px 0 56px rgb(0 0 0 / 0.34);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background-color: var(--bg-rail);
+  border-color: var(--border-default);
 }
 
 .mobile-drawer-close {
   display: grid;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
   place-items: center;
-  border: 1px solid rgb(148 163 184 / 0.16);
-  border-radius: 0.75rem;
-  background: rgb(8 13 23 / 0.5);
+  border: 1px solid var(--border-default);
+  border-radius: 0.375rem;
+  background-color: var(--bg-surface);
 }
 
-.app-topbar {
-  border-color: rgb(43 59 87 / 0.82);
-  background: rgb(8 13 23 / 0.88);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-}
-
-.app-search-row {
-  flex: 1 1 18rem;
-  min-inline-size: 0;
-}
-
-.app-search-field {
-  flex: 0 1 16rem;
-  min-inline-size: 0;
-}
-
-.app-search-field input {
-  inline-size: 100%;
-  min-block-size: 2.5rem;
-  border-color: rgb(148 163 184 / 0.18);
-  border-radius: 0.75rem;
-  background: rgb(17 27 45 / 0.9);
-}
-
-.workspace-controls {
-  gap: 0.5rem;
-}
-
-.workspace-controls select,
-.workspace-controls > button {
-  min-block-size: 2.5rem;
-  border-color: rgb(148 163 184 / 0.18);
-  border-radius: 0.75rem;
-  background-color: rgb(17 27 45 / 0.9);
-}
-
+/* Content Shell & Flat Color-Block Cards ({component.markets-table-card} & {component.trust-badge}) */
 .app-content {
-  max-inline-size: 112rem;
-  padding-block: 1.25rem 2rem;
+  max-inline-size: 104rem;
+  padding-block: 1.25rem 2.25rem;
   padding-inline: 1.25rem;
 }
 
 .section-heading {
   container-type: inline-size;
-  border-color: rgb(43 59 87 / 0.92);
+  border-color: var(--border-default);
 }
 
 .section-heading h2 {
-  font-size: clamp(1.25rem, 1.05rem + 1.1cqi, 1.55rem);
+  font-size: clamp(1.25rem, 1.05rem + 0.95cqi, 1.55rem);
 }
 
 .metric-card,
 .chart-panel,
 .company-panel {
-  border-radius: 1rem;
-  box-shadow: var(--panel-highlight), 0 10px 28px rgb(0 0 0 / 0.12);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  padding: var(--card-pad);
 }
 
 .metric-card {
-  min-block-size: 7rem;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
-}
-
-.metric-card:hover {
-  transform: translateY(-2px);
-  border-color: rgb(130 145 255 / 0.5);
+  container-type: inline-size;
+  min-block-size: 7.4rem;
+  border-radius: 0.5rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .chart-panel,
 .company-panel {
-  border-color: rgb(43 59 87 / 0.92);
+  border-radius: 0.75rem;
 }
 
+.company-panel {
+  container-type: inline-size;
+}
+
+.metric-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Focus Ring ({colors.info-ring} 0 0 0 2px #3B82F6 at 55% alpha per DESIGN.md) */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.45);
+}
+
+/* Windows High-Contrast / Forced Colors Mode Support (Modern Web Guidance) */
+@media (forced-colors: active) {
+  .metric-card,
+  .chart-panel,
+  .company-panel,
+  .guide-banner,
+  .login-card,
+  .pin-settings-panel,
+  .telemetry-pill {
+    border: 1px solid CanvasText;
+  }
+
+  .sidebar-nav [aria-current="page"],
+  .hub-tab[aria-selected="true"],
+  .btn-binance-primary,
+  .login-submit {
+    outline: 2px solid Highlight;
+  }
 }
 
 @media (max-width: 40rem) {

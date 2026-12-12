@@ -147,16 +147,16 @@ function statusTextColor(status: string): string {
   switch (status) {
     case "COMPLETED":
     case "PASSED":
-      return "text-[#22C9A0]";
+      return "text-[#0ECB81]";
     case "PARTIAL":
     case "IN_PROGRESS":
     case "NEEDS_REVIEW":
-      return "text-[#F5B942]";
+      return "text-[#FCD535]";
     case "BLOCKED":
     case "FAILED":
-      return "text-[#F15B68]";
+      return "text-[#F6465D]";
     default:
-      return "text-[#929EB3]";
+      return "text-[#929AA5]";
   }
 }
 
@@ -385,7 +385,7 @@ export function DevelopmentCenterView() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleReconcile}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#6578FF] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#FCD535] px-3 py-1.5 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busyAction === "reconcile" ? "animate-spin" : ""}`} />
               Refresh Module Status
@@ -394,27 +394,27 @@ export function DevelopmentCenterView() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleRunModuleAudit(selectedModuleId ?? filteredModules[0]?.moduleId ?? "PH0-AUDIT")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#192235] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:bg-[#2B3139] disabled:opacity-50"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#22C9A0]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0ECB81]" />
               Run Module Audit
             </button>
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={handleRunPhaseTests}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#192235] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:bg-[#2B3139] disabled:opacity-50"
             >
-              <FlaskConical className="h-3.5 w-3.5 text-[#F5B942]" />
+              <FlaskConical className="h-3.5 w-3.5 text-[#FCD535]" />
               {busyAction === "tests" ? "Running Vitest..." : "Run Phase Tests"}
             </button>
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleGenerateReport(phaseFilter)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#192235] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:bg-[#2B3139] disabled:opacity-50"
             >
-              <FileText className="h-3.5 w-3.5 text-[#6578FF]" />
+              <FileText className="h-3.5 w-3.5 text-[#FCD535]" />
               Generate Development Report
             </button>
           </div>
@@ -423,7 +423,7 @@ export function DevelopmentCenterView() {
 
       {error && <ErrorState message={error} onRetry={loadRegistry} />}
       {feedback && (
-        <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+        <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
           {feedback}
         </div>
       )}
@@ -474,16 +474,16 @@ export function DevelopmentCenterView() {
       )}
 
       {/* Filter & Quick Audit Toggles (Section H + J) */}
-      <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
+      <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#929EB3]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#929AA5]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari module ID, nama phase, atau fitur..."
-              className="w-full rounded border border-[#273449] bg-[#080D17] py-1.5 pl-8 pr-3 text-xs text-[#F2F5FC] placeholder-[#929EB3] outline-none focus:border-[#6578FF]"
+              className="w-full rounded border border-[#2B3139] bg-[#0B0E11] py-1.5 pl-8 pr-3 text-xs text-[#EAECEF] placeholder-[#929AA5] outline-none focus:border-[#FCD535]"
             />
           </div>
 
@@ -491,7 +491,7 @@ export function DevelopmentCenterView() {
             value={phaseFilter}
             onChange={(e) => setPhaseFilter(e.target.value)}
             aria-label="Filter by Phase"
-            className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
           >
             <option value="ALL">All Phases (0–10)</option>
             {Array.from({ length: 11 }, (_, i) => (
@@ -505,7 +505,7 @@ export function DevelopmentCenterView() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by Status"
-            className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
           >
             <option value="ALL">All Statuses</option>
             <option value="COMPLETED">COMPLETED</option>
@@ -520,7 +520,7 @@ export function DevelopmentCenterView() {
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             aria-label="Filter by Priority"
-            className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
           >
             <option value="ALL">All Priorities</option>
             <option value="critical">Critical</option>
@@ -532,7 +532,7 @@ export function DevelopmentCenterView() {
             value={ownerFilter}
             onChange={(e) => setOwnerFilter(e.target.value)}
             aria-label="Filter by Owner"
-            className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
           >
             <option value="ALL">All Owners</option>
             {owners.map((ow) => (
@@ -546,7 +546,7 @@ export function DevelopmentCenterView() {
             value={completionBand}
             onChange={(e) => setCompletionBand(e.target.value)}
             aria-label="Filter by Completion"
-            className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
           >
             <option value="ALL">All Progress %</option>
             <option value="100">100% Complete</option>
@@ -559,8 +559,8 @@ export function DevelopmentCenterView() {
             onClick={() => setOnlyMissingFilter((v) => !v)}
             className={`rounded border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               onlyMissingFilter
-                ? "border-[#F5B942] bg-[#192235] text-[#F5B942]"
-                : "border-[#273449] bg-[#080D17] text-[#929EB3] hover:text-[#F2F5FC]"
+                ? "border-[#FCD535] bg-[#2B3139] text-[#FCD535]"
+                : "border-[#2B3139] bg-[#0B0E11] text-[#929AA5] hover:text-[#EAECEF]"
             }`}
           >
             View Missing Features
@@ -571,8 +571,8 @@ export function DevelopmentCenterView() {
             onClick={() => setOnlyFailedTestsFilter((v) => !v)}
             className={`rounded border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               onlyFailedTestsFilter
-                ? "border-[#F15B68] bg-[#192235] text-[#F15B68]"
-                : "border-[#273449] bg-[#080D17] text-[#929EB3] hover:text-[#F2F5FC]"
+                ? "border-[#F6465D] bg-[#2B3139] text-[#F6465D]"
+                : "border-[#2B3139] bg-[#0B0E11] text-[#929AA5] hover:text-[#EAECEF]"
             }`}
           >
             View Failed Tests
@@ -580,7 +580,7 @@ export function DevelopmentCenterView() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#273449] pt-3">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#2B3139] pt-3">
           {(
             [
               { id: "overview", label: "Executive Progress & Module Cards" },
@@ -595,8 +595,8 @@ export function DevelopmentCenterView() {
               onClick={() => setActiveTab(t.id)}
               className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === t.id
-                  ? "bg-[#6578FF] text-[#F2F5FC]"
-                  : "bg-[#080D17] text-[#929EB3] hover:text-[#F2F5FC]"
+                  ? "bg-[#FCD535] text-[#181A20]"
+                  : "bg-[#0B0E11] text-[#929AA5] hover:text-[#EAECEF]"
               }`}
             >
               {t.label}
@@ -617,12 +617,12 @@ export function DevelopmentCenterView() {
                 <div
                   key={mod.moduleId}
                   onClick={() => setSelectedModuleId(mod.moduleId)}
-                  className="cursor-pointer rounded-lg border border-[#273449] bg-[#111827] p-4 transition-colors hover:border-[#6578FF]/70 hover:bg-[#192235]/60"
+                  className="cursor-pointer rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 transition-colors hover:border-[#FCD535]/70 hover:bg-[#2B3139]/60"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#929EB3]">
-                        <span className="font-mono-tabular font-semibold text-[#6578FF]">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#929AA5]">
+                        <span className="font-mono-tabular font-semibold text-[#FCD535]">
                           {mod.moduleId}
                         </span>
                         <span>·</span>
@@ -630,7 +630,7 @@ export function DevelopmentCenterView() {
                         <span>·</span>
                         <span className="capitalize">{mod.priority}</span>
                       </div>
-                      <h3 className="mt-1 text-sm font-semibold text-[#F2F5FC]">
+                      <h3 className="mt-1 text-sm font-semibold text-[#EAECEF]">
                         {mod.moduleName}
                       </h3>
                     </div>
@@ -638,63 +638,63 @@ export function DevelopmentCenterView() {
                       <div className={`font-mono-tabular text-xs font-semibold ${statusTextColor(mod.implementationStatus)}`}>
                         {mod.implementationStatus}
                       </div>
-                      <div className="font-mono-tabular mt-0.5 text-base font-bold text-[#F2F5FC]">
+                      <div className="font-mono-tabular mt-0.5 text-base font-bold text-[#EAECEF]">
                         {pct.toFixed(1)}%
                       </div>
                     </div>
                   </div>
 
-                  <p className="mt-2 line-clamp-2 text-xs text-[#929EB3]">
+                  <p className="mt-2 line-clamp-2 text-xs text-[#929AA5]">
                     {mod.moduleDescription}
                   </p>
 
                   {/* Progress Bar */}
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-[#080D17]">
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-[#0B0E11]">
                     <div
                       className={`h-full transition-all ${
                         mod.implementationStatus === "COMPLETED"
-                          ? "bg-[#22C9A0]"
+                          ? "bg-[#0ECB81]"
                           : mod.implementationStatus === "BLOCKED"
-                          ? "bg-[#F15B68]"
-                          : "bg-[#6578FF]"
+                          ? "bg-[#F6465D]"
+                          : "bg-[#FCD535]"
                       }`}
                       style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                     />
                   </div>
 
                   {/* 6-Layer Status Strip */}
-                  <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-[#273449]/70 pt-2.5 text-[11px] sm:grid-cols-6">
+                  <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-[#2B3139]/70 pt-2.5 text-[11px] sm:grid-cols-6">
                     <div>
-                      <span className="text-[#929EB3]">DB: </span>
+                      <span className="text-[#929AA5]">DB: </span>
                       <span className={statusTextColor(mod.dbStatus)}>{mod.dbStatus}</span>
                     </div>
                     <div>
-                      <span className="text-[#929EB3]">API: </span>
+                      <span className="text-[#929AA5]">API: </span>
                       <span className={statusTextColor(mod.apiStatus)}>{mod.apiStatus}</span>
                     </div>
                     <div>
-                      <span className="text-[#929EB3]">Logic: </span>
+                      <span className="text-[#929AA5]">Logic: </span>
                       <span className={statusTextColor(mod.businessLogicStatus)}>{mod.businessLogicStatus}</span>
                     </div>
                     <div>
-                      <span className="text-[#929EB3]">UI: </span>
+                      <span className="text-[#929AA5]">UI: </span>
                       <span className={statusTextColor(mod.frontendStatus)}>{mod.frontendStatus}</span>
                     </div>
                     <div>
-                      <span className="text-[#929EB3]">Int: </span>
+                      <span className="text-[#929AA5]">Int: </span>
                       <span className={statusTextColor(mod.integrationStatus)}>{mod.integrationStatus}</span>
                     </div>
                     <div>
-                      <span className="text-[#929EB3]">Test: </span>
+                      <span className="text-[#929AA5]">Test: </span>
                       <span className={statusTextColor(mod.testingStatus)}>{mod.testingStatus}</span>
                     </div>
                   </div>
 
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#929EB3]">
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#929AA5]">
                     <span>
                       Owner: {mod.assignedOwner} · {subCount} Submodul
                     </span>
-                    <span className={unmetCount > 0 ? "text-[#F5B942]" : "text-[#22C9A0]"}>
+                    <span className={unmetCount > 0 ? "text-[#FCD535]" : "text-[#0ECB81]"}>
                       {unmetCount > 0 ? `${unmetCount} gap/blocker` : "Seluruh kriteria terpenuhi"}
                     </span>
                   </div>
@@ -708,9 +708,9 @@ export function DevelopmentCenterView() {
       {/* TAB 2: Phase Timeline & Dependency Map */}
       {activeTab === "timeline" && data && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F2F5FC]">
-              <Clock className="h-4 w-4 text-[#6578FF]" />
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#EAECEF]">
+              <Clock className="h-4 w-4 text-[#FCD535]" />
               Phase Completion Timeline (Phase 0 – Phase 10)
             </h3>
             <div className="mt-4 space-y-3">
@@ -721,18 +721,18 @@ export function DevelopmentCenterView() {
                     key={m.moduleId}
                     type="button"
                     onClick={() => setSelectedModuleId(m.moduleId)}
-                    className="w-full rounded border border-[#273449] bg-[#080D17] p-3 text-left hover:border-[#6578FF]/60"
+                    className="w-full rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-left hover:border-[#FCD535]/60"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#F2F5FC]">{m.phaseName}</span>
+                      <span className="font-medium text-[#EAECEF]">{m.phaseName}</span>
                       <span className={`font-mono-tabular font-semibold ${statusTextColor(m.implementationStatus)}`}>
                         {m.implementationStatus} · {pct.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full rounded bg-[#111827]">
+                    <div className="mt-2 h-1.5 w-full rounded bg-[#1E2329]">
                       <div
                         className={`h-full rounded ${
-                          m.implementationStatus === "COMPLETED" ? "bg-[#22C9A0]" : "bg-[#6578FF]"
+                          m.implementationStatus === "COMPLETED" ? "bg-[#0ECB81]" : "bg-[#FCD535]"
                         }`}
                         style={{ width: `${pct}%` }}
                       />
@@ -743,9 +743,9 @@ export function DevelopmentCenterView() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F2F5FC]">
-              <GitBranch className="h-4 w-4 text-[#22C9A0]" />
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#EAECEF]">
+              <GitBranch className="h-4 w-4 text-[#0ECB81]" />
               Dependency Graph & Readiness Gate
             </h3>
             <div className="mt-4 space-y-3">
@@ -761,17 +761,17 @@ export function DevelopmentCenterView() {
                 return (
                   <div
                     key={m.moduleId}
-                    className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         {m.moduleId}
                       </span>
                       <span className={statusTextColor(m.implementationStatus)}>
                         {m.implementationStatus}
                       </span>
                     </div>
-                    <div className="mt-1.5 text-[11px] text-[#929EB3]">
+                    <div className="mt-1.5 text-[11px] text-[#929AA5]">
                       {depDetails.length === 0 ? (
                         <span>Root Phase (tanpa upstream dependency)</span>
                       ) : (
@@ -799,9 +799,9 @@ export function DevelopmentCenterView() {
       {/* TAB 3: Module Table & Acceptance Criteria Tracker */}
       {activeTab === "table" && data && (
         <div className="space-y-6">
-          <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+          <div className="overflow-x-auto rounded-lg border border-[#2B3139] bg-[#1E2329]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] bg-[#080D17] text-[#929EB3]">
+              <thead className="border-b border-[#2B3139] bg-[#0B0E11] text-[#929AA5]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Module ID</th>
                   <th className="px-4 py-3 font-medium">Phase</th>
@@ -813,7 +813,7 @@ export function DevelopmentCenterView() {
                   <th className="px-4 py-3 font-medium">Owner</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/60">
+              <tbody className="divide-y divide-[#2B3139]/60">
                 {filteredModules.map((m) => {
                   const metCount = (m.acceptanceCriteria ?? []).filter((c) => c.met).length;
                   const totalCrit = (m.acceptanceCriteria ?? []).length;
@@ -821,28 +821,28 @@ export function DevelopmentCenterView() {
                     <tr
                       key={m.moduleId}
                       onClick={() => setSelectedModuleId(m.moduleId)}
-                      className="cursor-pointer hover:bg-[#192235]"
+                      className="cursor-pointer hover:bg-[#2B3139]"
                     >
-                      <td className="font-mono-tabular px-4 py-3 font-semibold text-[#6578FF]">
+                      <td className="font-mono-tabular px-4 py-3 font-semibold text-[#FCD535]">
                         {m.moduleId}
                       </td>
-                      <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">
+                      <td className="font-mono-tabular px-4 py-3 text-[#929AA5]">
                         Phase {m.phaseId}
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#F2F5FC]">{m.moduleName}</td>
+                      <td className="px-4 py-3 font-medium text-[#EAECEF]">{m.moduleName}</td>
                       <td className={`font-mono-tabular px-4 py-3 font-semibold ${statusTextColor(m.implementationStatus)}`}>
                         {m.implementationStatus}
                       </td>
-                      <td className="font-mono-tabular px-4 py-3 text-right text-[#F2F5FC]">
+                      <td className="font-mono-tabular px-4 py-3 text-right text-[#EAECEF]">
                         {Number(m.completionPercentage).toFixed(1)}%
                       </td>
-                      <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">
+                      <td className="font-mono-tabular px-4 py-3 text-[#929AA5]">
                         {metCount}/{totalCrit}
                       </td>
-                      <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">
+                      <td className="font-mono-tabular px-4 py-3 text-[#929AA5]">
                         {m.testSummary?.passed ?? 0}/{m.testSummary?.failed ?? 0}/{m.testSummary?.notRun ?? 0}
                       </td>
-                      <td className="px-4 py-3 text-[#929EB3]">{m.assignedOwner}</td>
+                      <td className="px-4 py-3 text-[#929AA5]">{m.assignedOwner}</td>
                     </tr>
                   );
                 })}
@@ -851,9 +851,9 @@ export function DevelopmentCenterView() {
           </div>
 
           {/* Acceptance Criteria & Failed Test Monitor */}
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F2F5FC]">
-              <ClipboardList className="h-4 w-4 text-[#F5B942]" />
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#EAECEF]">
+              <ClipboardList className="h-4 w-4 text-[#FCD535]" />
               Pending Acceptance Criteria & Missing Components Monitor
             </h3>
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -862,21 +862,21 @@ export function DevelopmentCenterView() {
                 .map((m) => (
                   <div
                     key={m.moduleId}
-                    className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tabular font-semibold text-[#F5B942]">
+                      <span className="font-mono-tabular font-semibold text-[#FCD535]">
                         {m.moduleId}
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedModuleId(m.moduleId)}
-                        className="text-[11px] text-[#6578FF] hover:underline"
+                        className="text-[11px] text-[#FCD535] hover:underline"
                       >
                         Detail
                       </button>
                     </div>
-                    <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#929EB3]">
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#929AA5]">
                       {(m.blockingIssues ?? []).map((issue, idx) => (
                         <li key={idx}>{issue}</li>
                       ))}
@@ -891,9 +891,9 @@ export function DevelopmentCenterView() {
       {/* TAB 4: Audit Log, Execution Commands & Section M Report */}
       {activeTab === "console" && data && (
         <div className="space-y-6">
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#F2F5FC]">
-              <Terminal className="h-4 w-4 text-[#6578FF]" />
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#EAECEF]">
+              <Terminal className="h-4 w-4 text-[#FCD535]" />
               Governance Execution Command Console (Section O)
             </h3>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -906,7 +906,7 @@ export function DevelopmentCenterView() {
                     setCommandInput(cmd);
                     handleExecuteCommand(cmd);
                   }}
-                  className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-2.5 py-1 text-[11px] text-[#929EB3] hover:border-[#6578FF] hover:text-[#F2F5FC]"
+                  className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1 text-[11px] text-[#929AA5] hover:border-[#FCD535] hover:text-[#EAECEF]"
                 >
                   {cmd}
                 </button>
@@ -921,49 +921,49 @@ export function DevelopmentCenterView() {
                   if (e.key === "Enter") handleExecuteCommand();
                 }}
                 placeholder="Ketik perintah (misal: AUDIT PHASE 0, CHECK INCOMPLETE, NEXT PHASE)..."
-                className="font-mono-tabular flex-1 rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+                className="font-mono-tabular flex-1 rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF] outline-none focus:border-[#FCD535]"
               />
               <button
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleExecuteCommand()}
-                className="inline-flex items-center gap-1.5 rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50"
               >
                 <Play className="h-3.5 w-3.5" />
                 Execute
               </button>
             </div>
             {commandOutput && (
-              <pre className="font-mono-tabular mt-4 max-h-64 overflow-auto rounded border border-[#273449] bg-[#080D17] p-3 text-[11px] text-[#22C9A0]">
+              <pre className="font-mono-tabular mt-4 max-h-64 overflow-auto rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-[11px] text-[#0ECB81]">
                 {commandOutput}
               </pre>
             )}
           </div>
 
           {report && (
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-              <div className="flex items-center justify-between border-b border-[#273449] pb-3">
-                <h3 className="text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+              <div className="flex items-center justify-between border-b border-[#2B3139] pb-3">
+                <h3 className="text-sm font-semibold text-[#EAECEF]">
                   Section M Development Report — {report.phase}
                 </h3>
-                <span className="font-mono-tabular text-[11px] text-[#929EB3]">
+                <span className="font-mono-tabular text-[11px] text-[#929AA5]">
                   {new Date(report.generatedAt).toLocaleString()}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
                 <div>
-                  <div className="font-semibold text-[#22C9A0]">
+                  <div className="font-semibold text-[#0ECB81]">
                     COMPLETED ({report.completed.length})
                   </div>
-                  <div className="font-mono-tabular mt-1 text-[#929EB3]">
+                  <div className="font-mono-tabular mt-1 text-[#929AA5]">
                     {report.completed.length > 0 ? report.completed.join(", ") : "Belum ada"}
                   </div>
                 </div>
                 <div>
-                  <div className="font-semibold text-[#F5B942]">
+                  <div className="font-semibold text-[#FCD535]">
                     PARTIAL ({report.partial.length})
                   </div>
-                  <ul className="mt-1 space-y-1 text-[#929EB3]">
+                  <ul className="mt-1 space-y-1 text-[#929AA5]">
                     {report.partial.map((p) => (
                       <li key={p.moduleId} className="font-mono-tabular">
                         {p.moduleId} ({p.completionPct.toFixed(1)}%) — {p.blockingIssues[0] ?? ""}
@@ -972,53 +972,53 @@ export function DevelopmentCenterView() {
                   </ul>
                 </div>
                 <div>
-                  <div className="font-semibold text-[#F2F5FC]">
+                  <div className="font-semibold text-[#EAECEF]">
                     DATABASE / API / FRONTEND
                   </div>
-                  <div className="mt-1 text-[#929EB3]">
+                  <div className="mt-1 text-[#929AA5]">
                     {report.database.tablesCount} PostgreSQL Tables · {report.api.endpointsCount} API Endpoints · {report.frontend.componentsCount} Frontend Views
                   </div>
                 </div>
                 <div>
-                  <div className="font-semibold text-[#F2F5FC]">TESTING & SECURITY</div>
-                  <div className="mt-1 text-[#929EB3]">
+                  <div className="font-semibold text-[#EAECEF]">TESTING & SECURITY</div>
+                  <div className="mt-1 text-[#929AA5]">
                     Passed: {report.testing.passed} · Failed: {report.testing.failed} · Not Run: {report.testing.notRun}
                   </div>
-                  <div className="mt-1 text-[#22C9A0]">{report.security}</div>
+                  <div className="mt-1 text-[#0ECB81]">{report.security}</div>
                 </div>
               </div>
-              <div className="mt-4 border-t border-[#273449] pt-3 text-xs">
-                <span className="font-semibold text-[#6578FF]">NEXT ACTION: </span>
-                <span className="text-[#F2F5FC]">{report.nextAction}</span>
+              <div className="mt-4 border-t border-[#2B3139] pt-3 text-xs">
+                <span className="font-semibold text-[#FCD535]">NEXT ACTION: </span>
+                <span className="text-[#EAECEF]">{report.nextAction}</span>
               </div>
             </div>
           )}
 
           {/* Development Activity / Audit Log */}
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="text-sm font-semibold text-[#F2F5FC]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="text-sm font-semibold text-[#EAECEF]">
               Latest Development Activity & Reconciliation Audit Logs
             </h3>
             <div className="mt-3 space-y-2">
               {data.auditLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#273449]/70 bg-[#080D17] px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#2B3139]/70 bg-[#0B0E11] px-3 py-2 text-xs"
                 >
                   <div>
-                    <span className="font-mono-tabular font-semibold text-[#6578FF]">
+                    <span className="font-mono-tabular font-semibold text-[#FCD535]">
                       {log.eventType}
                     </span>
                     {log.moduleId && (
-                      <span className="font-mono-tabular ml-2 text-[#F2F5FC]">
+                      <span className="font-mono-tabular ml-2 text-[#EAECEF]">
                         {log.moduleId}
                       </span>
                     )}
-                    <div className="mt-0.5 text-[11px] text-[#929EB3]">
+                    <div className="mt-0.5 text-[11px] text-[#929AA5]">
                       {log.evidenceSummary}
                     </div>
                   </div>
-                  <div className="text-right text-[11px] text-[#929EB3]">
+                  <div className="text-right text-[11px] text-[#929AA5]">
                     <div className={statusTextColor(log.newStatus ?? "")}>
                       {log.previousStatus ? `${log.previousStatus} → ${log.newStatus}` : log.newStatus}
                     </div>
@@ -1036,20 +1036,20 @@ export function DevelopmentCenterView() {
       {/* SUBMODULE DETAIL DRAWER (Section I — All 15 Required Sections) */}
       {selectedModule && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/75">
-          <div className="h-full w-full max-w-3xl overflow-y-auto border-l border-[#273449] bg-[#080D17] p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-[#273449] pb-4">
+          <div className="h-full w-full max-w-3xl overflow-y-auto border-l border-[#2B3139] bg-[#0B0E11] p-6">
+            <div className="flex items-start justify-between gap-4 border-b border-[#2B3139] pb-4">
               <div>
-                <div className="font-mono-tabular text-xs font-semibold text-[#6578FF]">
+                <div className="font-mono-tabular text-xs font-semibold text-[#FCD535]">
                   {selectedModule.moduleId} · {selectedModule.phaseName}
                 </div>
-                <h2 className="mt-1 text-lg font-bold text-[#F2F5FC]">
+                <h2 className="mt-1 text-lg font-bold text-[#EAECEF]">
                   {selectedModule.moduleName}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedModuleId(null)}
-                className="rounded border border-[#273449] p-1.5 text-[#929EB3] hover:text-[#F2F5FC]"
+                className="rounded border border-[#2B3139] p-1.5 text-[#929AA5] hover:text-[#EAECEF]"
                 aria-label="Close module detail"
               >
                 <X className="h-4 w-4" />
@@ -1058,45 +1058,45 @@ export function DevelopmentCenterView() {
 
             <div className="mt-5 space-y-5 text-xs">
               {/* 1. Module Overview */}
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 sm:grid-cols-4">
                 <div>
-                  <div className="text-[#929EB3]">1. Status</div>
+                  <div className="text-[#929AA5]">1. Status</div>
                   <div className={`font-mono-tabular mt-1 font-bold ${statusTextColor(selectedModule.implementationStatus)}`}>
                     {selectedModule.implementationStatus}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#929EB3]">Completion</div>
-                  <div className="font-mono-tabular mt-1 font-bold text-[#F2F5FC]">
+                  <div className="text-[#929AA5]">Completion</div>
+                  <div className="font-mono-tabular mt-1 font-bold text-[#EAECEF]">
                     {Number(selectedModule.completionPercentage).toFixed(2)}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#929EB3]">Priority</div>
-                  <div className="mt-1 font-medium capitalize text-[#F2F5FC]">
+                  <div className="text-[#929AA5]">Priority</div>
+                  <div className="mt-1 font-medium capitalize text-[#EAECEF]">
                     {selectedModule.priority}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#929EB3]">Owner</div>
-                  <div className="mt-1 font-medium text-[#F2F5FC]">
+                  <div className="text-[#929AA5]">Owner</div>
+                  <div className="mt-1 font-medium text-[#EAECEF]">
                     {selectedModule.assignedOwner}
                   </div>
                 </div>
               </div>
 
               {/* 2. Module Description */}
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">2. Module Description</div>
-                <p className="mt-1.5 leading-relaxed text-[#929EB3]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">2. Module Description</div>
+                <p className="mt-1.5 leading-relaxed text-[#929AA5]">
                   {selectedModule.moduleDescription}
                 </p>
               </div>
 
               {/* 3. Feature List */}
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">3. Feature List</div>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929EB3]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">3. Feature List</div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[#929AA5]">
                   {(selectedModule.featureList ?? []).map((f, i) => (
                     <li key={i}>{f}</li>
                   ))}
@@ -1104,27 +1104,27 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 4. Submodule List */}
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">
                   4. Submodule List ({selectedModuleSubs.length})
                 </div>
                 <div className="mt-3 space-y-2.5">
                   {selectedModuleSubs.map((sub) => (
                     <div
                       key={sub.submoduleCode}
-                      className="rounded border border-[#273449] bg-[#080D17] p-3"
+                      className="rounded border border-[#2B3139] bg-[#0B0E11] p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                        <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                           {sub.submoduleCode} · {sub.name}
                         </span>
                         <span className={`font-mono-tabular font-semibold ${statusTextColor(sub.status)}`}>
                           {sub.status} ({Number(sub.completionPercentage).toFixed(0)}%)
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#929EB3]">{sub.description}</p>
+                      <p className="mt-1 text-[11px] text-[#929AA5]">{sub.description}</p>
                       {(sub.missingItems ?? []).length > 0 && (
-                        <div className="mt-2 text-[11px] text-[#F5B942]">
+                        <div className="mt-2 text-[11px] text-[#FCD535]">
                           Missing: {(sub.missingItems ?? []).join(" · ")}
                         </div>
                       )}
@@ -1135,73 +1135,73 @@ export function DevelopmentCenterView() {
 
               {/* 5–9. Architecture Mapping */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">
                     5. Database Tables ({selectedModule.dbStatus})
                   </div>
-                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929EB3]">
+                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929AA5]">
                     {(selectedModule.dbTables ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">
                     6. API Endpoints ({selectedModule.apiStatus})
                   </div>
-                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929EB3]">
+                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929AA5]">
                     {(selectedModule.apiEndpoints ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">
                     7. Frontend Components ({selectedModule.frontendStatus})
                   </div>
-                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929EB3]">
+                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929AA5]">
                     {(selectedModule.frontendComponents ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">
                     8. Business Logic ({selectedModule.businessLogicStatus})
                   </div>
-                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929EB3]">
+                  <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929AA5]">
                     {(selectedModule.businessLogicFiles ?? []).join(", ") || "Pending"}
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">
                   9. Integration Mapping ({selectedModule.integrationStatus})
                 </div>
-                <div className="mt-1.5 text-[11px] text-[#929EB3]">
+                <div className="mt-1.5 text-[11px] text-[#929AA5]">
                   Seluruh submodul wajib berstatus COMPLETED dan terhubung ke database PostgreSQL, Express API, dan RBAC middleware.
                 </div>
               </div>
 
               {/* 10 & 11. Testing Results & Acceptance Criteria */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">
                     10. Testing Results ({selectedModule.testingStatus})
                   </div>
-                  <div className="font-mono-tabular mt-2 space-y-1 text-[11px] text-[#929EB3]">
+                  <div className="font-mono-tabular mt-2 space-y-1 text-[11px] text-[#929AA5]">
                     <div>Passed: {selectedModule.testSummary?.passed ?? 0}</div>
                     <div>Failed: {selectedModule.testSummary?.failed ?? 0}</div>
                     <div>Skipped: {selectedModule.testSummary?.skipped ?? 0}</div>
                     <div>Not Run: {selectedModule.testSummary?.notRun ?? 0}</div>
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                  <div className="font-semibold text-[#F2F5FC]">11. Acceptance Criteria</div>
+                <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                  <div className="font-semibold text-[#EAECEF]">11. Acceptance Criteria</div>
                   <ul className="mt-2 space-y-1.5">
                     {(selectedModule.acceptanceCriteria ?? []).map((ac, idx) => (
                       <li key={idx} className="flex items-center gap-2 text-[11px]">
                         {ac.met ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#22C9A0]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0ECB81]" />
                         ) : (
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#F5B942]" />
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#FCD535]" />
                         )}
-                        <span className={ac.met ? "text-[#F2F5FC]" : "text-[#929EB3]"}>
+                        <span className={ac.met ? "text-[#EAECEF]" : "text-[#929AA5]"}>
                           {ac.criterion}
                         </span>
                       </li>
@@ -1211,35 +1211,35 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 12–15. Dependency, Error Logs, File Paths, Development History */}
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">12. Dependency</div>
-                <div className="font-mono-tabular mt-1 text-[11px] text-[#929EB3]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">12. Dependency</div>
+                <div className="font-mono-tabular mt-1 text-[11px] text-[#929AA5]">
                   {(selectedModule.dependencies ?? []).join(", ") || "Tidak ada dependency (Phase 0)"}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">13. Error & Blocking Logs</div>
-                <div className="mt-1.5 text-[11px] text-[#F5B942]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">13. Error & Blocking Logs</div>
+                <div className="mt-1.5 text-[11px] text-[#FCD535]">
                   {(selectedModule.blockingIssues ?? []).length > 0
                     ? (selectedModule.blockingIssues ?? []).join(" · ")
                     : "Tidak ada blocking issue."}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">14. Implementation File Paths</div>
-                <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929EB3]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">14. Implementation File Paths</div>
+                <div className="font-mono-tabular mt-1.5 text-[11px] text-[#929AA5]">
                   {(selectedModule.fileReferences ?? []).join(" · ") || "Belum ada file"}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <div className="font-semibold text-[#F2F5FC]">15. Development History</div>
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <div className="font-semibold text-[#EAECEF]">15. Development History</div>
                 <div className="mt-2 space-y-1.5">
                   {selectedModuleLogs.slice(0, 8).map((l) => (
-                    <div key={l.id} className="text-[11px] text-[#929EB3]">
-                      <span className="font-mono-tabular text-[#6578FF]">{l.eventType}</span> ·{" "}
+                    <div key={l.id} className="text-[11px] text-[#929AA5]">
+                      <span className="font-mono-tabular text-[#FCD535]">{l.eventType}</span> ·{" "}
                       {l.evidenceSummary} ({new Date(l.createdAt).toLocaleString()})
                     </div>
                   ))}

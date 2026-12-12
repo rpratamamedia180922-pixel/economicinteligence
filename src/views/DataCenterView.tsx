@@ -136,16 +136,16 @@ type DataCenterTab = "explorer" | "quality" | "jobs_vintages" | "master_data";
 function providerStatusColor(st?: string): string {
   switch (st) {
     case "connected":
-      return "text-[#22C9A0]";
+      return "text-[#0ECB81]";
     case "auth_required":
     case "rate_limited":
     case "not_configured":
-      return "text-[#F5B942]";
+      return "text-[#FCD535]";
     case "error":
     case "disconnected":
-      return "text-[#F15B68]";
+      return "text-[#F6465D]";
     default:
-      return "text-[#929EB3]";
+      return "text-[#929AA5]";
   }
 }
 
@@ -553,29 +553,29 @@ export function DataCenterView({
           xAxis: {
             type: "category",
             data: observations.map((o) => o.observationDate),
-            axisLabel: { color: "#929EB3", fontSize: 11 },
-            axisLine: { lineStyle: { color: "#273449" } },
+            axisLabel: { color: "#929AA5", fontSize: 11 },
+            axisLine: { lineStyle: { color: "#2B3139" } },
           },
           yAxis: {
             type: "value",
             scale: true,
-            splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-            axisLabel: { color: "#929EB3", fontSize: 11 },
+            splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
+            axisLabel: { color: "#929AA5", fontSize: 11 },
           },
           series: [
             {
               name: "Aktual",
               type: "line",
               data: observations.map((o) => o.value),
-              lineStyle: { color: "#22C9A0", width: 2 },
-              itemStyle: { color: "#22C9A0" },
+              lineStyle: { color: "#0ECB81", width: 2 },
+              itemStyle: { color: "#0ECB81" },
             },
             {
               name: "Konsensus",
               type: "line",
               data: observations.map((o) => o.consensusValue),
-              lineStyle: { color: "#929EB3", width: 1.5, type: "dashed" },
-              itemStyle: { color: "#929EB3" },
+              lineStyle: { color: "#929AA5", width: 1.5, type: "dashed" },
+              itemStyle: { color: "#929AA5" },
             },
           ],
         }
@@ -590,14 +590,14 @@ export function DataCenterView({
         />
         {errorMsg && <ErrorState message={errorMsg} />}
         {statusMsg && (
-          <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+          <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
             {statusMsg}
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+        <div className="overflow-x-auto rounded-lg border border-[#2B3139] bg-[#1E2329]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] bg-[#192235] text-[#929EB3]">
+            <thead className="border-b border-[#2B3139] bg-[#2B3139] text-[#929AA5]">
               <tr>
                 <th className="px-4 py-3 font-medium">Kode</th>
                 <th className="px-4 py-3 font-medium">Penyedia</th>
@@ -608,27 +608,27 @@ export function DataCenterView({
                 <th className="px-4 py-3 text-right font-medium">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/60">
+            <tbody className="divide-y divide-[#2B3139]/60">
               {sources.map((s) => (
-                <tr key={s.id} className="hover:bg-[#192235]/50">
-                  <td className="font-mono-tabular px-4 py-3 font-medium text-[#6578FF]">{s.code}</td>
-                  <td className="px-4 py-3 text-[#F2F5FC]">
+                <tr key={s.id} className="hover:bg-[#2B3139]/50">
+                  <td className="font-mono-tabular px-4 py-3 font-medium text-[#FCD535]">{s.code}</td>
+                  <td className="px-4 py-3 text-[#EAECEF]">
                     <div>{s.name}</div>
-                    <div className="text-[11px] text-[#929EB3]">{s.jurisdiction}</div>
+                    <div className="text-[11px] text-[#929AA5]">{s.jurisdiction}</div>
                   </td>
                   <td className={`font-mono-tabular px-4 py-3 font-semibold ${providerStatusColor(s.providerStatus)}`}>
                     {(s.providerStatus ?? "connected").toUpperCase()}
                   </td>
-                  <td className="px-4 py-3 text-[#929EB3]">{s.licenseType}</td>
-                  <td className="px-4 py-3 text-[#929EB3]">{s.refreshSchedule}</td>
+                  <td className="px-4 py-3 text-[#929AA5]">{s.licenseType}</td>
+                  <td className="px-4 py-3 text-[#929AA5]">{s.refreshSchedule}</td>
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => handleToggleSourceEnabled(s)}
                       className={`font-mono-tabular rounded border px-2 py-1 text-[11px] ${
                         s.enabled !== false
-                          ? "border-[#22C9A0]/50 text-[#22C9A0]"
-                          : "border-[#F15B68]/50 text-[#F15B68]"
+                          ? "border-[#0ECB81]/50 text-[#0ECB81]"
+                          : "border-[#F6465D]/50 text-[#F6465D]"
                       }`}
                     >
                       {s.enabled !== false ? "ENABLED" : "DISABLED"}
@@ -639,7 +639,7 @@ export function DataCenterView({
                       type="button"
                       disabled={syncingCode === s.code || s.enabled === false}
                       onClick={() => handleSyncSource(s.code)}
-                      className="rounded border border-[#273449] bg-[#192235] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:border-[#6578FF] disabled:opacity-50 whitespace-nowrap"
+                      className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:border-[#FCD535] disabled:opacity-50 whitespace-nowrap"
                     >
                       {syncingCode === s.code ? "Menyinkronkan..." : "Sinkron Sekarang"}
                     </button>
@@ -650,21 +650,21 @@ export function DataCenterView({
           </table>
         </div>
 
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-          <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Riwayat Sinkronisasi Konektor</h3>
+        <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+          <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Riwayat Sinkronisasi Konektor</h3>
           {syncLogs.length === 0 ? (
-            <p className="text-xs text-[#929EB3]">Belum ada riwayat sinkronisasi manual di sesi ini.</p>
+            <p className="text-xs text-[#929AA5]">Belum ada riwayat sinkronisasi manual di sesi ini.</p>
           ) : (
             <div className="space-y-2 text-xs">
               {syncLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[#273449]/50 pb-2"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B3139]/50 pb-2"
                 >
-                  <span className="font-mono-tabular text-[#F2F5FC]">
+                  <span className="font-mono-tabular text-[#EAECEF]">
                     {log.sourceCode} · {log.status}
                   </span>
-                  <span className="font-mono-tabular text-[#929EB3]">
+                  <span className="font-mono-tabular text-[#929AA5]">
                     +{log.recordsIngested} baru / {log.recordsUpdated} update · {new Date(log.startedAt).toLocaleString("id-ID")}
                   </span>
                 </div>
@@ -700,8 +700,8 @@ export function DataCenterView({
                 onClick={() => setActiveTab(t.id)}
                 className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   activeTab === t.id
-                    ? "bg-[#6578FF] text-[#F2F5FC]"
-                    : "border border-[#273449] bg-[#111827] text-[#929EB3] hover:text-[#F2F5FC]"
+                    ? "bg-[#FCD535] text-[#181A20]"
+                    : "border border-[#2B3139] bg-[#1E2329] text-[#929AA5] hover:text-[#EAECEF]"
                 }`}
               >
                 {t.label}
@@ -721,7 +721,7 @@ export function DataCenterView({
         />
         <KpiCard
           title="Skor Kualitas Data"
-          value={`${(qualitySummary?.averageQualityScore ?? 0).toFixed(1)}%`}
+          value={`${formatNumber(qualitySummary?.averageQualityScore ?? 0, 1)}%`}
           deltaTone={(qualitySummary?.averageQualityScore ?? 0) >= 85 ? "positive" : "warning"}
           meta={[`Outliers: ${qualitySummary?.totalOutliers ?? 0}`]}
         />
@@ -742,7 +742,7 @@ export function DataCenterView({
 
       {errorMsg && <ErrorState message={errorMsg} />}
       {statusMsg && (
-        <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+        <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
           {statusMsg}
         </div>
       )}
@@ -752,16 +752,16 @@ export function DataCenterView({
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Master Indicator List with Country & Frequency Filters */}
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 lg:col-span-5">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 lg:col-span-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#F2F5FC]">
+                <h3 className="text-sm font-semibold text-[#EAECEF]">
                   Master Indikator ({filteredIndicators.length})
                 </h3>
                 <div className="flex gap-1.5">
                   <select
                     value={countryFilterLocal}
                     onChange={(e) => setCountryFilterLocal(e.target.value)}
-                    className="rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[11px] text-[#F2F5FC]"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[11px] text-[#EAECEF]"
                   >
                     <option value="ALL">Semua Negara</option>
                     <option value="IDN">IDN</option>
@@ -772,7 +772,7 @@ export function DataCenterView({
                   <select
                     value={freqFilter}
                     onChange={(e) => setFreqFilter(e.target.value)}
-                    className="rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[11px] text-[#F2F5FC]"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[11px] text-[#EAECEF]"
                   >
                     <option value="ALL">Semua Frekuensi</option>
                     <option value="monthly">Monthly</option>
@@ -789,19 +789,19 @@ export function DataCenterView({
                     onClick={() => setSelectedCode(ind.code)}
                     className={`flex w-full items-center justify-between rounded border px-3 py-2.5 text-left transition-colors ${
                       selectedCode === ind.code
-                        ? "border-[#6578FF] bg-[#192235]"
-                        : "border-[#273449]/60 bg-[#080D17]/40 hover:bg-[#192235]/60"
+                        ? "border-[#FCD535] bg-[#2B3139]"
+                        : "border-[#2B3139]/60 bg-[#0B0E11]/40 hover:bg-[#2B3139]/60"
                     }`}
                   >
                     <div className="min-w-0 pr-2">
-                      <div className="truncate text-xs font-semibold text-[#F2F5FC]">{ind.name}</div>
-                      <div className="mt-0.5 text-[11px] text-[#929EB3]">
+                      <div className="truncate text-xs font-semibold text-[#EAECEF]">{ind.name}</div>
+                      <div className="mt-0.5 text-[11px] text-[#929AA5]">
                         {ind.code} · {ind.countryCode} · {ind.frequency}
                       </div>
                     </div>
-                    <div className="font-mono-tabular shrink-0 text-right text-xs font-semibold text-[#22C9A0]">
+                    <div className="font-mono-tabular shrink-0 text-right text-xs font-semibold text-[#0ECB81]">
                       {ind.latestValue !== null ? formatNumber(ind.latestValue) : "—"}
-                      <div className="text-[10px] font-normal text-[#929EB3]">{ind.unit}</div>
+                      <div className="text-[10px] font-normal text-[#929AA5]">{ind.unit}</div>
                     </div>
                   </button>
                 ))}
@@ -820,7 +820,7 @@ export function DataCenterView({
                   <button
                     type="button"
                     onClick={handleExportSeriesCsv}
-                    className="inline-flex items-center gap-1 rounded border border-[#273449] bg-[#192235] px-2.5 py-1 text-[11px] text-[#F2F5FC] hover:border-[#6578FF]"
+                    className="inline-flex items-center gap-1 rounded border border-[#2B3139] bg-[#2B3139] px-2.5 py-1 text-[11px] text-[#EAECEF] hover:border-[#FCD535]"
                   >
                     <Download className="h-3 w-3" />
                     Export CSV
@@ -828,8 +828,8 @@ export function DataCenterView({
                 }
               />
 
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+              <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+                <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
                   Entri Manual / Revisi Data & Unggah CSV/XLSX Tervalidasi
                 </h3>
                 <form onSubmit={handleManualSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -838,7 +838,7 @@ export function DataCenterView({
                     value={manualDate}
                     onChange={(e) => setManualDate(e.target.value)}
                     required
-                    className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF] outline-none focus:border-[#FCD535]"
                   />
                   <input
                     type="number"
@@ -847,29 +847,29 @@ export function DataCenterView({
                     value={manualValue}
                     onChange={(e) => setManualValue(e.target.value)}
                     required
-                    className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+                    className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF] outline-none focus:border-[#FCD535]"
                   />
                   <input
                     type="text"
                     placeholder="Alasan revisi / catatan"
                     value={manualReason}
                     onChange={(e) => setManualReason(e.target.value)}
-                    className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+                    className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF] outline-none focus:border-[#FCD535]"
                   />
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50 whitespace-nowrap"
+                    className="rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50 whitespace-nowrap"
                   >
                     {submitting ? "Memvalidasi..." : "Simpan Observasi"}
                   </button>
                 </form>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#273449]/60 pt-3">
-                  <span className="text-xs text-[#929EB3]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B3139]/60 pt-3">
+                  <span className="text-xs text-[#929AA5]">
                     Impor batch CSV/XLSX (Kolom 1: YYYY-MM-DD, Kolom 2: Nilai numerik):
                   </span>
-                  <label className="cursor-pointer rounded border border-[#273449] bg-[#192235] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:border-[#6578FF]">
+                  <label className="cursor-pointer rounded border border-[#2B3139] bg-[#2B3139] px-3 py-1.5 text-xs font-medium text-[#EAECEF] hover:border-[#FCD535]">
                     Pilih File CSV / XLSX
                     <input type="file" accept=".csv,.xlsx" onChange={handleFileUpload} className="hidden" />
                   </label>
@@ -878,8 +878,8 @@ export function DataCenterView({
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-            <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+            <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
               Tabel Observasi & Status Validasi ({selectedCode})
             </h3>
             {obsLoading ? (
@@ -887,7 +887,7 @@ export function DataCenterView({
             ) : (
               <div className="max-h-72 overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 border-b border-[#273449] bg-[#192235] text-[#929EB3]">
+                  <thead className="sticky top-0 border-b border-[#2B3139] bg-[#2B3139] text-[#929AA5]">
                     <tr>
                       <th className="px-3 py-2.5 font-medium">Tanggal</th>
                       <th className="px-3 py-2.5 text-right font-medium">Nilai</th>
@@ -897,31 +897,31 @@ export function DataCenterView({
                       <th className="px-3 py-2.5 font-medium">Sumber Atribusi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449]/50">
+                  <tbody className="divide-y divide-[#2B3139]/50">
                     {[...observations].reverse().map((o) => (
-                      <tr key={o.id} className="hover:bg-[#192235]/40">
-                        <td className="font-mono-tabular px-3 py-2 text-[#F2F5FC]">{o.observationDate}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-right font-medium text-[#22C9A0]">
+                      <tr key={o.id} className="hover:bg-[#2B3139]/40">
+                        <td className="font-mono-tabular px-3 py-2 text-[#EAECEF]">{o.observationDate}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-right font-medium text-[#0ECB81]">
                           {formatNumber(o.value)}
                         </td>
-                        <td className="font-mono-tabular px-3 py-2 text-right text-[#929EB3]">
+                        <td className="font-mono-tabular px-3 py-2 text-right text-[#929AA5]">
                           {o.consensusValue !== null ? formatNumber(o.consensusValue) : "—"}
                         </td>
                         <td
                           className={`font-mono-tabular px-3 py-2 font-medium ${
                             o.validationStatus === "NEEDS_REVIEW"
-                              ? "text-[#F5B942]"
+                              ? "text-[#FCD535]"
                               : o.validationStatus === "REJECTED"
-                              ? "text-[#F15B68]"
-                              : "text-[#22C9A0]"
+                              ? "text-[#F6465D]"
+                              : "text-[#0ECB81]"
                           }`}
                         >
                           {o.validationStatus ?? "VALID"}
                         </td>
-                        <td className="font-mono-tabular px-3 py-2 text-[#929EB3]">
+                        <td className="font-mono-tabular px-3 py-2 text-[#929AA5]">
                           {o.isRevised ? `Rev #${o.revisionNumber ?? 1}` : "Awal"}
                         </td>
-                        <td className="px-3 py-2 text-[#929EB3]">{o.sourceAttribution}</td>
+                        <td className="px-3 py-2 text-[#929AA5]">{o.sourceAttribution}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -935,22 +935,22 @@ export function DataCenterView({
       {/* TAB 2: Data Quality Monitor */}
       {activeTab === "quality" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4">
-            <div className="text-xs text-[#929EB3]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+            <div className="text-xs text-[#929AA5]">
               Skor dihitung dari 7 dimensi (Completeness, Accuracy Evidence, Timeliness, Consistency, Validity, Uniqueness, Source Reliability).
             </div>
             <button
               type="button"
               onClick={handleEvaluateQuality}
-              className="inline-flex items-center gap-1.5 rounded bg-[#6578FF] px-3 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee]"
+              className="inline-flex items-center gap-1.5 rounded bg-[#FCD535] px-3 py-1.5 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Evaluasi Ulang Kualitas Data
             </button>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+          <div className="overflow-x-auto rounded-lg border border-[#2B3139] bg-[#1E2329]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] bg-[#192235] text-[#929EB3]">
+              <thead className="border-b border-[#2B3139] bg-[#2B3139] text-[#929AA5]">
                 <tr>
                   <th className="px-3 py-3 font-medium">Indikator</th>
                   <th className="px-3 py-3 text-right font-medium">Overall %</th>
@@ -962,32 +962,32 @@ export function DataCenterView({
                   <th className="px-3 py-3 font-medium">Stale</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/60">
+              <tbody className="divide-y divide-[#2B3139]/60">
                 {qualityRecords.map((q) => (
-                  <tr key={q.id} className="hover:bg-[#192235]/40">
+                  <tr key={q.id} className="hover:bg-[#2B3139]/40">
                     <td className="px-3 py-2.5">
-                      <div className="font-mono-tabular font-semibold text-[#6578FF]">{q.indicatorCode}</div>
-                      <div className="text-[11px] text-[#929EB3]">{q.indicatorName}</div>
+                      <div className="font-mono-tabular font-semibold text-[#FCD535]">{q.indicatorCode}</div>
+                      <div className="text-[11px] text-[#929AA5]">{q.indicatorName}</div>
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right font-semibold text-[#22C9A0]">
-                      {Number(q.overallQualityScore).toFixed(1)}%
+                    <td className="font-mono-tabular px-3 py-2.5 text-right font-semibold text-[#0ECB81]">
+                      {formatNumber(Number(q.overallQualityScore), 1)}%
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F2F5FC]">
-                      {Number(q.completenessPct).toFixed(0)}%
+                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#EAECEF]">
+                      {formatNumber(Number(q.completenessPct), 0)}%
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F2F5FC]">
-                      {Number(q.timelinessScore).toFixed(0)}%
+                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#EAECEF]">
+                      {formatNumber(Number(q.timelinessScore), 0)}%
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F2F5FC]">
-                      {Number(q.validityScore).toFixed(0)}%
+                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#EAECEF]">
+                      {formatNumber(Number(q.validityScore), 0)}%
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F5B942]">
+                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#FCD535]">
                       {q.missingPeriodsCount}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F5B942]">
+                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#FCD535]">
                       {q.outlierCount}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-[#929EB3]">
+                    <td className="font-mono-tabular px-3 py-2.5 text-[#929AA5]">
                       {q.staleFlag ? "STALE" : "FRESH"}
                     </td>
                   </tr>
@@ -1001,28 +1001,28 @@ export function DataCenterView({
       {/* TAB 3: Ingestion Jobs & Vintages */}
       {activeTab === "jobs_vintages" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-            <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+            <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
               Pipeline Ingestion Jobs & Retry Queue ({jobs.length})
             </h3>
             <div className="max-h-96 space-y-2.5 overflow-y-auto">
               {jobs.length === 0 ? (
-                <p className="text-xs text-[#929EB3]">Belum ada job ingestion tercatat. Jalankan sinkronisasi sumber atau unggah CSV/XLSX.</p>
+                <p className="text-xs text-[#929AA5]">Belum ada job ingestion tercatat. Jalankan sinkronisasi sumber atau unggah CSV/XLSX.</p>
               ) : (
                 jobs.map((j) => (
-                  <div key={j.id} className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
+                  <div key={j.id} className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tabular font-semibold text-[#6578FF]">
+                      <span className="font-mono-tabular font-semibold text-[#FCD535]">
                         {j.sourceCode} · {j.jobType}
                       </span>
                       <div className="flex items-center gap-2">
                         <span
                           className={`font-mono-tabular font-semibold ${
                             j.status === "completed"
-                              ? "text-[#22C9A0]"
+                              ? "text-[#0ECB81]"
                               : j.status === "failed"
-                              ? "text-[#F15B68]"
-                              : "text-[#F5B942]"
+                              ? "text-[#F6465D]"
+                              : "text-[#FCD535]"
                           }`}
                         >
                           {j.status.toUpperCase()}
@@ -1030,17 +1030,17 @@ export function DataCenterView({
                         <button
                           type="button"
                           onClick={() => handleRetryJob(j.id)}
-                          className="rounded border border-[#273449] px-2 py-0.5 text-[11px] text-[#F2F5FC] hover:border-[#6578FF]"
+                          className="rounded border border-[#2B3139] px-2 py-0.5 text-[11px] text-[#EAECEF] hover:border-[#FCD535]"
                         >
                           Retry
                         </button>
                       </div>
                     </div>
-                    <div className="font-mono-tabular mt-1 text-[11px] text-[#929EB3]">
+                    <div className="font-mono-tabular mt-1 text-[11px] text-[#929AA5]">
                       Fetched: {j.recordsFetched} · Inserted: {j.recordsInserted} · Updated: {j.recordsUpdated} · Rejected: {j.recordsRejected} · Retries: {j.retryCount}
                     </div>
                     {(j.executionLogs ?? []).slice(-2).map((l, idx) => (
-                      <div key={idx} className="mt-1 text-[11px] text-[#929EB3]">
+                      <div key={idx} className="mt-1 text-[11px] text-[#929AA5]">
                         {l}
                       </div>
                     ))}
@@ -1050,25 +1050,25 @@ export function DataCenterView({
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-            <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+            <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
               Revision History & Vintage Snapshots
             </h3>
             <div className="max-h-96 space-y-2.5 overflow-y-auto">
               {revisions.length === 0 ? (
-                <p className="text-xs text-[#929EB3]">Belum ada revisi nilai observasi. Nilai awal tetap tersimpan terpisah saat dilakukan revisi.</p>
+                <p className="text-xs text-[#929AA5]">Belum ada revisi nilai observasi. Nilai awal tetap tersimpan terpisah saat dilakukan revisi.</p>
               ) : (
                 revisions.map((r) => (
-                  <div key={r.id} className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
+                  <div key={r.id} className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                      <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                         Obs Date: {r.observationDate}
                       </span>
-                      <span className="font-mono-tabular text-[#22C9A0]">
+                      <span className="font-mono-tabular text-[#0ECB81]">
                         {formatNumber(Number(r.oldValue))} → {formatNumber(Number(r.newValue))}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-[#929EB3]">
+                    <div className="mt-1 text-[11px] text-[#929AA5]">
                       Alasan: {r.reason} · {new Date(r.revisedAt).toLocaleString("id-ID")}
                     </div>
                   </div>
@@ -1083,8 +1083,8 @@ export function DataCenterView({
       {activeTab === "master_data" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-              <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+              <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
                 Konverter Unit Dimensional & Konvensi FX (Server Validated)
               </h3>
               <div className="mb-3 flex gap-2">
@@ -1092,7 +1092,7 @@ export function DataCenterView({
                   type="button"
                   onClick={() => setConvMode("fx")}
                   className={`rounded px-3 py-1 text-xs ${
-                    convMode === "fx" ? "bg-[#6578FF] text-[#F2F5FC]" : "bg-[#080D17] text-[#929EB3]"
+                    convMode === "fx" ? "bg-[#FCD535] text-[#181A20]" : "bg-[#0B0E11] text-[#929AA5]"
                   }`}
                 >
                   FX Currency Convention
@@ -1101,7 +1101,7 @@ export function DataCenterView({
                   type="button"
                   onClick={() => setConvMode("unit")}
                   className={`rounded px-3 py-1 text-xs ${
-                    convMode === "unit" ? "bg-[#6578FF] text-[#F2F5FC]" : "bg-[#080D17] text-[#929EB3]"
+                    convMode === "unit" ? "bg-[#FCD535] text-[#181A20]" : "bg-[#0B0E11] text-[#929AA5]"
                   }`}
                 >
                   Measurement Unit
@@ -1113,14 +1113,14 @@ export function DataCenterView({
                   step="any"
                   value={convAmount}
                   onChange={(e) => setConvAmount(e.target.value)}
-                  className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+                  className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
                 />
                 {convMode === "fx" ? (
                   <>
                     <select
                       value={fromCur}
                       onChange={(e) => setFromCur(e.target.value)}
-                      className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+                      className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
                     >
                       {(masterData?.currencies ?? []).map((c) => (
                         <option key={c.currencyCode} value={c.currencyCode}>
@@ -1131,7 +1131,7 @@ export function DataCenterView({
                     <select
                       value={toCur}
                       onChange={(e) => setToCur(e.target.value)}
-                      className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+                      className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
                     >
                       {(masterData?.currencies ?? []).map((c) => (
                         <option key={c.currencyCode} value={c.currencyCode}>
@@ -1145,7 +1145,7 @@ export function DataCenterView({
                     <select
                       value={fromUnit}
                       onChange={(e) => setFromUnit(e.target.value)}
-                      className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+                      className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
                     >
                       {(masterData?.units ?? []).map((u) => (
                         <option key={u.unitCode} value={u.unitCode}>
@@ -1156,7 +1156,7 @@ export function DataCenterView({
                     <select
                       value={toUnit}
                       onChange={(e) => setToUnit(e.target.value)}
-                      className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-2 text-xs text-[#F2F5FC]"
+                      className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-2 text-xs text-[#EAECEF]"
                     >
                       {(masterData?.units ?? []).map((u) => (
                         <option key={u.unitCode} value={u.unitCode}>
@@ -1168,20 +1168,20 @@ export function DataCenterView({
                 )}
                 <button
                   type="submit"
-                  className="rounded bg-[#22C9A0] px-3 py-2 text-xs font-semibold text-[#080D17]"
+                  className="rounded bg-[#0ECB81] px-3 py-2 text-xs font-semibold text-[#181A20]"
                 >
                   Konversi
                 </button>
               </form>
               {convOutput && (
-                <div className="font-mono-tabular mt-3 rounded border border-[#22C9A0]/40 bg-[#080D17] p-2.5 text-xs text-[#22C9A0]">
+                <div className="font-mono-tabular mt-3 rounded border border-[#0ECB81]/40 bg-[#0B0E11] p-2.5 text-xs text-[#0ECB81]">
                   {convOutput}
                 </div>
               )}
             </div>
 
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-              <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+              <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
                 Tambah Indikator Kustom (15 Klasifikasi Makro)
               </h3>
               <form onSubmit={handleCreateCustomIndicator} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -1191,7 +1191,7 @@ export function DataCenterView({
                   value={customCode}
                   onChange={(e) => setCustomCode(e.target.value)}
                   required
-                  className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+                  className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
                 />
                 <input
                   type="text"
@@ -1199,12 +1199,12 @@ export function DataCenterView({
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   required
-                  className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+                  className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
                 />
                 <select
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
-                  className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+                  className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
                 >
                   {(masterData?.classifications ?? []).map((cl) => (
                     <option key={cl.code} value={cl.code}>
@@ -1218,11 +1218,11 @@ export function DataCenterView({
                   value={customUnit}
                   onChange={(e) => setCustomUnit(e.target.value)}
                   required
-                  className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+                  className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
                 />
                 <button
                   type="submit"
-                  className="rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] sm:col-span-2"
+                  className="rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] sm:col-span-2"
                 >
                   Simpan Indikator Kustom
                 </button>
@@ -1231,13 +1231,13 @@ export function DataCenterView({
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-              <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+              <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
                 Country Master ({masterData?.countries.length ?? 0}) & Currency Conventions
               </h3>
               <div className="max-h-56 overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#273449] bg-[#080D17] text-[#929EB3]">
+                  <thead className="border-b border-[#2B3139] bg-[#0B0E11] text-[#929AA5]">
                     <tr>
                       <th className="px-3 py-2 font-medium">ISO</th>
                       <th className="px-3 py-2 font-medium">Negara</th>
@@ -1246,14 +1246,14 @@ export function DataCenterView({
                       <th className="px-3 py-2 font-medium">Klasifikasi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449]/50">
+                  <tbody className="divide-y divide-[#2B3139]/50">
                     {(masterData?.countries ?? []).map((c) => (
                       <tr key={c.countryCode}>
-                        <td className="font-mono-tabular px-3 py-2 text-[#6578FF]">{c.countryCode}</td>
-                        <td className="px-3 py-2 text-[#F2F5FC]">{c.name}</td>
-                        <td className="px-3 py-2 text-[#929EB3]">{c.region}</td>
-                        <td className="font-mono-tabular px-3 py-2 text-[#22C9A0]">{c.currencyCode}</td>
-                        <td className="px-3 py-2 text-[#929EB3]">{c.classification}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-[#FCD535]">{c.countryCode}</td>
+                        <td className="px-3 py-2 text-[#EAECEF]">{c.name}</td>
+                        <td className="px-3 py-2 text-[#929AA5]">{c.region}</td>
+                        <td className="font-mono-tabular px-3 py-2 text-[#0ECB81]">{c.currencyCode}</td>
+                        <td className="px-3 py-2 text-[#929AA5]">{c.classification}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1261,14 +1261,14 @@ export function DataCenterView({
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-              <h3 className="mb-2 text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+              <h3 className="mb-2 text-sm font-semibold text-[#EAECEF]">
                 15 Taksonomi Klasifikasi Indikator Ekonomi
               </h3>
               <div className="grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-3">
                 {(masterData?.classifications ?? []).map((cl) => (
-                  <div key={cl.code} className="rounded border border-[#273449]/60 bg-[#080D17] px-2.5 py-1.5 text-[#929EB3]">
-                    <div className="font-medium text-[#F2F5FC]">{cl.label}</div>
+                  <div key={cl.code} className="rounded border border-[#2B3139]/60 bg-[#0B0E11] px-2.5 py-1.5 text-[#929AA5]">
+                    <div className="font-medium text-[#EAECEF]">{cl.label}</div>
                   </div>
                 ))}
               </div>

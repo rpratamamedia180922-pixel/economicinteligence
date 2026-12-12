@@ -4,6 +4,14 @@ import { Permission } from "../lib/rbac";
 
 export type NavSectionId =
   | "executive_overview"
+  | "logical_flow"
+  | "data_hub"
+  | "macro_hub"
+  | "analytics_hub"
+  | "forecasting_hub"
+  | "scenario_impact_hub"
+  | "ai_research_hub"
+  | "governance_hub"
   | "data_center"
   | "inflation"
   | "interest_rates"
@@ -22,6 +30,7 @@ export type NavSectionId =
   | "model_governance"
   | "data_sources"
   | "administration"
+  | "settings"
   | "development_center"
   | "analytics_overview"
   | "p4_indicator_calc"
@@ -55,6 +64,11 @@ export type NavSectionId =
   | "p5_narrative_center"
   | "p5_reports"
   | "p5_governance";
+
+export interface DatabaseModeInfo {
+  mode: "postgres" | "embedded-pglite";
+  dataDir?: string;
+}
 
 export interface CompanySummary {
   id: string;
@@ -107,6 +121,14 @@ export type SyncStatus = "online" | "offline" | "syncing" | "failed";
 
 interface AppState {
   idToken: string | null;
+  pinStatusLoaded: boolean;
+  pinEnabled: boolean;
+  pinIsDefault: boolean;
+  pinAuthenticated: boolean;
+  pinAutoLockMinutes: number;
+  pinUpdatedAt: string | null;
+  pinDatabaseMode: DatabaseModeInfo | null;
+  uiDensity: "comfortable" | "compact";
   user: UserProfile | null;
   companies: CompanySummary[];
   activeCompanyId: string | null;
@@ -123,6 +145,18 @@ interface AppState {
   lastSyncedAt: string | null;
   unreadAlertCount: number;
   setIdToken: (token: string | null) => void;
+  setUiDensity: (density: "comfortable" | "compact") => void;
+  setPinState: (payload: {
+    loaded?: boolean;
+    enabled?: boolean;
+    isDefault?: boolean;
+    authenticated?: boolean;
+    autoLockMinutes?: number;
+    updatedAt?: string | null;
+    databaseMode?: DatabaseModeInfo | null;
+    token?: string | null;
+  }) => void;
+  lockWorkspace: () => void;
   setBootstrap: (payload: {
     user: UserProfile;
     companies: CompanySummary[];
@@ -145,6 +179,14 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set) => ({
   idToken: null,
+  pinStatusLoaded: false,
+  pinEnabled: true,
+  pinIsDefault: false,
+  pinAuthenticated: false,
+  pinAutoLockMinutes: 0,
+  pinUpdatedAt: null,
+  pinDatabaseMode: null,
+  uiDensity: "comfortable",
   user: null,
   companies: [],
   activeCompanyId: null,
@@ -161,6 +203,23 @@ export const useAppStore = create<AppState>((set) => ({
   lastSyncedAt: null,
   unreadAlertCount: 0,
   setIdToken: (token) => set({ idToken: token }),
+  setUiDensity: (uiDensity) => set({ uiDensity }),
+  setPinState: (payload) =>
+    set((s) => ({
+      pinStatusLoaded: payload.loaded ?? s.pinStatusLoaded,
+      pinEnabled: payload.enabled ?? s.pinEnabled,
+      pinIsDefault: payload.isDefault ?? s.pinIsDefault,
+      pinAuthenticated: payload.authenticated ?? s.pinAuthenticated,
+      pinAutoLockMinutes: payload.autoLockMinutes ?? s.pinAutoLockMinutes,
+      pinUpdatedAt: payload.updatedAt !== undefined ? payload.updatedAt : s.pinUpdatedAt,
+      pinDatabaseMode: payload.databaseMode !== undefined ? payload.databaseMode : s.pinDatabaseMode,
+      idToken: payload.token !== undefined ? payload.token : s.idToken,
+    })),
+  lockWorkspace: () =>
+    set({
+      idToken: null,
+      pinAuthenticated: false,
+    }),
   setBootstrap: ({ user, companies, activeCompany, watchlistCodes }) =>
     set({
       user,
@@ -188,6 +247,7 @@ export const useAppStore = create<AppState>((set) => ({
   resetSession: () =>
     set({
       idToken: null,
+      pinAuthenticated: false,
       user: null,
       companies: [],
       activeCompanyId: null,

@@ -4,7 +4,13 @@ import { ChartContainer, TERMINAL_CHART_BASE } from "../components/ChartContaine
 import { Phase4DetailTabs } from "../components/Phase4DetailTabs";
 import { ErrorState, KpiCard, LoadingSkeleton, SectionHeader } from "../components/UiPrimitives";
 import { apiFetch } from "../lib/apiClient";
-import { formatCurrencyIdr } from "../lib/formatters";
+import {
+  formatCurrencyIdr,
+  formatNumber,
+  formatRupiah,
+  formatRupiahAxis,
+  formatSignedPct,
+} from "../lib/formatters";
 import { NavSectionId, useAppStore } from "../store/useAppStore";
 
 interface Props {
@@ -323,12 +329,12 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
     const evChartOption: echarts.EChartsCoreOption | null = eventResult?.windowSeries
       ? {
           ...TERMINAL_CHART_BASE,
-          legend: { data: ["Aktual Terobservasi", "Counterfactual (Pre-Trend)"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-          xAxis: { type: "category", data: eventResult.windowSeries.map((p: any) => `${p.date} (${p.relPeriod >= 0 ? "+" : ""}${p.relPeriod})`), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
+          legend: { data: ["Aktual Terobservasi", "Counterfactual (Pre-Trend)"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+          xAxis: { type: "category", data: eventResult.windowSeries.map((p: any) => `${p.date} (${p.relPeriod >= 0 ? "+" : ""}${p.relPeriod})`), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
           series: [
-            { name: "Aktual Terobservasi", type: "line", data: eventResult.windowSeries.map((p: any) => p.actual), lineStyle: { color: "#6578FF", width: 2.5 }, symbolSize: 6 },
-            { name: "Counterfactual (Pre-Trend)", type: "line", data: eventResult.windowSeries.map((p: any) => p.counterfactual), lineStyle: { color: "#F5B942", width: 2, type: "dashed" }, symbol: "none" },
+            { name: "Aktual Terobservasi", type: "line", data: eventResult.windowSeries.map((p: any) => p.actual), lineStyle: { color: "#FCD535", width: 2.5 }, symbolSize: 6 },
+            { name: "Counterfactual (Pre-Trend)", type: "line", data: eventResult.windowSeries.map((p: any) => p.counterfactual), lineStyle: { color: "#FCD535", width: 2, type: "dashed" }, symbol: "none" },
           ],
         }
       : null;
@@ -339,17 +345,17 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           title="P4.06 Economic Event Study"
           subtitle="Evaluasi dampak kebijakan moneter, guncangan FX, rilis inflasi & shock komoditas dengan kontrol counterfactual dan confounding."
           actions={
-            <button type="button" onClick={() => onNavigate("analytics_overview")} className="rounded border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs text-[#929EB3] hover:text-[#F2F5FC]">
+            <button type="button" onClick={() => onNavigate("analytics_overview")} className="rounded border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs text-[#929AA5] hover:text-[#EAECEF]">
               Analytics Overview
             </button>
           }
         />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 md:grid-cols-6">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 md:grid-cols-6">
           <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Event Ekonomi Terdaftar</label>
-            <select value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Event Ekonomi Terdaftar</label>
+            <select value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]">
               {eventsList.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.eventDate} · {e.title}
@@ -358,21 +364,21 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator Terpapar</label>
-            <select value={eventIndCode} onChange={(e) => setEventIndCode(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator Terpapar</label>
+            <select value={eventIndCode} onChange={(e) => setEventIndCode(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]">
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Benchmark Kontrol</label>
-            <select value={eventBenchCode} onChange={(e) => setEventBenchCode(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Benchmark Kontrol</label>
+            <select value={eventBenchCode} onChange={(e) => setEventBenchCode(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]">
               <option value="">Tanpa Benchmark</option>
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Metodologi</label>
-            <select value={eventMethod} onChange={(e) => setEventMethod(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Metodologi</label>
+            <select value={eventMethod} onChange={(e) => setEventMethod(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]">
               <option value="interrupted_time_series">Interrupted Time Series</option>
               <option value="diff_in_diff">Difference-in-Differences</option>
               <option value="synthetic_control">Synthetic Counterfactual</option>
@@ -381,23 +387,23 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             </select>
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={() => handleRunEventStudy(false)} disabled={loading} className="w-full rounded bg-[#6578FF] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+            <button type="button" onClick={() => handleRunEventStudy(false)} disabled={loading} className="w-full rounded bg-[#FCD535] px-3 py-1.5 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B]">
               {loading ? "Menghitung..." : "Jalankan Event Study"}
             </button>
           </div>
         </div>
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 md:grid-cols-5">
-          <input type="text" value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="Tambah event baru (mis. Kenaikan Cukai / Tarif Ekspor)..." className="rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-xs text-[#F2F5FC] md:col-span-2" />
-          <input type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} className="rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-xs text-[#F2F5FC]" />
-          <select value={newEventType} onChange={(e) => setNewEventType(e.target.value)} className="rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-xs text-[#F2F5FC]">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 md:grid-cols-5">
+          <input type="text" value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="Tambah event baru (mis. Kenaikan Cukai / Tarif Ekspor)..." className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#EAECEF] md:col-span-2" />
+          <input type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#EAECEF]" />
+          <select value={newEventType} onChange={(e) => setNewEventType(e.target.value)} className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#EAECEF]">
             <option value="monetary_policy">Monetary Policy</option>
             <option value="fiscal_policy">Fiscal Policy</option>
             <option value="fx_shock">FX Shock</option>
             <option value="commodity_shock">Commodity Shock</option>
             <option value="inflation_release">Inflation Release</option>
           </select>
-          <button type="button" onClick={() => handleRunEventStudy(true)} className="rounded border border-[#22C9A0]/60 bg-[#080D17] px-3 py-1.5 text-xs font-medium text-[#22C9A0] hover:bg-[#22C9A0]/10">
+          <button type="button" onClick={() => handleRunEventStudy(true)} className="rounded border border-[#0ECB81]/60 bg-[#0B0E11] px-3 py-1.5 text-xs font-medium text-[#0ECB81] hover:bg-[#0ECB81]/10">
             Simpan & Uji Event Baru
           </button>
         </div>
@@ -415,14 +421,14 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
                   <KpiCard title="Sifat Persistensi" value={eventResult.persistenceType === "persistent" ? "Persisten" : "Sementara"} deltaTone={eventResult.persistenceType === "persistent" ? "warning" : "positive"} />
                 </div>
                 <ChartContainer title={`Event Window: ${eventResult.eventTitle}`} subtitle={`Metode ${eventResult.methodology} · Tanggal Event ${eventResult.eventDate}`} option={evChartOption} height={280} />
-                <p className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs text-[#D7E0F1]">{eventResult.narrative}</p>
+                <p className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs text-[#EAECEF]">{eventResult.narrative}</p>
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
           analyticsContent={
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-[#F5B942]">Faktor Konfounding & Kontrol Metodologis</div>
-              <ul className="list-disc space-y-1 pl-4 text-[#929EB3]">
+              <div className="font-semibold text-[#FCD535]">Faktor Konfounding & Kontrol Metodologis</div>
+              <ul className="list-disc space-y-1 pl-4 text-[#929AA5]">
                 {(eventResult?.confoundingFactors ?? []).map((f: string, idx: number) => <li key={idx}>{f}</li>)}
               </ul>
             </div>
@@ -459,13 +465,13 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
     const barOption: echarts.EChartsCoreOption | null = rankings.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          legend: { data: ["GDP Growth (%)", "CPI Inflation (%)", "Real Policy Rate (%)"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-          xAxis: { type: "category", data: rankings.map((r: any) => r.countryCode), axisLabel: { color: "#929EB3", fontSize: 11 } },
-          yAxis: { type: "value", splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
+          legend: { data: ["GDP Growth (%)", "CPI Inflation (%)", "Real Policy Rate (%)"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+          xAxis: { type: "category", data: rankings.map((r: any) => r.countryCode), axisLabel: { color: "#929AA5", fontSize: 11 } },
+          yAxis: { type: "value", splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
           series: [
-            { name: "GDP Growth (%)", type: "bar", data: rankings.map((r: any) => r.gdpGrowthPct), itemStyle: { color: "#22C9A0" } },
-            { name: "CPI Inflation (%)", type: "bar", data: rankings.map((r: any) => r.cpiInflationPct), itemStyle: { color: "#F5B942" } },
-            { name: "Real Policy Rate (%)", type: "bar", data: rankings.map((r: any) => r.realRatePct), itemStyle: { color: "#6578FF" } },
+            { name: "GDP Growth (%)", type: "bar", data: rankings.map((r: any) => r.gdpGrowthPct), itemStyle: { color: "#0ECB81" } },
+            { name: "CPI Inflation (%)", type: "bar", data: rankings.map((r: any) => r.cpiInflationPct), itemStyle: { color: "#FCD535" } },
+            { name: "Real Policy Rate (%)", type: "bar", data: rankings.map((r: any) => r.realRatePct), itemStyle: { color: "#FCD535" } },
           ],
         }
       : null;
@@ -477,10 +483,10 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           subtitle="Pembandingan terstandarisasi lintas negara (IDN, USA, CHN, SGP, MYS, JPN, EUR) dengan toggle Nominal vs PPP."
           actions={
             <div className="flex gap-2">
-              <button type="button" onClick={() => { setCountryBasis("nominal"); void loadCountries("nominal"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "nominal" ? "bg-[#6578FF] text-[#F2F5FC]" : "border border-[#273449] bg-[#111827] text-[#929EB3]"}`}>
+              <button type="button" onClick={() => { setCountryBasis("nominal"); void loadCountries("nominal"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "nominal" ? "bg-[#FCD535] text-[#181A20]" : "border border-[#2B3139] bg-[#1E2329] text-[#929AA5]"}`}>
                 Basis Nominal
               </button>
-              <button type="button" onClick={() => { setCountryBasis("ppp"); void loadCountries("ppp"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "ppp" ? "bg-[#6578FF] text-[#F2F5FC]" : "border border-[#273449] bg-[#111827] text-[#929EB3]"}`}>
+              <button type="button" onClick={() => { setCountryBasis("ppp"); void loadCountries("ppp"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "ppp" ? "bg-[#FCD535] text-[#181A20]" : "border border-[#2B3139] bg-[#1E2329] text-[#929AA5]"}`}>
                 Basis PPP-Adjusted
               </button>
             </div>
@@ -501,14 +507,14 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
                   <KpiCard title="Real Policy Rate IDN" value={`${countryReport.indonesiaPosition?.realRatePct}%`} meta={[`Basis ${countryBasis.toUpperCase()}`]} />
                 </div>
                 <ChartContainer title="Perbandingan Pertumbuhan, Inflasi & Suku Bunga Riil Lintas Negara" subtitle={countryReport.normalizationNotes} option={barOption} height={300} />
-                <p className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs text-[#D7E0F1]">{countryReport.narrative}</p>
+                <p className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs text-[#EAECEF]">{countryReport.narrative}</p>
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
           analyticsContent={
-            <div className="overflow-x-auto rounded border border-[#273449]">
+            <div className="overflow-x-auto rounded border border-[#2B3139]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#192235] text-[#929EB3]">
+                <thead className="bg-[#2B3139] text-[#929AA5]">
                   <tr>
                     <th className="px-3 py-2">Rank</th>
                     <th className="px-3 py-2">Negara</th>
@@ -520,17 +526,17 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
                     <th className="px-3 py-2 text-right">Skor Komposit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+                <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                   {rankings.map((r: any) => (
-                    <tr key={r.countryCode} className={r.countryCode === "IDN" ? "bg-[#6578FF]/10" : ""}>
-                      <td className="font-mono-tabular px-3 py-2 font-bold text-[#22C9A0]">#{r.rank}</td>
-                      <td className="px-3 py-2 font-medium text-[#F2F5FC]">{r.countryCode} · {r.countryName}</td>
-                      <td className="px-3 py-2 text-[#929EB3]">{r.cluster}</td>
-                      <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{r.gdpGrowthPct}%</td>
-                      <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{r.cpiInflationPct}%</td>
-                      <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{r.realRatePct}%</td>
-                      <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{r.govDebtPctGdp}%</td>
-                      <td className="font-mono-tabular px-3 py-2 text-right font-semibold text-[#6578FF]">{r.compositeMacroScore}</td>
+                    <tr key={r.countryCode} className={r.countryCode === "IDN" ? "bg-[#FCD535]/10" : ""}>
+                      <td className="font-mono-tabular px-3 py-2 font-bold text-[#0ECB81]">#{r.rank}</td>
+                      <td className="px-3 py-2 font-medium text-[#EAECEF]">{r.countryCode} · {r.countryName}</td>
+                      <td className="px-3 py-2 text-[#929AA5]">{r.cluster}</td>
+                      <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{r.gdpGrowthPct}%</td>
+                      <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{r.cpiInflationPct}%</td>
+                      <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{r.realRatePct}%</td>
+                      <td className="font-mono-tabular px-3 py-2 text-right text-[#EAECEF]">{r.govDebtPctGdp}%</td>
+                      <td className="font-mono-tabular px-3 py-2 text-right font-semibold text-[#FCD535]">{r.compositeMacroScore}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -577,12 +583,12 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
     const heatOption: echarts.EChartsCoreOption | null = allSectors.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          tooltip: { position: "top", trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC" } },
+          tooltip: { position: "top", trigger: "item", backgroundColor: "#2B3139", borderColor: "#2B3139", textStyle: { color: "#EAECEF" } },
           grid: { top: 20, left: 130, right: 40, bottom: 35 },
-          xAxis: { type: "category", data: riskCols, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "category", data: allSectors.map((s: any) => s.sectorName), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          visualMap: { min: 20, max: 95, calculable: false, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#192235", "#6578FF", "#F5B942", "#F15B68"] }, textStyle: { color: "#929EB3", fontSize: 10 } },
-          series: [{ name: "Risk Score", type: "heatmap", data: heatData, label: { show: true, fontSize: 9, color: "#F2F5FC" } }],
+          xAxis: { type: "category", data: riskCols, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "category", data: allSectors.map((s: any) => s.sectorName), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          visualMap: { min: 20, max: 95, calculable: false, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#1E2329", "#3B82F6", "#FCD535", "#F6465D"] }, textStyle: { color: "#929AA5", fontSize: 10 } },
+          series: [{ name: "Risk Score", type: "heatmap", data: heatData, label: { show: true, fontSize: 9, color: "#EAECEF" } }],
         }
       : null;
 
@@ -592,7 +598,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           title="P4.08 Industry Economic Research (18 Sectors)"
           subtitle="Analisis struktur biaya, pricing power, sensitivitas 6-risiko & pemisahan ketat Data Resmi vs Aktual GL vs Estimasi Model vs Asumsi."
           actions={
-            <select value={sectorCode} onChange={(e) => { setSectorCode(e.target.value); void loadIndustry(e.target.value); }} className="rounded border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs text-[#F2F5FC]">
+            <select value={sectorCode} onChange={(e) => { setSectorCode(e.target.value); void loadIndustry(e.target.value); }} className="rounded border border-[#2B3139] bg-[#1E2329] px-3 py-1.5 text-xs text-[#EAECEF]">
               {allSectors.map((s: any) => <option key={s.sectorCode} value={s.sectorCode}>{s.sectorName}</option>)}
             </select>
           }
@@ -614,41 +620,41 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
 
                 {/* 4-Tier Provenance Separation */}
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <div className="rounded border border-[#22C9A0]/40 bg-[#080D17] p-3 text-xs">
-                    <div className="font-semibold text-[#22C9A0]">1. Official Macroeconomic Data</div>
+                  <div className="rounded border border-[#0ECB81]/40 bg-[#0B0E11] p-3 text-xs">
+                    <div className="font-semibold text-[#0ECB81]">1. Official Macroeconomic Data</div>
                     {industryReport.provenanceSeparation.officialData.map((d: any, i: number) => (
-                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#273449]/40 pb-1">
-                        <span className="text-[#929EB3]">{d.label} ({d.source})</span>
-                        <span className="font-mono-tabular font-semibold text-[#F2F5FC]">{d.value}</span>
+                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#2B3139]/40 pb-1">
+                        <span className="text-[#929AA5]">{d.label} ({d.source})</span>
+                        <span className="font-mono-tabular font-semibold text-[#EAECEF]">{d.value}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded border border-[#6578FF]/40 bg-[#080D17] p-3 text-xs">
-                    <div className="font-semibold text-[#6578FF]">2. Actual Company Financial Data</div>
+                  <div className="rounded border border-[#FCD535]/40 bg-[#0B0E11] p-3 text-xs">
+                    <div className="font-semibold text-[#FCD535]">2. Actual Company Financial Data</div>
                     {industryReport.provenanceSeparation.companyActual.map((d: any, i: number) => (
-                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#273449]/40 pb-1">
-                        <span className="text-[#929EB3]">{d.label} ({d.source})</span>
-                        <span className="font-mono-tabular font-semibold text-[#F2F5FC]">{d.value}</span>
+                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#2B3139]/40 pb-1">
+                        <span className="text-[#929AA5]">{d.label} ({d.source})</span>
+                        <span className="font-mono-tabular font-semibold text-[#EAECEF]">{d.value}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded border border-[#F5B942]/40 bg-[#080D17] p-3 text-xs">
-                    <div className="font-semibold text-[#F5B942]">3. Model Estimates (ESTIMASI SEMENTARA)</div>
+                  <div className="rounded border border-[#FCD535]/40 bg-[#0B0E11] p-3 text-xs">
+                    <div className="font-semibold text-[#FCD535]">3. Model Estimates (ESTIMASI SEMENTARA)</div>
                     {industryReport.provenanceSeparation.modelEstimates.map((d: any, i: number) => (
-                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#273449]/40 pb-1">
-                        <span className="text-[#929EB3]">{d.label}</span>
-                        <span className="font-mono-tabular font-semibold text-[#F5B942]">{d.value}</span>
+                      <div key={i} className="mt-1.5 flex justify-between border-b border-[#2B3139]/40 pb-1">
+                        <span className="text-[#929AA5]">{d.label}</span>
+                        <span className="font-mono-tabular font-semibold text-[#FCD535]">{d.value}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs">
-                    <div className="font-semibold text-[#F2F5FC]">4. Explicit Assumptions</div>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929EB3]">
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs">
+                    <div className="font-semibold text-[#EAECEF]">4. Explicit Assumptions</div>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#929AA5]">
                       {industryReport.provenanceSeparation.assumptions.map((a: string, i: number) => <li key={i}>{a}</li>)}
                     </ul>
                   </div>
                 </div>
-                <p className="rounded border border-[#273449] bg-[#080D17] p-3 text-xs text-[#D7E0F1]">{industryReport.narrative}</p>
+                <p className="rounded border border-[#2B3139] bg-[#0B0E11] p-3 text-xs text-[#EAECEF]">{industryReport.narrative}</p>
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
@@ -685,34 +691,34 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
       <div>
         <SectionHeader title="P4.09 Institutional Economic Research Workspace" subtitle="Manajemen proyek riset ekonomi, hipotesis, catatan langkah 1–12, bukti observasi & publikasi versi teraudit." />
         {errorMsg && <ErrorState message={errorMsg} />}
-        {statusMsg && <div className="mb-4 rounded border border-[#22C9A0]/40 bg-[#111827] px-4 py-2 text-xs text-[#22C9A0]">{statusMsg}</div>}
+        {statusMsg && <div className="mb-4 rounded border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-2 text-xs text-[#0ECB81]">{statusMsg}</div>}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Left: Create & Select Projects */}
           <div className="space-y-4">
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 space-y-2.5 text-xs">
-              <div className="font-semibold text-[#F2F5FC]">Buat Proyek Riset Baru</div>
-              <input type="text" value={projTitle} onChange={(e) => setProjTitle(e.target.value)} placeholder="Judul proyek riset..." className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-[#F2F5FC]" />
-              <input type="text" value={projFolder} onChange={(e) => setProjFolder(e.target.value)} placeholder="Folder..." className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-[#F2F5FC]" />
-              <textarea rows={2} value={projQuestion} onChange={(e) => setProjQuestion(e.target.value)} placeholder="Pertanyaan riset utama..." className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-[#F2F5FC]" />
-              <button type="button" onClick={handleCreateProject} className="w-full rounded bg-[#6578FF] py-2 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 space-y-2.5 text-xs">
+              <div className="font-semibold text-[#EAECEF]">Buat Proyek Riset Baru</div>
+              <input type="text" value={projTitle} onChange={(e) => setProjTitle(e.target.value)} placeholder="Judul proyek riset..." className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-[#EAECEF]" />
+              <input type="text" value={projFolder} onChange={(e) => setProjFolder(e.target.value)} placeholder="Folder..." className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-[#EAECEF]" />
+              <textarea rows={2} value={projQuestion} onChange={(e) => setProjQuestion(e.target.value)} placeholder="Pertanyaan riset utama..." className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-[#EAECEF]" />
+              <button type="button" onClick={handleCreateProject} className="w-full rounded bg-[#FCD535] py-2 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
                 Buat Proyek Riset
               </button>
             </div>
 
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 space-y-2 text-xs">
-              <div className="font-semibold text-[#F2F5FC]">Daftar Proyek Organisasi ({projects.length})</div>
+            <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 space-y-2 text-xs">
+              <div className="font-semibold text-[#EAECEF]">Daftar Proyek Organisasi ({projects.length})</div>
               {projects.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setSelectedProjId(p.id)}
-                  className={`w-full rounded border p-2.5 text-left transition-colors ${activeProj?.id === p.id ? "border-[#6578FF] bg-[#192235]" : "border-[#273449] bg-[#080D17] hover:bg-[#192235]/60"}`}
+                  className={`w-full rounded border p-2.5 text-left transition-colors ${activeProj?.id === p.id ? "border-[#FCD535] bg-[#2B3139]" : "border-[#2B3139] bg-[#0B0E11] hover:bg-[#2B3139]/60"}`}
                 >
-                  <div className="font-semibold text-[#F2F5FC]">{p.title}</div>
-                  <div className="mt-1 flex justify-between text-[11px] text-[#929EB3]">
+                  <div className="font-semibold text-[#EAECEF]">{p.title}</div>
+                  <div className="mt-1 flex justify-between text-[11px] text-[#929AA5]">
                     <span>{p.folderName}</span>
-                    <span className="font-mono-tabular text-[#22C9A0]">v{p.versionNumber} · {p.status}</span>
+                    <span className="font-mono-tabular text-[#0ECB81]">v{p.versionNumber} · {p.status}</span>
                   </div>
                 </button>
               ))}
@@ -722,57 +728,57 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           {/* Right: Active Project Details */}
           <div className="lg:col-span-2">
             {activeProj ? (
-              <div className="space-y-4 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#273449] pb-3">
+              <div className="space-y-4 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#2B3139] pb-3">
                   <div>
-                    <div className="text-[11px] text-[#22C9A0]">{activeProj.folderName} · Versi v{activeProj.versionNumber} ({activeProj.status})</div>
-                    <h3 className="mt-1 text-base font-bold text-[#F2F5FC]">{activeProj.title}</h3>
-                    <p className="mt-1 text-[#929EB3]">{activeProj.researchQuestion}</p>
+                    <div className="text-[11px] text-[#0ECB81]">{activeProj.folderName} · Versi v{activeProj.versionNumber} ({activeProj.status})</div>
+                    <h3 className="mt-1 text-base font-bold text-[#EAECEF]">{activeProj.title}</h3>
+                    <p className="mt-1 text-[#929AA5]">{activeProj.researchQuestion}</p>
                   </div>
                   {user?.permissions.includes("generate_reports") && (
-                    <button type="button" onClick={() => handleResearchAction("publish_report")} className="rounded bg-[#22C9A0] px-3 py-1.5 font-semibold text-[#080D17] hover:bg-[#1db38d]">
+                    <button type="button" onClick={() => handleResearchAction("publish_report")} className="rounded bg-[#0ECB81] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#0CA96B]">
                       Publikasikan Versi Snapshot
                     </button>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-2 rounded border border-[#273449] bg-[#080D17] p-3">
-                    <div className="font-semibold text-[#F2F5FC]">Hipotesis Ekonomi ({activeProj.hypotheses?.length ?? 0})</div>
+                  <div className="space-y-2 rounded border border-[#2B3139] bg-[#0B0E11] p-3">
+                    <div className="font-semibold text-[#EAECEF]">Hipotesis Ekonomi ({activeProj.hypotheses?.length ?? 0})</div>
                     {(activeProj.hypotheses ?? []).map((h: any) => (
-                      <div key={h.id} className="rounded border border-[#273449]/60 bg-[#111827] p-2">
-                        <div className="text-[#F2F5FC]">{h.statement}</div>
-                        <div className="mt-1 text-[11px] text-[#22C9A0]">Status: {h.testStatus} · {h.identificationMethod}</div>
+                      <div key={h.id} className="rounded border border-[#2B3139]/60 bg-[#1E2329] p-2">
+                        <div className="text-[#EAECEF]">{h.statement}</div>
+                        <div className="mt-1 text-[11px] text-[#0ECB81]">Status: {h.testStatus} · {h.identificationMethod}</div>
                       </div>
                     ))}
                     <div className="flex gap-2 pt-1">
-                      <input type="text" value={hypText} onChange={(e) => setHypText(e.target.value)} placeholder="Tambah hipotesis..." className="flex-1 rounded border border-[#273449] bg-[#111827] px-2.5 py-1 text-[#F2F5FC]" />
-                      <button type="button" onClick={() => handleResearchAction("add_hypothesis")} className="rounded bg-[#6578FF] px-2.5 py-1 font-medium text-[#F2F5FC]">Tambah</button>
+                      <input type="text" value={hypText} onChange={(e) => setHypText(e.target.value)} placeholder="Tambah hipotesis..." className="flex-1 rounded border border-[#2B3139] bg-[#1E2329] px-2.5 py-1 text-[#EAECEF]" />
+                      <button type="button" onClick={() => handleResearchAction("add_hypothesis")} className="rounded bg-[#FCD535] px-2.5 py-1 font-semibold text-[#181A20]">Tambah</button>
                     </div>
                   </div>
 
-                  <div className="space-y-2 rounded border border-[#273449] bg-[#080D17] p-3">
-                    <div className="font-semibold text-[#F2F5FC]">Catatan Analis ({activeProj.notes?.length ?? 0})</div>
+                  <div className="space-y-2 rounded border border-[#2B3139] bg-[#0B0E11] p-3">
+                    <div className="font-semibold text-[#EAECEF]">Catatan Analis ({activeProj.notes?.length ?? 0})</div>
                     {(activeProj.notes ?? []).map((n: any) => (
-                      <div key={n.id} className="rounded border border-[#273449]/60 bg-[#111827] p-2">
-                        <div className="font-semibold text-[#F2F5FC]">Step {n.stepNumber}: {n.title}</div>
-                        <div className="mt-0.5 text-[#929EB3]">{n.content}</div>
+                      <div key={n.id} className="rounded border border-[#2B3139]/60 bg-[#1E2329] p-2">
+                        <div className="font-semibold text-[#EAECEF]">Step {n.stepNumber}: {n.title}</div>
+                        <div className="mt-0.5 text-[#929AA5]">{n.content}</div>
                       </div>
                     ))}
-                    <input type="text" value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Judul catatan..." className="w-full rounded border border-[#273449] bg-[#111827] px-2.5 py-1 text-[#F2F5FC]" />
-                    <textarea rows={2} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Isi catatan metodologi / temuan..." className="w-full rounded border border-[#273449] bg-[#111827] px-2.5 py-1 text-[#F2F5FC]" />
-                    <button type="button" onClick={() => handleResearchAction("add_note")} className="w-full rounded border border-[#6578FF]/60 py-1 font-medium text-[#6578FF] hover:bg-[#6578FF]/10">Simpan Catatan Step</button>
+                    <input type="text" value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Judul catatan..." className="w-full rounded border border-[#2B3139] bg-[#1E2329] px-2.5 py-1 text-[#EAECEF]" />
+                    <textarea rows={2} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Isi catatan metodologi / temuan..." className="w-full rounded border border-[#2B3139] bg-[#1E2329] px-2.5 py-1 text-[#EAECEF]" />
+                    <button type="button" onClick={() => handleResearchAction("add_note")} className="w-full rounded border border-[#FCD535]/60 py-1 font-medium text-[#FCD535] hover:bg-[#FCD535]/10">Simpan Catatan Step</button>
                   </div>
                 </div>
 
                 {(activeProj.reports?.length ?? 0) > 0 && (
-                  <div className="rounded border border-[#273449] bg-[#080D17] p-3">
-                    <div className="mb-2 font-semibold text-[#22C9A0]">Publikasi Berversi ({activeProj.reports.length})</div>
+                  <div className="rounded border border-[#2B3139] bg-[#0B0E11] p-3">
+                    <div className="mb-2 font-semibold text-[#0ECB81]">Publikasi Berversi ({activeProj.reports.length})</div>
                     <div className="space-y-1">
                       {activeProj.reports.map((r: any) => (
-                        <div key={r.id} className="flex justify-between border-b border-[#273449]/50 py-1 text-[11px]">
-                          <span className="text-[#F2F5FC]">Snapshot v{r.versionNumber} · {r.methodologySnapshot}</span>
-                          <span className="font-mono-tabular text-[#929EB3]">{String(r.publishedAt).slice(0, 19).replace("T", " ")}</span>
+                        <div key={r.id} className="flex justify-between border-b border-[#2B3139]/50 py-1 text-[11px]">
+                          <span className="text-[#EAECEF]">Snapshot v{r.versionNumber} · {r.methodologySnapshot}</span>
+                          <span className="font-mono-tabular text-[#929AA5]">{String(r.publishedAt).slice(0, 19).replace("T", " ")}</span>
                         </div>
                       ))}
                     </div>
@@ -794,9 +800,9 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
     const ciChartOption: echarts.EChartsCoreOption | null = activeSeries.length > 0
       ? {
           ...TERMINAL_CHART_BASE,
-          xAxis: { type: "category", data: activeSeries.map((s: any) => s.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
-          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
-          series: [{ name: ciResult?.name ?? customList[0]?.name ?? "Custom Composite", type: "line", data: activeSeries.map((s: any) => s.value), lineStyle: { color: "#22C9A0", width: 2.5 }, smooth: true }],
+          xAxis: { type: "category", data: activeSeries.map((s: any) => s.date), axisLabel: { color: "#929AA5", fontSize: 10 } },
+          yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#2B3139" } }, axisLabel: { color: "#929AA5", fontSize: 10 } },
+          series: [{ name: ciResult?.name ?? customList[0]?.name ?? "Custom Composite", type: "line", data: activeSeries.map((s: any) => s.value), lineStyle: { color: "#0ECB81", width: 2.5 }, smooth: true }],
         }
       : null;
 
@@ -804,24 +810,24 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
       <div>
         <SectionHeader title="P4.10 Custom Economic Indicator Builder" subtitle="Konstruktor indeks komposit terstandarisasi Z-score/MinMax/Rebase tanpa eksekusi kode liar, dengan versioning & backtest." />
         {errorMsg && <ErrorState message={errorMsg} />}
-        {statusMsg && <div className="mb-4 rounded border border-[#22C9A0]/40 bg-[#111827] px-4 py-2 text-xs text-[#22C9A0]">{statusMsg}</div>}
+        {statusMsg && <div className="mb-4 rounded border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-2 text-xs text-[#0ECB81]">{statusMsg}</div>}
 
-        <div className="mb-4 rounded border border-[#F5B942]/50 bg-[#111827] px-4 py-2 text-xs text-[#F5B942]">
+        <div className="mb-4 rounded border border-[#FCD535]/50 bg-[#1E2329] px-4 py-2 text-xs text-[#FCD535]">
           Label Klasifikasi Wajib: <strong>CUSTOM_INTERNAL_NON_OFFICIAL</strong> — Indeks ini merupakan kalkulasi komposit internal perusahaan dan bukan publikasi resmi pemerintah.
         </div>
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs md:grid-cols-4">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs md:grid-cols-4">
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Kode Indikator (UPPERCASE)</label>
-            <input type="text" value={ciCode} onChange={(e) => setCiCode(e.target.value)} className="font-mono-tabular w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]" />
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Kode Indikator (UPPERCASE)</label>
+            <input type="text" value={ciCode} onChange={(e) => setCiCode(e.target.value)} className="font-mono-tabular w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]" />
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Nama Indeks Komposit</label>
-            <input type="text" value={ciName} onChange={(e) => setCiName(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]" />
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Nama Indeks Komposit</label>
+            <input type="text" value={ciName} onChange={(e) => setCiName(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]" />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Metode Normalisasi Output</label>
-            <select value={ciNorm} onChange={(e) => setCiNorm(e.target.value as any)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Metode Normalisasi Output</label>
+            <select value={ciNorm} onChange={(e) => setCiNorm(e.target.value as any)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               <option value="rebase_100">Rebase Base=100</option>
               <option value="zscore">Z-Score (SD)</option>
               <option value="minmax">Min-Max (0–100)</option>
@@ -829,28 +835,28 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             </select>
           </div>
           <div className="md:col-span-4">
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Definisi & Tujuan Analitis</label>
-            <input type="text" value={ciDef} onChange={(e) => setCiDef(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]" />
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Definisi & Tujuan Analitis</label>
+            <input type="text" value={ciDef} onChange={(e) => setCiDef(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]" />
           </div>
 
-          <div className="md:col-span-4 space-y-2 border-t border-[#273449] pt-3">
+          <div className="md:col-span-4 space-y-2 border-t border-[#2B3139] pt-3">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-[#F2F5FC]">Komponen Indikator & Pembobotan</span>
-              <button type="button" onClick={() => setCiComponents((prev) => [...prev, { indicatorCode: indicatorCodes[0], weight: 0.2, lagPeriods: 0, rollingWindow: 1 }])} className="rounded border border-[#273449] px-2.5 py-1 text-[11px] text-[#22C9A0] hover:bg-[#192235]">
+              <span className="font-semibold text-[#EAECEF]">Komponen Indikator & Pembobotan</span>
+              <button type="button" onClick={() => setCiComponents((prev) => [...prev, { indicatorCode: indicatorCodes[0], weight: 0.2, lagPeriods: 0, rollingWindow: 1 }])} className="rounded border border-[#2B3139] px-2.5 py-1 text-[11px] text-[#0ECB81] hover:bg-[#2B3139]">
                 + Tambah Komponen
               </button>
             </div>
             {ciComponents.map((comp, idx) => (
               <div key={idx} className="grid grid-cols-2 gap-2 md:grid-cols-5">
-                <select value={comp.indicatorCode} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, indicatorCode: e.target.value } : c))} className="rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[#F2F5FC] md:col-span-2">
+                <select value={comp.indicatorCode} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, indicatorCode: e.target.value } : c))} className="rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[#EAECEF] md:col-span-2">
                   {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <input type="number" step="0.05" value={comp.weight} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, weight: Number(e.target.value) } : c))} placeholder="Bobot" className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[#F2F5FC]" />
-                <input type="number" min={-6} max={6} value={comp.lagPeriods} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, lagPeriods: Number(e.target.value) } : c))} placeholder="Lag" className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[#F2F5FC]" />
+                <input type="number" step="0.05" value={comp.weight} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, weight: Number(e.target.value) } : c))} placeholder="Bobot" className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[#EAECEF]" />
+                <input type="number" min={-6} max={6} value={comp.lagPeriods} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, lagPeriods: Number(e.target.value) } : c))} placeholder="Lag" className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[#EAECEF]" />
                 <div className="flex gap-1">
-                  <input type="number" min={1} max={12} value={comp.rollingWindow} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, rollingWindow: Number(e.target.value) } : c))} placeholder="MA" className="font-mono-tabular w-full rounded border border-[#273449] bg-[#080D17] px-2 py-1 text-[#F2F5FC]" />
+                  <input type="number" min={1} max={12} value={comp.rollingWindow} onChange={(e) => setCiComponents((prev) => prev.map((c, i) => i === idx ? { ...c, rollingWindow: Number(e.target.value) } : c))} placeholder="MA" className="font-mono-tabular w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2 py-1 text-[#EAECEF]" />
                   {ciComponents.length > 1 && (
-                    <button type="button" onClick={() => setCiComponents((prev) => prev.filter((_, i) => i !== idx))} className="rounded border border-[#F15B68]/40 px-2 text-[#F15B68]">×</button>
+                    <button type="button" onClick={() => setCiComponents((prev) => prev.filter((_, i) => i !== idx))} className="rounded border border-[#F6465D]/40 px-2 text-[#F6465D]">×</button>
                   )}
                 </div>
               </div>
@@ -858,7 +864,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           </div>
 
           <div className="md:col-span-4 flex justify-end">
-            <button type="button" onClick={handleBuildCustomIndicator} disabled={loading || !user?.permissions.includes("manage_scenarios")} className="rounded bg-[#6578FF] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50">
+            <button type="button" onClick={handleBuildCustomIndicator} disabled={loading || !user?.permissions.includes("manage_scenarios")} className="rounded bg-[#FCD535] px-4 py-2 font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50">
               {loading ? "Menghitung..." : "Komputasi, Backtest & Simpan Versi"}
             </button>
           </div>
@@ -882,14 +888,14 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           }
           analyticsContent={
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-[#F2F5FC]">Daftar Custom Indicator Tersimpan ({customList.length})</div>
+              <div className="font-semibold text-[#EAECEF]">Daftar Custom Indicator Tersimpan ({customList.length})</div>
               {customList.map((ci) => (
-                <div key={ci.id} className="rounded border border-[#273449] bg-[#080D17] p-3">
-                  <div className="flex justify-between font-semibold text-[#F2F5FC]">
+                <div key={ci.id} className="rounded border border-[#2B3139] bg-[#0B0E11] p-3">
+                  <div className="flex justify-between font-semibold text-[#EAECEF]">
                     <span>{ci.code} — {ci.name}</span>
-                    <span className="font-mono-tabular text-[#F5B942]">v{ci.version} · {ci.isUnofficialLabel}</span>
+                    <span className="font-mono-tabular text-[#FCD535]">v{ci.version} · {ci.isUnofficialLabel}</span>
                   </div>
-                  <div className="font-mono-tabular mt-1 text-[11px] text-[#22C9A0]">{ci.formulaExpression}</div>
+                  <div className="font-mono-tabular mt-1 text-[11px] text-[#0ECB81]">{ci.formulaExpression}</div>
                 </div>
               ))}
             </div>
@@ -926,27 +932,27 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
       <div>
         <SectionHeader title="Narrative Intelligence (5-Level Indonesian Engine)" subtitle="Terjemahan temuan kuantitatif menjadi Level 1 Descriptive hingga Level 5 Prescriptive dengan pemisahan Fakta vs Estimasi vs Asumsi." />
         {errorMsg && <ErrorState message={errorMsg} />}
-        {statusMsg && <div className="mb-4 rounded border border-[#22C9A0]/40 bg-[#111827] px-4 py-2 text-xs text-[#22C9A0]">{statusMsg}</div>}
+        {statusMsg && <div className="mb-4 rounded border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-2 text-xs text-[#0ECB81]">{statusMsg}</div>}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs md:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-[#2B3139] bg-[#1E2329] p-4 text-xs md:grid-cols-5">
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Indikator</label>
-            <select value={narIndicator} onChange={(e) => setNarIndicator(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Indikator</label>
+            <select value={narIndicator} onChange={(e) => setNarIndicator(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               {indicatorCodes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Konteks Modul</label>
-            <select value={narModule} onChange={(e) => setNarModule(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]">
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Konteks Modul</label>
+            <select value={narModule} onChange={(e) => setNarModule(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]">
               {["P4.OVERALL", "P4.01", "P4.02", "P4.03", "P4.04", "P4.05", "P4.06", "P4.07", "P4.08", "P4.09", "P4.10"].map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] text-[#929EB3]">Hipotesis Driver Utama</label>
-            <input type="text" value={narDriver} onChange={(e) => setNarDriver(e.target.value)} className="w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-[#F2F5FC]" />
+            <label className="mb-1 block text-[11px] text-[#929AA5]">Hipotesis Driver Utama</label>
+            <input type="text" value={narDriver} onChange={(e) => setNarDriver(e.target.value)} className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-[#EAECEF]" />
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={handleGenerateNarrative} disabled={loading} className="w-full rounded bg-[#6578FF] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#5366ee]">
+            <button type="button" onClick={handleGenerateNarrative} disabled={loading} className="w-full rounded bg-[#FCD535] px-3 py-1.5 font-semibold text-[#181A20] hover:bg-[#F0B90B]">
               {loading ? "Menyusun..." : "Susun Narasi 5-Level"}
             </button>
           </div>
@@ -959,15 +965,15 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             narOutput ? (
               <div className="space-y-3 text-xs">
                 {[narOutput.level1Descriptive, narOutput.level2Diagnostic, narOutput.level3Causal, narOutput.level4Predictive, narOutput.level5Prescriptive].map((l: any, idx: number) => l && (
-                  <div key={idx} className="rounded border border-[#273449] bg-[#080D17] p-4">
-                    <div className="font-semibold text-[#6578FF]">{l.title}</div>
-                    <p className="mt-1.5 leading-relaxed text-[#F2F5FC]">{l.narrative}</p>
+                  <div key={idx} className="rounded border border-[#2B3139] bg-[#0B0E11] p-4">
+                    <div className="font-semibold text-[#FCD535]">{l.title}</div>
+                    <p className="mt-1.5 leading-relaxed text-[#EAECEF]">{l.narrative}</p>
                   </div>
                 ))}
               </div>
             ) : <LoadingSkeleton rows={4} />
           }
-          analyticsContent={<div className="text-xs text-[#929EB3]">Gunakan tab Narrative untuk melihat aksi preskriptif detail beserta penanggung jawab dan epistemic boundary.</div>}
+          analyticsContent={<div className="text-xs text-[#929AA5]">Gunakan tab Narrative untuk melihat aksi preskriptif detail beserta penanggung jawab dan epistemic boundary.</div>}
           dataRows={[]}
           chartTitle="Narrative Provenance Matrix"
           chartSubtitle="Silakan gunakan tab Narrative atau Overview untuk membaca 5 tingkat analisis."
@@ -989,13 +995,29 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
   const finBarOption: echarts.EChartsCoreOption | null = finLines.length > 0
     ? {
         ...TERMINAL_CHART_BASE,
-        legend: { data: ["Historical Actual", "Forecast Analytical", "Scenario Stress"], textStyle: { color: "#929EB3", fontSize: 11 }, top: 0 },
-        xAxis: { type: "category", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.lineItem), axisLabel: { color: "#929EB3", fontSize: 10, rotate: 18 } },
-        yAxis: { type: "value", splitLine: { lineStyle: { color: "#273449" } }, axisLabel: { color: "#929EB3", fontSize: 10 } },
+        tooltip: {
+          ...TERMINAL_CHART_BASE.tooltip,
+          valueFormatter: (v: unknown) => {
+            const num = Number(v);
+            return Number.isFinite(num) ? formatRupiah(num) : "—";
+          },
+        },
+        legend: { data: ["Historical Actual", "Forecast Analytical", "Scenario Stress"], textStyle: { color: "#929AA5", fontSize: 11 }, top: 0 },
+        xAxis: { type: "category", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.lineItem), axisLabel: { color: "#929AA5", fontSize: 10, rotate: 18 } },
+        yAxis: {
+          type: "value",
+          splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
+          axisLabel: {
+            color: "#929AA5",
+            fontSize: 10,
+            fontFamily: "IBM Plex Mono",
+            formatter: (v: number) => (v === 0 ? "Rp 0" : formatRupiahAxis(v)),
+          },
+        },
         series: [
-          { name: "Historical Actual", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.historicalActual), itemStyle: { color: "#22C9A0" } },
-          { name: "Forecast Analytical", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.forecastAnalytical), itemStyle: { color: "#6578FF" } },
-          { name: "Scenario Stress", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.scenarioSimulationStress), itemStyle: { color: "#F15B68" } },
+          { name: "Historical Actual", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.historicalActual), itemStyle: { color: "#0ECB81" } },
+          { name: "Forecast Analytical", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.forecastAnalytical), itemStyle: { color: "#FCD535" } },
+          { name: "Scenario Stress", type: "bar", data: finLines.filter((l: any) => l.unit === "IDR").slice(0, 8).map((l: any) => l.scenarioSimulationStress), itemStyle: { color: "#F6465D" } },
         ],
       }
     : null;
@@ -1004,57 +1026,62 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
     <div>
       <SectionHeader title="Macro-to-Financial Transmission (16 Line Items · Read-Only GL)" subtitle="Pemetaan terkalibrasi dari indikator makro & eksposur perusahaan ke 16 pos P&L, Neraca & Arus Kas tanpa memodifikasi actual GL." />
       {overview?.financial16?.readOnlyAccountingNotice && (
-        <div className="mb-4 rounded border border-[#22C9A0]/40 bg-[#111827] px-4 py-2 text-xs text-[#22C9A0]">
+        <div className="mb-4 rounded border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-2 text-xs text-[#0ECB81]">
           {overview.financial16.readOnlyAccountingNotice}
         </div>
       )}
-      <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-4">
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {finLines.slice(0, 4).map((l: any) => (
           <KpiCard
             key={l.lineItem}
             title={l.lineItem}
-            value={l.unit === "%" ? `${l.forecastAnalytical}%` : formatCurrencyIdr(l.forecastAnalytical)}
-            deltaText={`Delta ${l.estimatedImpactDelta >= 0 ? "+" : ""}${l.unit === "%" ? `${l.estimatedImpactDelta}%` : formatCurrencyIdr(l.estimatedImpactDelta)}`}
+            value={l.unit === "%" ? `${formatNumber(l.forecastAnalytical)}%` : formatCurrencyIdr(l.forecastAnalytical)}
+            deltaText={`Delta ${l.unit === "%" ? formatSignedPct(l.estimatedImpactDelta) : formatRupiah(l.estimatedImpactDelta, { includeSign: true })}`}
             deltaTone={l.estimatedImpactDelta < 0 ? "negative" : "positive"}
             meta={[l.macroDriverChannel]}
           />
         ))}
       </div>
-      <ChartContainer title="Perbandingan Historical Actual vs Forecast Analytical vs Scenario Stress (IDR)" subtitle="8 Pos Utama P&L dan Arus Kas Operasional" option={finBarOption} height={310} />
+      <ChartContainer title="Perbandingan Historical Actual vs Forecast Analytical vs Scenario Stress (Rp)" subtitle="8 Pos Utama P&L dan Arus Kas Operasional · Nominal Penuh di Tooltip" option={finBarOption} height={310} />
       <Phase4DetailTabs
         moduleCode="P4.FIN"
         moduleTitle="16-Line-Item Macro-to-Financial Output"
         overviewContent={
-          <div className="overflow-x-auto rounded border border-[#273449]">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#192235] text-[#929EB3]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Tabel transmisi 16 pos keuangan"
+            className="table-wrapper rounded border border-[#2B3139]"
+          >
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="bg-[#2B3139] text-[#929AA5]">
                 <tr>
-                  <th className="px-3 py-2">Pos Finansial</th>
-                  <th className="px-3 py-2 text-right">Historical Actual</th>
-                  <th className="px-3 py-2 text-right">Estimated Impact</th>
-                  <th className="px-3 py-2 text-right">Forecast Analytical</th>
-                  <th className="px-3 py-2 text-right">Scenario Stress</th>
-                  <th className="px-3 py-2">Jalur Transmisi</th>
+                  <th scope="col" className="px-3 py-2">Pos Finansial</th>
+                  <th scope="col" className="px-3 py-2 text-right">Historical Actual</th>
+                  <th scope="col" className="px-3 py-2 text-right">Estimated Impact</th>
+                  <th scope="col" className="px-3 py-2 text-right">Forecast Analytical</th>
+                  <th scope="col" className="px-3 py-2 text-right">Scenario Stress</th>
+                  <th scope="col" className="px-3 py-2">Jalur Transmisi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449] bg-[#080D17]">
+              <tbody className="divide-y divide-[#2B3139] bg-[#0B0E11]">
                 {finLines.map((row: any) => (
                   <tr key={row.lineItem}>
-                    <td className="px-3 py-2 font-semibold text-[#F2F5FC]">{row.lineItem}</td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#F2F5FC]">{row.unit === "%" ? `${row.historicalActual}%` : formatCurrencyIdr(row.historicalActual)}</td>
-                    <td className={`font-mono-tabular px-3 py-2 text-right ${row.estimatedImpactDelta < 0 ? "text-[#F15B68]" : "text-[#22C9A0]"}`}>
-                      {row.estimatedImpactDelta >= 0 ? "+" : ""}{row.unit === "%" ? `${row.estimatedImpactDelta}%` : formatCurrencyIdr(row.estimatedImpactDelta)}
+                    <td className="px-3 py-2 font-semibold text-[#EAECEF]">{row.lineItem}</td>
+                    <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#EAECEF]">{row.unit === "%" ? `${formatNumber(row.historicalActual)}%` : formatCurrencyIdr(row.historicalActual)}</td>
+                    <td className={`font-mono-tabular whitespace-nowrap px-3 py-2 text-right ${row.estimatedImpactDelta < 0 ? "text-[#F6465D]" : "text-[#0ECB81]"}`}>
+                      {row.unit === "%" ? formatSignedPct(row.estimatedImpactDelta) : formatRupiah(row.estimatedImpactDelta, { includeSign: true })}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#D7E0F1]">{row.unit === "%" ? `${row.forecastAnalytical}%` : formatCurrencyIdr(row.forecastAnalytical)}</td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#F5B942]">{row.unit === "%" ? `${row.scenarioSimulationStress}%` : formatCurrencyIdr(row.scenarioSimulationStress)}</td>
-                    <td className="px-3 py-2 text-[#929EB3]">{row.macroDriverChannel}</td>
+                    <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#EAECEF]">{row.unit === "%" ? `${formatNumber(row.forecastAnalytical)}%` : formatCurrencyIdr(row.forecastAnalytical)}</td>
+                    <td className="font-mono-tabular whitespace-nowrap px-3 py-2 text-right text-[#FCD535]">{row.unit === "%" ? `${formatNumber(row.scenarioSimulationStress)}%` : formatCurrencyIdr(row.scenarioSimulationStress)}</td>
+                    <td className="px-3 py-2 text-[#929AA5]">{row.macroDriverChannel}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         }
-        analyticsContent={<div className="text-xs text-[#929EB3]">Transmisi dihitung menggunakan elastisitas permintaan, rasio biaya impor, porsi hedging FX, utang mengambang, dan share energi/logistik aktual perusahaan.</div>}
+        analyticsContent={<div className="text-xs text-[#929AA5]">Transmisi dihitung menggunakan elastisitas permintaan, rasio biaya impor, porsi hedging FX, utang mengambang, dan share energi/logistik aktual perusahaan.</div>}
         dataRows={finLines}
         chartTitle="Financial Transmission Comparison"
         chartSubtitle="Historical vs Forecast vs Stress"

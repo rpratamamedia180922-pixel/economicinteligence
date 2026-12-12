@@ -1,9 +1,16 @@
 import "dotenv/config";
 import express from "express";
+import type { Server } from "http";
 import path from "path";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { z } from "zod";
-import { checkDatabaseHealth, db } from "./src/db/index.ts";
+import {
+  checkDatabaseHealth,
+  closeDatabase,
+  db,
+  ensureDatabaseReady,
+  getDatabaseMode,
+} from "./src/db/index.ts";
 import {
   aiAgentRuns,
   analysisMethodology,
@@ -88,7 +95,19 @@ import {
   runMonteCarloStressTest,
 } from "./src/engines/scenarioEngine.ts";
 import { ROLES, ROLE_PERMISSIONS } from "./src/lib/rbac.ts";
-import { AuthRequest, requireAuth, requirePermission } from "./src/middleware/auth.ts";
+import { AuthRequest, requireAuth, requirePermission, requirePinSession } from "./src/middleware/auth.ts";
+import {
+  clearSessionCookie,
+  extractSessionToken,
+  getOrInitPinConfig,
+  getPinPublicStatus,
+  PIN_MAX_LENGTH,
+  PIN_MIN_LENGTH,
+  revokeSession,
+  setSessionCookie,
+  updatePinSettings,
+  verifyPinLogin,
+} from "./src/services/pinAuthService.ts";
 import { runMultiAgentAnalysis } from "./src/services/aiOrchestrator.ts";
 import { syncOfficialSource } from "./src/services/connectors.ts";
 import {
@@ -157,11 +176,14 @@ app.set("trust proxy", 1);
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   res.setHeader("Access-Control-Allow-Origin", origin || "*");
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  }
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, Idempotency-Key, X-Requested-With"
+    "Content-Type, Authorization, X-Pin-Session, Idempotency-Key, X-Requested-With"
   );
   if (req.method === "OPTIONS") {
     return res.status(204).end();
@@ -170,6 +192,27 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: "2mb" }));
+
+const PUBLIC_API_PATHS = new Set([
+  "/health",
+  "/v1/health",
+  "/v1/ping",
+  "/v1/auth/pin/status",
+  "/v1/auth/pin/verify",
+  "/v1/auth/pin/logout",
+]);
+
+app.use("/api", async (req, res, next) => {
+  try {
+    await ensureDatabaseReady();
+  } catch {
+    // Allow route-level error handlers / health probes to report status
+  }
+  if (PUBLIC_API_PATHS.has(req.path)) {
+    return next();
+  }
+  return requirePinSession(req, res, next);
+});
 
 async function writeAudit(
   req: AuthRequest,
@@ -202,6 +245,14 @@ const handleHealthCheck = async (req: express.Request, res: express.Response) =>
   const aiConfigured = Boolean(
     process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY"
   );
+  let pinEnabled = false;
+  if (dbHealth.connected) {
+    try {
+      pinEnabled = (await getOrInitPinConfig()).enabled;
+    } catch {
+      pinEnabled = false;
+    }
+  }
   const overallStatus = dbHealth.connected ? "ok" : "degraded";
   const strictMode = req.query.strict === "1" || req.query.strict === "true";
 
@@ -220,13 +271,16 @@ const handleHealthCheck = async (req: express.Request, res: express.Response) =>
     database: dbHealth,
     services: {
       backend: "ready",
-      auth: "public",
+      auth: pinEnabled ? "pin-protected" : "public",
       ai: aiConfigured ? "configured" : "deterministic-fallback",
     },
     endpoints: {
       health: "/api/v1/health",
       healthAlias: "/api/health",
       ping: "/api/v1/ping",
+      pinStatus: "/api/v1/auth/pin/status",
+      pinVerify: "/api/v1/auth/pin/verify",
+      pinSettings: "/api/v1/auth/pin/settings",
       bootstrap: "/api/v1/bootstrap",
       openapi: "/api/v1/openapi.json",
       indicators: "/api/v1/indicators",
@@ -241,6 +295,127 @@ app.get("/api/health", handleHealthCheck);
 app.get("/api/v1/health", handleHealthCheck);
 app.get("/api/v1/ping", (_req, res) => {
   res.json({ ok: true, pong: new Date().toISOString() });
+});
+
+// Application PIN Authentication & Settings endpoints
+app.get("/api/v1/auth/pin/status", async (req, res) => {
+  try {
+    const status = await getPinPublicStatus(req);
+    res.json(status);
+  } catch (err) {
+    console.error("PIN status error:", err);
+    res.status(503).json({ error: "Tidak dapat memeriksa status PIN keamanan." });
+  }
+});
+
+app.post("/api/v1/auth/pin/verify", async (req, res) => {
+  try {
+    const schema = z.object({
+      pin: z.string().min(1),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "PIN wajib diisi." });
+    }
+    const result = await verifyPinLogin(parsed.data.pin.trim());
+    if (!result.ok) {
+      return res.status(result.status).json({
+        error: result.error,
+        remainingAttempts: result.remainingAttempts,
+        lockedUntil: result.lockedUntil,
+        retryAfterSeconds: result.retryAfterSeconds,
+      });
+    }
+    setSessionCookie(res, result.token);
+    const status = await getPinPublicStatus(req);
+    return res.json({
+      ok: true,
+      token: result.token,
+      status: { ...status, authenticated: true },
+    });
+  } catch (err) {
+    console.error("PIN verify error:", err);
+    return res.status(500).json({ error: "Gagal memverifikasi PIN login." });
+  }
+});
+
+app.post("/api/v1/auth/pin/logout", (req, res) => {
+  const token = extractSessionToken(req);
+  revokeSession(token);
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/api/v1/auth/pin/settings", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const config = await getOrInitPinConfig();
+    res.json({
+      enabled: config.enabled,
+      isDefaultPin: config.isDefaultPin,
+      autoLockMinutes: config.autoLockMinutes,
+      updatedAt: config.updatedAt,
+      minLength: PIN_MIN_LENGTH,
+      maxLength: PIN_MAX_LENGTH,
+      databaseMode: getDatabaseMode(),
+    });
+  } catch (err) {
+    console.error("Get PIN settings error:", err);
+    res.status(500).json({ error: "Gagal memuat pengaturan PIN aplikasi." });
+  }
+});
+
+app.put("/api/v1/auth/pin/settings", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const schema = z.object({
+      enabled: z.boolean().optional(),
+      currentPin: z.string().optional(),
+      newPin: z.string().optional(),
+      autoLockMinutes: z.number().int().min(0).max(1440).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Format pengaturan PIN tidak valid." });
+    }
+    const currentToken = extractSessionToken(req);
+    const result = await updatePinSettings(
+      {
+        enabled: parsed.data.enabled,
+        currentPin: parsed.data.currentPin?.trim(),
+        newPin: parsed.data.newPin?.trim(),
+        autoLockMinutes: parsed.data.autoLockMinutes,
+      },
+      currentToken
+    );
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    if (result.token) {
+      setSessionCookie(res, result.token);
+    } else if (!result.config.enabled) {
+      clearSessionCookie(res);
+    }
+    await writeAudit(req, "UPDATE_PIN_SETTINGS", "security_pin", undefined, {
+      enabled: result.config.enabled,
+      pinChanged: Boolean(parsed.data.newPin),
+      autoLockMinutes: result.config.autoLockMinutes,
+    });
+    return res.json({
+      ok: true,
+      token: result.token,
+      settings: {
+        enabled: result.config.enabled,
+        isDefaultPin: result.config.isDefaultPin,
+        autoLockMinutes: result.config.autoLockMinutes,
+        updatedAt: result.config.updatedAt,
+        minLength: PIN_MIN_LENGTH,
+        maxLength: PIN_MAX_LENGTH,
+        databaseMode: getDatabaseMode(),
+      },
+    });
+  } catch (err) {
+    console.error("Update PIN settings error:", err);
+    return res.status(500).json({ error: "Gagal menyimpan pengaturan PIN aplikasi." });
+  }
 });
 
 // Authenticated bootstrap & workspace context
@@ -3252,7 +3427,54 @@ app.use(
   }
 );
 
+export async function startDesktopServer(options?: {
+  port?: number;
+  host?: string;
+  staticDistDir?: string;
+}): Promise<{ server: Server; port: number; close: () => Promise<void> }> {
+  await ensureDatabaseReady();
+  await ensureSeedData();
+  await getOrInitPinConfig();
+
+  const distPath =
+    options?.staticDistDir ||
+    process.env.STATIC_DIST_DIR ||
+    path.resolve(process.cwd(), "dist");
+
+  app.use(express.static(distPath));
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(distPath, "index.html"));
+  });
+
+  const listenHost = options?.host ?? "127.0.0.1";
+  const listenPort = options?.port ?? 0;
+
+  return new Promise((resolve, reject) => {
+    const server = app.listen(listenPort, listenHost, () => {
+      const address = server.address();
+      const boundPort =
+        address && typeof address === "object" ? address.port : listenPort;
+      console.log(`Economic Intelligence OS desktop server listening on http://${listenHost}:${boundPort}`);
+      resolve({
+        server,
+        port: boundPort,
+        close: async () => {
+          await new Promise<void>((done) => server.close(() => done()));
+          await closeDatabase();
+        },
+      });
+    });
+    server.on("error", reject);
+  });
+}
+
 async function startServer() {
+  try {
+    await ensureDatabaseReady();
+  } catch (err) {
+    console.error("Database initialization warning:", err);
+  }
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
@@ -3261,7 +3483,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(process.cwd(), "dist");
+    const distPath = process.env.STATIC_DIST_DIR || path.resolve(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));

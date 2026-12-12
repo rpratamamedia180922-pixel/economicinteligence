@@ -1,0 +1,50 @@
+appId: com.economicintelligence.os
+productName: Economic Intelligence OS
+copyright: Copyright © 2026 Economic Intelligence OS
+asar: false
+compression: normal
+directories:
+  output: release
+  buildResources: electron/icons
+files:
+  - "!node_modules/**"
+  - dist/**/*
+  - dist-electron/**/*
+  - electron/icons/icon.ico
+  - electron/icons/icon.png
+  - docs/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/test/**"
+  - "!**/tests/**"
+extraFiles:
+  - from: node_modules/@electric-sql/pglite
+    to: resources/app/node_modules/@electric-sql/pglite
+    filter:
+      - "**/*"
+win:
+  icon: electron/icons/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  signAndEditExecutable: true
+nsis:
+  script: electron/installer.nsi
+  artifactName: Economic-Intelligence-OS-Setup-${version}.exe
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Economic Intelligence OS
+  installerIcon: electron/icons/icon.ico
+  uninstallerIcon: electron/icons/icon.ico
+  installerHeaderIcon: electron/icons/icon.ico
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: Economic-Intelligence-OS-Portable-${version}.exe

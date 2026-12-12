@@ -160,10 +160,15 @@ export function runMonteCarloStressTest(
   const span = Math.max(1, maxE - minE);
   const binCount = 10;
   const binWidth = span / binCount;
-  const bins = Array.from({ length: binCount }, (_, idx) => ({
-    rangeLabel: `${Math.round((minE + idx * binWidth) / 1e9)}B`,
-    count: 0,
-  }));
+  const idInt = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+  const bins = Array.from({ length: binCount }, (_, idx) => {
+    const valM = Math.round((minE + idx * binWidth) / 1e9);
+    const sign = valM < 0 ? "-" : "";
+    return {
+      rangeLabel: `${sign}Rp ${idInt.format(Math.abs(valM))} M`,
+      count: 0,
+    };
+  });
   for (const val of ebitdas) {
     const idx = Math.min(binCount - 1, Math.floor((val - minE) / binWidth));
     bins[idx].count++;

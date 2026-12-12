@@ -4,7 +4,12 @@ import { ChartContainer, TERMINAL_CHART_BASE } from "../components/ChartContaine
 import { ModuleIntelligencePanel } from "../components/ModuleIntelligencePanel";
 import { ErrorState, KpiCard, LoadingSkeleton, SectionHeader } from "../components/UiPrimitives";
 import { apiFetch } from "../lib/apiClient";
-import { formatCurrencyAmount, formatNumber } from "../lib/formatters";
+import {
+  formatCurrencyAmount,
+  formatNumber,
+  formatRupiah,
+  formatSignedNumber,
+} from "../lib/formatters";
 import { useAppStore } from "../store/useAppStore";
 
 interface CompanyStateResponse {
@@ -230,16 +235,28 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
 
     return {
       ...TERMINAL_CHART_BASE,
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        valueFormatter: (v: unknown) => {
+          const num = Number(v);
+          return Number.isFinite(num) ? formatRupiah(num * 1e9) : "—";
+        },
+      },
       xAxis: {
         type: "category",
         data: labels,
-        axisLabel: { color: "#929EB3", fontSize: 10, interval: 0, rotate: 12 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#848E9C", fontSize: 10, interval: 0, rotate: 12 },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
-        axisLabel: { color: "#929EB3", fontSize: 11, formatter: "{value} M" },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        axisLabel: {
+          color: "#848E9C",
+          fontSize: 11,
+          fontFamily: "IBM Plex Mono",
+          formatter: (v: number) => `Rp ${formatNumber(v, 0)} M`,
+        },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
       },
       series: [
         {
@@ -254,14 +271,14 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
           name: "Kontribusi Positif / Total (Miliar IDR)",
           type: "bar",
           stack: "total",
-          itemStyle: { color: "#22C9A0" },
+          itemStyle: { color: "#0ECB81" },
           data: positive,
         },
         {
           name: "Tekanan Biaya (Miliar IDR)",
           type: "bar",
           stack: "total",
-          itemStyle: { color: "#F15B68" },
+          itemStyle: { color: "#F6465D" },
           data: negative,
         },
       ],
@@ -277,20 +294,20 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
       xAxis: {
         type: "category",
         data: bins.map((b) => b.rangeLabel),
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#929AA5", fontSize: 10, fontFamily: "IBM Plex Mono", hideOverlap: true },
+        axisLine: { lineStyle: { color: "#2B3139" } },
       },
       yAxis: {
         type: "value",
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        axisLabel: { color: "#929AA5", fontSize: 11, fontFamily: "IBM Plex Mono" },
+        splitLine: { lineStyle: { color: "#2B3139", type: "dashed" } },
       },
       series: [
         {
           name: "Frekuensi Simulasi EBITDA",
           type: "bar",
           data: bins.map((b) => b.count),
-          itemStyle: { color: "#6578FF", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#FCD535", borderRadius: [3, 3, 0, 0] },
         },
       ],
     };
@@ -312,7 +329,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
             type="button"
             disabled={simulating || !activeCompanyId}
             onClick={() => activeCompanyId && runSimulation(activeCompanyId, shocks, true)}
-            className="rounded bg-[#22C9A0] px-4 py-2 text-xs font-semibold text-[#080D17] hover:bg-[#1eb38e] disabled:opacity-50 whitespace-nowrap"
+            className="rounded bg-[#0ECB81] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#0CA96B] disabled:opacity-50 whitespace-nowrap"
           >
             Simpan Skenario & Hasil
           </button>
@@ -321,16 +338,16 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
 
       {errorMsg && <ErrorState message={errorMsg} />}
       {saveMessage && (
-        <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+        <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
           {saveMessage}
         </div>
       )}
 
       {/* Scenario Shocks Sliders + Exposure Calibration */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-5 lg:col-span-6">
+        <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5 lg:col-span-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#F2F5FC]">Parameter Shock Makroekonomi</h3>
+            <h3 className="text-sm font-semibold text-[#EAECEF]">Parameter Shock Makroekonomi</h3>
             {companyState && (
               <select
                 value={presetKey}
@@ -343,7 +360,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
                     setScenarioName(preset.label);
                   }
                 }}
-                className="rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+                className="rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
               >
                 {Object.entries(companyState.presets).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -359,7 +376,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
               type="text"
               value={scenarioName}
               onChange={(e) => setScenarioName(e.target.value)}
-              className="w-full rounded border border-[#273449] bg-[#080D17] px-3 py-1.5 text-xs text-[#F2F5FC]"
+              className="w-full rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-1.5 text-xs text-[#EAECEF]"
               placeholder="Nama Skenario..."
             />
           </div>
@@ -375,10 +392,10 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
             ].map((s) => {
               const val = shocks[s.key as keyof typeof shocks];
               return (
-                <div key={s.key} className="rounded border border-[#273449]/60 bg-[#080D17]/50 p-2.5">
+                <div key={s.key} className="rounded border border-[#2B3139]/60 bg-[#0B0E11]/50 p-2.5">
                   <div className="flex justify-between text-xs">
-                    <span className="text-[#929EB3]">{s.label}</span>
-                    <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                    <span className="text-[#929AA5]">{s.label}</span>
+                    <span className="font-mono-tabular font-semibold text-[#EAECEF]">
                       {val > 0 ? `+${val}` : val}
                     </span>
                   </div>
@@ -391,7 +408,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
                     onChange={(e) =>
                       setShocks((prev) => ({ ...prev, [s.key]: Number(e.target.value) }))
                     }
-                    className="mt-1.5 w-full accent-[#6578FF]"
+                    className="mt-1.5 w-full accent-[#FCD535]"
                   />
                 </div>
               );
@@ -402,20 +419,20 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
             type="button"
             disabled={simulating || !activeCompanyId}
             onClick={() => activeCompanyId && runSimulation(activeCompanyId, shocks, false)}
-            className="mt-4 w-full rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+            className="mt-4 w-full rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] disabled:opacity-50"
           >
             {simulating ? "Menjalankan 1.000 Monte Carlo Trials..." : "Hitung Dampak Finansial & Monte Carlo"}
           </button>
         </div>
 
         {/* Company Exposure Profile */}
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-5 lg:col-span-6">
+        <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5 lg:col-span-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#F2F5FC]">Kalibrasi Eksposur Finansial Perusahaan</h3>
+            <h3 className="text-sm font-semibold text-[#EAECEF]">Kalibrasi Eksposur Finansial Perusahaan</h3>
             <button
               type="button"
               onClick={handleSaveExposures}
-              className="rounded border border-[#273449] bg-[#192235] px-3 py-1 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0]"
+              className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-1 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81]"
             >
               Simpan Eksposur
             </button>
@@ -430,7 +447,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
               { key: "priceInflationPassThroughPct", label: "Pass-Through Inflasi ke Harga (%)" },
             ].map((f) => (
               <label key={f.key} className="block">
-                <span className="text-[#929EB3]">{f.label}</span>
+                <span className="text-[#929AA5]">{f.label}</span>
                 <input
                   type="number"
                   step="0.1"
@@ -438,40 +455,40 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
                   onChange={(e) =>
                     setExpForm((prev) => ({ ...prev, [f.key]: Number(e.target.value) }))
                   }
-                  className="font-mono-tabular mt-1 w-full rounded border border-[#273449] bg-[#080D17] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+                  className="font-mono-tabular mt-1 w-full rounded border border-[#2B3139] bg-[#0B0E11] px-2.5 py-1.5 text-xs text-[#EAECEF]"
                 />
               </label>
             ))}
           </div>
 
           {simResult && (
-            <div className="mt-4 border-t border-[#273449] pt-3">
-              <div className="text-xs font-semibold text-[#F5B942]">
-                Reverse Stress Testing (Titik Kritis Laba Negatif atau Coverage &lt; 1.5x)
+            <div className="mt-4 border-t border-[#2B3139] pt-3">
+              <div className="text-xs font-semibold text-[#FCD535]">
+                Reverse Stress Testing (Titik Kritis Laba Negatif atau Coverage &lt; 1,5x)
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                 <div>
-                  <span className="text-[#929EB3]">FX Breakeven</span>
-                  <div className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                    +{simResult.reverseStress.fxDepreciationBreakevenPct}%
+                  <span className="text-[#929AA5]">FX Breakeven</span>
+                  <div className="font-mono-tabular font-semibold text-[#EAECEF]">
+                    +{formatNumber(simResult.reverseStress.fxDepreciationBreakevenPct, 1)}%
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#929EB3]">Rate Breakeven</span>
-                  <div className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                    +{simResult.reverseStress.interestRateShockBreakevenBps} bps
+                  <span className="text-[#929AA5]">Rate Breakeven</span>
+                  <div className="font-mono-tabular font-semibold text-[#EAECEF]">
+                    +{formatNumber(simResult.reverseStress.interestRateShockBreakevenBps, 0)} bps
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#929EB3]">Energy Breakeven</span>
-                  <div className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                    +{simResult.reverseStress.energyCommodityBreakevenPct}%
+                  <span className="text-[#929AA5]">Energy Breakeven</span>
+                  <div className="font-mono-tabular font-semibold text-[#EAECEF]">
+                    +{formatNumber(simResult.reverseStress.energyCommodityBreakevenPct, 1)}%
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#929EB3]">GDP Contraction</span>
-                  <div className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                    {simResult.reverseStress.gdpContractionBreakevenPp} pp
+                  <span className="text-[#929AA5]">GDP Contraction</span>
+                  <div className="font-mono-tabular font-semibold text-[#EAECEF]">
+                    {formatSignedNumber(simResult.reverseStress.gdpContractionBreakevenPp, 2, " pp")}
                   </div>
                 </div>
               </div>
@@ -498,7 +515,7 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
               }
               meta={[
                 `Margin: ${formatNumber(simResult.impact.ratios.impactedEbitdaMarginPct)}%`,
-                `Reconciled Diff: ${simResult.impact.reconciliationDiffIdr}`,
+                `Reconciled Diff: ${formatRupiah(simResult.impact.reconciliationDiffIdr)}`,
               ]}
             />
             <KpiCard
@@ -525,16 +542,16 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
             <KpiCard
               title="Risiko Tail Monte Carlo (1.000 Trials)"
               value={`P05: ${formatCurrencyAmount(simResult.monteCarlo?.ebitdaP05 ?? 0, currency)}`}
-              deltaText={`P(Laba < 0): ${simResult.monteCarlo?.probabilityNetIncomeNegativePct ?? 0}%`}
+              deltaText={`P(Laba < 0): ${formatNumber(simResult.monteCarlo?.probabilityNetIncomeNegativePct ?? 0, 1)}%`}
               deltaTone={(simResult.monteCarlo?.probabilityNetIncomeNegativePct ?? 0) > 10 ? "negative" : "warning"}
-              meta={[`P(Cov < 1.5x): ${simResult.monteCarlo?.probabilityCoverageBelow15Pct ?? 0}%`]}
+              meta={[`P(Cov < 1,5x): ${formatNumber(simResult.monteCarlo?.probabilityCoverageBelow15Pct ?? 0, 1)}%`]}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <ChartContainer
-                title="Waterfall Attribution EBITDA (Miliar IDR)"
+                title="Waterfall Attribution EBITDA (Rp · Skala Miliar)"
                 subtitle="Kontribusi tiap driver makro dari Baseline EBITDA ke Impacted EBITDA"
                 option={waterfallOption}
                 loading={simulating}
@@ -553,54 +570,61 @@ export function ScenarioImpactView({ mode = "scenarios" }: { mode?: "scenarios" 
           </div>
 
           {/* Driver Attribution Table */}
-          <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827] p-4">
-            <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+            <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">
               Audit Trace Transmisi Makro-ke-Finansial
             </h3>
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] text-[#929EB3]">
-                <tr>
-                  <th className="py-2 pr-3 font-medium">Driver Makro</th>
-                  <th className="py-2 pr-3 font-medium">Kanal Transmisi</th>
-                  <th className="py-2 pr-3 text-right font-medium">Delta Revenue</th>
-                  <th className="py-2 pr-3 text-right font-medium">Delta COGS</th>
-                  <th className="py-2 pr-3 text-right font-medium">Delta OPEX</th>
-                  <th className="py-2 pr-3 text-right font-medium">Delta EBITDA</th>
-                  <th className="py-2 text-right font-medium">Delta Net Income</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#273449]/50">
-                {simResult.impact.attribution.map((row) => (
-                  <tr key={row.driver}>
-                    <td className="py-2.5 pr-3 font-medium text-[#F2F5FC]">{row.driver}</td>
-                    <td className="py-2.5 pr-3 text-[#929EB3]">{row.transmissionChannel}</td>
-                    <td className="font-mono-tabular py-2.5 pr-3 text-right text-[#F2F5FC]">
-                      {formatCurrencyAmount(row.revenueDeltaIdr, currency)}
-                    </td>
-                    <td className="font-mono-tabular py-2.5 pr-3 text-right text-[#F5B942]">
-                      {formatCurrencyAmount(row.cogsDeltaIdr, currency)}
-                    </td>
-                    <td className="font-mono-tabular py-2.5 pr-3 text-right text-[#F5B942]">
-                      {formatCurrencyAmount(row.opexDeltaIdr, currency)}
-                    </td>
-                    <td
-                      className={`font-mono-tabular py-2.5 pr-3 text-right font-semibold ${
-                        row.ebitdaDeltaIdr >= 0 ? "text-[#22C9A0]" : "text-[#F15B68]"
-                      }`}
-                    >
-                      {formatCurrencyAmount(row.ebitdaDeltaIdr, currency)}
-                    </td>
-                    <td
-                      className={`font-mono-tabular py-2.5 text-right font-semibold ${
-                        row.netIncomeDeltaIdr >= 0 ? "text-[#22C9A0]" : "text-[#F15B68]"
-                      }`}
-                    >
-                      {formatCurrencyAmount(row.netIncomeDeltaIdr, currency)}
-                    </td>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Tabel audit trace transmisi makro ke finansial"
+              className="table-wrapper"
+            >
+              <table className="w-full min-w-[780px] text-left text-xs">
+                <thead className="border-b border-[#2B3139] bg-[#1E2329] text-[#929AA5]">
+                  <tr>
+                    <th scope="col" className="py-2 pr-3 font-medium">Driver Makro</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">Kanal Transmisi</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Delta Revenue</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Delta COGS</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Delta OPEX</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Delta EBITDA</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-medium">Delta Net Income</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#2B3139]/50">
+                  {simResult.impact.attribution.map((row) => (
+                    <tr key={row.driver}>
+                      <td className="py-2.5 pr-3 font-medium text-[#EAECEF]">{row.driver}</td>
+                      <td className="py-2.5 pr-3 text-[#929AA5]">{row.transmissionChannel}</td>
+                      <td className="font-mono-tabular whitespace-nowrap py-2.5 pr-3 text-right text-[#EAECEF]">
+                        {formatCurrencyAmount(row.revenueDeltaIdr, currency)}
+                      </td>
+                      <td className="font-mono-tabular whitespace-nowrap py-2.5 pr-3 text-right text-[#FCD535]">
+                        {formatCurrencyAmount(row.cogsDeltaIdr, currency)}
+                      </td>
+                      <td className="font-mono-tabular whitespace-nowrap py-2.5 pr-3 text-right text-[#FCD535]">
+                        {formatCurrencyAmount(row.opexDeltaIdr, currency)}
+                      </td>
+                      <td
+                        className={`font-mono-tabular whitespace-nowrap py-2.5 pr-3 text-right font-semibold ${
+                          row.ebitdaDeltaIdr >= 0 ? "text-[#0ECB81]" : "text-[#F6465D]"
+                        }`}
+                      >
+                        {formatCurrencyAmount(row.ebitdaDeltaIdr, currency)}
+                      </td>
+                      <td
+                        className={`font-mono-tabular whitespace-nowrap py-2.5 pr-4 text-right font-semibold ${
+                          row.netIncomeDeltaIdr >= 0 ? "text-[#0ECB81]" : "text-[#F6465D]"
+                        }`}
+                      >
+                        {formatCurrencyAmount(row.netIncomeDeltaIdr, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </>
       )}

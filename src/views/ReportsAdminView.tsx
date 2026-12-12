@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ExcelJS from "exceljs";
 import { jsPDF } from "jspdf";
 import { ErrorState, SectionHeader } from "../components/UiPrimitives";
+import { PinSettingsPanel } from "../components/PinSettingsPanel";
 import { apiFetch } from "../lib/apiClient";
 import { formatNumber } from "../lib/formatters";
 import { flushOfflineQueue, getPendingQueueCount, syncIncrementalFromServer } from "../lib/localIndex";
@@ -22,7 +23,13 @@ const REPORT_TEMPLATES = [
   { code: "executive_management_report", label: "Executive Management Report" },
 ];
 
-export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "administration" }) {
+export function ReportsAdminView({
+  mode = "reports",
+  onLockNow,
+}: {
+  mode?: "reports" | "administration";
+  onLockNow?: () => Promise<void> | void;
+}) {
   const { activeCompanyId, companies, indicators, user, idToken, syncStatus, pendingSyncCount, lastSyncedAt, setSyncMeta, setBootstrap } =
     useAppStore();
 
@@ -203,27 +210,29 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
     return (
       <div className="space-y-6">
         <SectionHeader
-          title="Administration, RBAC & Local Index Synchronization"
-          subtitle="Manajemen 12-role RBAC, status sinkronisasi IndexedDB, dan Audit Trail lengkap"
+          title="Administration, Security PIN, RBAC & Local Sync"
+          subtitle="Pengaturan PIN login aplikasi, manajemen 12-role RBAC, status sinkronisasi IndexedDB, dan Audit Trail lengkap"
         />
         {errorMsg && <ErrorState message={errorMsg} />}
         {statusMsg && (
-          <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+          <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
             {statusMsg}
           </div>
         )}
 
+        <PinSettingsPanel onLockNow={onLockNow ?? (() => {})} />
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="text-sm font-semibold text-[#F2F5FC]">Role-Based Access Control (12 Roles)</h3>
-            <p className="mt-1 text-xs text-[#929EB3]">
-              Pengguna aktif: {user?.email} · Role saat ini: <strong className="text-[#22C9A0]">{user?.role}</strong>
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="text-sm font-semibold text-[#EAECEF]">Role-Based Access Control (12 Roles)</h3>
+            <p className="mt-1 text-xs text-[#929AA5]">
+              Pengguna aktif: {user?.email} · Role saat ini: <strong className="text-[#0ECB81]">{user?.role}</strong>
             </p>
             <div className="mt-4 flex gap-2">
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="flex-1 rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+                className="flex-1 rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
               >
                 {ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -234,26 +243,26 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
               <button
                 type="button"
                 onClick={handleSwitchRole}
-                className="rounded bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] whitespace-nowrap"
+                className="rounded bg-[#FCD535] px-4 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] whitespace-nowrap"
               >
                 Terapkan Role
               </button>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
-            <h3 className="text-sm font-semibold text-[#F2F5FC]">Local Index (IndexedDB) & Sinkronisasi</h3>
-            <div className="mt-3 space-y-1.5 text-xs text-[#929EB3]">
+          <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
+            <h3 className="text-sm font-semibold text-[#EAECEF]">Local Index (IndexedDB) & Sinkronisasi</h3>
+            <div className="mt-3 space-y-1.5 text-xs text-[#929AA5]">
               <div>
-                Status Sinkronisasi: <strong className="text-[#F2F5FC]">{syncStatus}</strong>
+                Status Sinkronisasi: <strong className="text-[#EAECEF]">{syncStatus}</strong>
               </div>
               <div>
                 Perubahan Tertunda (Offline Queue):{" "}
-                <strong className="font-mono-tabular text-[#F2F5FC]">{pendingSyncCount}</strong>
+                <strong className="font-mono-tabular text-[#EAECEF]">{pendingSyncCount}</strong>
               </div>
               <div>
                 Sinkron Terakhir:{" "}
-                <strong className="font-mono-tabular text-[#F2F5FC]">
+                <strong className="font-mono-tabular text-[#EAECEF]">
                   {lastSyncedAt ? new Date(lastSyncedAt).toLocaleString("id-ID") : "Belum disinkronkan"}
                 </strong>
               </div>
@@ -261,18 +270,18 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
             <button
               type="button"
               onClick={handleManualResync}
-              className="mt-4 rounded border border-[#273449] bg-[#192235] px-4 py-2 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0]"
+              className="mt-4 rounded border border-[#2B3139] bg-[#2B3139] px-4 py-2 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81]"
             >
               Manual Resync & Proses Antrean
             </button>
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-          <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Audit Trail Sistem</h3>
+        <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+          <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Audit Trail Sistem</h3>
           <div className="max-h-80 overflow-y-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] text-[#929EB3]">
+              <thead className="border-b border-[#2B3139] text-[#929AA5]">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Waktu (UTC)</th>
                   <th className="py-2 pr-3 font-medium">Role</th>
@@ -280,15 +289,15 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
                   <th className="py-2 font-medium">Entitas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/50">
+              <tbody className="divide-y divide-[#2B3139]/50">
                 {auditLogs.map((log) => (
                   <tr key={log.id}>
-                    <td className="font-mono-tabular py-2 pr-3 text-[#929EB3]">
+                    <td className="font-mono-tabular py-2 pr-3 text-[#929AA5]">
                       {new Date(log.createdAt).toISOString()}
                     </td>
-                    <td className="py-2 pr-3 text-[#F2F5FC]">{log.actorRole}</td>
-                    <td className="font-mono-tabular py-2 pr-3 text-[#6578FF]">{log.action}</td>
-                    <td className="py-2 text-[#929EB3]">{log.entityType}</td>
+                    <td className="py-2 pr-3 text-[#EAECEF]">{log.actorRole}</td>
+                    <td className="font-mono-tabular py-2 pr-3 text-[#FCD535]">{log.action}</td>
+                    <td className="py-2 text-[#929AA5]">{log.entityType}</td>
                   </tr>
                 ))}
               </tbody>
@@ -307,17 +316,17 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
       />
       {errorMsg && <ErrorState message={errorMsg} />}
       {statusMsg && (
-        <div className="rounded-lg border border-[#22C9A0]/40 bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+        <div className="rounded-lg border border-[#0ECB81]/40 bg-[#1E2329] px-4 py-3 text-xs text-[#0ECB81]">
           {statusMsg}
         </div>
       )}
 
-      <div className="rounded-lg border border-[#273449] bg-[#111827] p-5">
+      <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <select
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
           >
             {REPORT_TEMPLATES.map((t) => (
               <option key={t.code} value={t.code}>
@@ -329,35 +338,35 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
             type="text"
             value={reportPeriod}
             onChange={(e) => setReportPeriod(e.target.value)}
-            className="font-mono-tabular rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+            className="font-mono-tabular rounded border border-[#2B3139] bg-[#0B0E11] px-3 py-2 text-xs text-[#EAECEF]"
             placeholder="Periode (mis. 2026-12)"
           />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={handleGenerateAndSave}
-              className="rounded bg-[#6578FF] px-3.5 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] whitespace-nowrap"
+              className="rounded bg-[#FCD535] px-3.5 py-2 text-xs font-semibold text-[#181A20] hover:bg-[#F0B90B] whitespace-nowrap"
             >
               Simpan Laporan
             </button>
             <button
               type="button"
               onClick={handleExportPdf}
-              className="rounded border border-[#273449] bg-[#192235] px-3 py-2 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0]"
+              className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-2 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81]"
             >
               PDF
             </button>
             <button
               type="button"
               onClick={handleExportXlsx}
-              className="rounded border border-[#273449] bg-[#192235] px-3 py-2 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0]"
+              className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-2 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81]"
             >
               XLSX
             </button>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="rounded border border-[#273449] bg-[#192235] px-3 py-2 text-xs font-medium text-[#F2F5FC] hover:border-[#22C9A0]"
+              className="rounded border border-[#2B3139] bg-[#2B3139] px-3 py-2 text-xs font-medium text-[#EAECEF] hover:border-[#0ECB81]"
             >
               CSV
             </button>
@@ -365,21 +374,21 @@ export function ReportsAdminView({ mode = "reports" }: { mode?: "reports" | "adm
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-        <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Arsip Laporan Tersimpan ({reports.length})</h3>
+      <div className="rounded-lg border border-[#2B3139] bg-[#1E2329] p-4">
+        <h3 className="mb-3 text-sm font-semibold text-[#EAECEF]">Arsip Laporan Tersimpan ({reports.length})</h3>
         {reports.length === 0 ? (
-          <p className="text-xs text-[#929EB3]">Belum ada laporan tersimpan untuk perusahaan ini. Klik "Simpan Laporan" di atas.</p>
+          <p className="text-xs text-[#929AA5]">Belum ada laporan tersimpan untuk perusahaan ini. Klik "Simpan Laporan" di atas.</p>
         ) : (
-          <div className="divide-y divide-[#273449]/50 text-xs">
+          <div className="divide-y divide-[#2B3139]/50 text-xs">
             {reports.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <div>
-                  <div className="font-medium text-[#F2F5FC]">{r.title}</div>
-                  <div className="text-[11px] text-[#929EB3]">
+                  <div className="font-medium text-[#EAECEF]">{r.title}</div>
+                  <div className="text-[11px] text-[#929AA5]">
                     {r.reportType} · Periode {r.period}
                   </div>
                 </div>
-                <span className="font-mono-tabular text-[#929EB3]">
+                <span className="font-mono-tabular text-[#929AA5]">
                   {new Date(r.createdAt).toLocaleString("id-ID")}
                 </span>
               </div>
