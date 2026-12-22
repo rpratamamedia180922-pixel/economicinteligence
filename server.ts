@@ -1245,16 +1245,21 @@ app.post(
   async (req: AuthRequest, res) => {
     try {
       const schema = z.object({
-        companyId: z.string().uuid(),
+        companyId: z.string().uuid().optional(),
         prompt: z.string().min(5).max(2000),
         language: z.enum(["id", "en"]).default("id"),
       });
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: "Prompt must be between 5 and 2000 characters." });
 
+      const resolvedCompanyId = parsed.data.companyId ?? req.dbUser!.activeCompanyId;
+      if (!resolvedCompanyId) {
+        return res.status(400).json({ error: "Workspace macroeconomic context not initialized." });
+      }
+
       const run = await runMultiAgentAnalysis({
         organizationId: req.dbUser!.organizationId!,
-        companyId: parsed.data.companyId,
+        companyId: resolvedCompanyId,
         userUid: req.dbUser!.uid,
         userPrompt: parsed.data.prompt,
         language: parsed.data.language,
@@ -1332,7 +1337,7 @@ app.post(
   async (req: AuthRequest, res) => {
     try {
       const schema = z.object({
-        companyId: z.string().uuid(),
+        companyId: z.string().uuid().optional(),
         reportType: z.string().min(2),
         title: z.string().min(3),
         period: z.string().min(2),
@@ -1341,11 +1346,16 @@ app.post(
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: "Invalid report payload." });
 
+      const resolvedCompanyId = parsed.data.companyId ?? req.dbUser!.activeCompanyId;
+      if (!resolvedCompanyId) {
+        return res.status(400).json({ error: "Workspace macroeconomic context not initialized." });
+      }
+
       const [saved] = await db
         .insert(economicReports)
         .values({
           organizationId: req.dbUser!.organizationId!,
-          companyId: parsed.data.companyId,
+          companyId: resolvedCompanyId,
           reportType: parsed.data.reportType,
           title: parsed.data.title,
           period: parsed.data.period,
@@ -2679,11 +2689,6 @@ app.post(
       const prev = series[series.length - 2];
       const histMean = series.reduce((s, p) => s + p.value, 0) / series.length;
 
-      const allComps = await db.select().from(companies).where(eq(companies.organizationId, orgId));
-      const comp =
-        (parsed.data.companyId ? allComps.find((c) => c.id === parsed.data.companyId) : allComps[0]) ??
-        allComps[0];
-
       const narrative = generatePhase4FiveLevelNarrative({
         moduleCode: parsed.data.moduleCode,
         indicatorCode: ind.code,
@@ -2698,11 +2703,11 @@ app.post(
         causalMethodNote: "Cross-correlation berlag & OLS dengan kontrol variabel konfounding",
         estimatedEffectText: `Deviasi terkini ${(latest.value - histMean).toFixed(3)} ${ind.unit} terhadap rata-rata historis`,
         confidenceIntervalText: "Rentang historis +/- 1.96 SD",
-        companyName: comp?.name ?? "Perusahaan Aktif",
-        companyExposureSummary: `Margin EBITDA aktual ${comp?.ebitdaMarginPct ?? "19.2"}% dengan eksposur operasional terkalibrasi`,
-        recommendedRoleOwner: "CFO & Risk Manager",
-        recommendedAction: `Lakukan tinjauan sensitivitas biaya & lindung nilai untuk eksposur ${ind.code}`,
-        monitoringKpi: `${ind.code} Delta & Operating Cash Flow Coverage`,
+        companyName: "Ekonomi Makro",
+        companyExposureSummary: `Transmisi makro utama melalui inflasi, suku bunga acuan, dan nilai tukar`,
+        recommendedRoleOwner: "Tim Riset Makro",
+        recommendedAction: `Pantau deviasi dan transmisi lanjutan indikator ${ind.code} terhadap siklus ekonomi`,
+        monitoringKpi: `${ind.code} Delta & Volatilitas Historis`,
         triggerCondition: `Jika ${ind.code} bergerak melampaui +/- 2 SD historis`,
       });
 

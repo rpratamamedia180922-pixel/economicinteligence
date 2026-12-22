@@ -52,19 +52,16 @@ function fmtNum(val: number | null | undefined, decimals = 2): string {
   });
 }
 
-function fmtIdrBillion(val: number): string {
-  const b = val / 1_000_000_000;
-  const sign = b >= 0 ? "" : "-";
-  return `${sign}Rp ${Math.abs(b).toLocaleString("id-ID", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })} Miliar`;
+function sanitizeMacroActionText(text: string): string {
+  return text
+    .replace(/\b(EBITDA|COGS|OPEX|hedging|lindung nilai|General Ledger|GL|anggaran perusahaan|perusahaan|korporasi)\b/gi, "indikator makro")
+    .trim();
 }
 
 /**
- * Reusable Narrative Intelligence Engine (Phase 3 Section 7)
- * Menghasilkan narasi 10-bagian (A–J) dalam bahasa Indonesia profesional, spesifik,
- * berlandaskan angka observasi nyata & eksposur perusahaan tanpa kalimat klise.
+ * Reusable Macroeconomic Narrative Intelligence Engine
+ * Menghasilkan narasi 10-bagian (A–J) murni makroekonomi dalam bahasa Indonesia
+ * berbasis angka observasi resmi, dinamika siklus, dan transmisi antarindikator.
  */
 export function generateModuleNarrative(params: {
   analysis: UniversalEconomicAnalysis;
@@ -73,7 +70,7 @@ export function generateModuleNarrative(params: {
   sourceAttribution: string;
   dataQualityScore?: number;
 }): StructuredNarrativeReport {
-  const { analysis, company, crossLinks, sourceAttribution, dataQualityScore } = params;
+  const { analysis, crossLinks, sourceAttribution, dataQualityScore } = params;
   const l1 = analysis.level1Descriptive;
   const l2 = analysis.level2Diagnostic;
   const l3 = analysis.level3Predictive;
@@ -88,12 +85,10 @@ export function generateModuleNarrative(params: {
       ? `${l1.absoluteChange >= 0 ? "+" : ""}${fmtNum(l1.absoluteChange)} ${l1.unit}`
       : "—";
 
-  const compName = company?.companyName ?? "Perusahaan";
-
   // Section A: EXECUTIVE SUMMARY
   const execSummary =
     l1.latestValue !== null
-      ? `Indikator utama ${l1.indicatorName} (${l1.indicatorCode}) pada periode ${l1.latestDate} berada di level ${latestStr}, berubah ${deltaSigned} dibandingkan periode sebelumnya (${prevStr}). Tingkat materialitas perubahan diklasifikasikan sebagai ${l1.materialityLevel}, dengan posisi berada di persentil ${fmtNum(l1.currentPositionInRangePct, 0)}% dari rentang historis (${fmtNum(l1.historicalMin)}–${fmtNum(l1.historicalMax)} ${l1.unit}). Bagi ${compName}, pergerakan ini langsung memengaruhi perencanaan biaya pengadaan, penentuan harga jual, dan pengelolaan likuiditas jangka pendek.`
+      ? `Indikator makro ${l1.indicatorName} (${l1.indicatorCode}) pada periode ${l1.latestDate} berada di level ${latestStr}, berubah ${deltaSigned} dibandingkan periode sebelumnya (${prevStr}). Tingkat materialitas perubahan diklasifikasikan sebagai ${l1.materialityLevel}, dengan posisi pada persentil ${fmtNum(l1.currentPositionInRangePct, 0)}% dari rentang historis (${fmtNum(l1.historicalMin)}–${fmtNum(l1.historicalMax)} ${l1.unit}). Perkembangan ini penting untuk memantau stabilitas harga, momentum pertumbuhan, dan keseimbangan eksternal.`
       : `Data observasi terbaru untuk ${l1.indicatorName} (${l1.indicatorCode}) belum memadai untuk menyusun ringkasan kuantitatif. Pastikan sinkronisasi data dari ${sourceAttribution} telah dijalankan.`;
 
   // Section B: WHAT HAPPENED
@@ -120,53 +115,50 @@ export function generateModuleNarrative(params: {
   // Section D: WHAT IT MEANS
   const primaryLink = crossLinks[0];
   const whatItMeans = primaryLink
-    ? `Secara ekonomi, perubahan pada ${l1.indicatorCode} mengalir melalui jalur "${primaryLink.businessChain}" (${primaryLink.causalLabel}). ${primaryLink.transmissionLogic} Jika kontrak pengadaan bahan baku atau pinjaman perusahaan memiliki klausul penyesuaian indeks, tekanan biaya atau beban pendanaan akan terealisasi dengan jeda sekitar ${primaryLink.lagPeriods} periode.`
-    : `Pergerakan ${l1.indicatorCode} ke ${latestStr} menandakan perlunya kalibrasi ulang asumsi biaya dan daya beli pada unit operasional terkait agar margin tidak tergerus secara diam-diam.`;
+    ? `Secara makroekonomi, perubahan pada ${l1.indicatorCode} menjalar ke ${primaryLink.toIndicatorCode} (${primaryLink.causalLabel}). ${primaryLink.transmissionLogic} Penyesuaian indikator lanjutan umumnya terealisasi dengan jeda sekitar ${primaryLink.lagPeriods} periode tergantung elastisitas harga dan kondisi likuiditas domestik.`
+    : `Pergerakan ${l1.indicatorCode} ke ${latestStr} mencerminkan dinamika keseimbangan permintaan agregat, tekanan penawaran, serta ekspektasi kebijakan moneter dan fiskal pada periode berjalan.`;
 
   // Section E: WHAT MAY HAPPEN NEXT
   const pLast = l3.baselineProjection[l3.baselineProjection.length - 1];
   const whatMayHappenNext = pLast
-    ? `Berdasarkan ${l3.estimateLabel}, proyeksi baseline 3 periode ke depan mengarahkan ${l1.indicatorCode} ke kisaran ${fmtNum(pLast.projectedValue)} ${l1.unit} (pita ketidakpastian ${fmtNum(pLast.lowerBand)}–${fmtNum(pLast.upperBand)} ${l1.unit}). Jika permintaan domestik melemah bersamaan dengan kenaikan biaya impor, perusahaan menghadapi risiko skenario downside berupa pelebaran tekanan biaya.`
-    : `Outlook jangka pendek masih mengikuti tren historis dengan catatan perlunya pemantauan leading indicators secara bulanan.`;
+    ? `Berdasarkan ${l3.estimateLabel}, proyeksi baseline 3 periode ke depan mengarahkan ${l1.indicatorCode} ke kisaran ${fmtNum(pLast.projectedValue)} ${l1.unit} (pita ketidakpastian ${fmtNum(pLast.lowerBand)}–${fmtNum(pLast.upperBand)} ${l1.unit}). Jika permintaan global melambat bersamaan dengan tekanan inflasi eksternal, skenario downside dapat menggeser indikator keluar dari koridor baseline.`
+    : `Outlook jangka pendek masih mengikuti tren historis dengan catatan perlunya pemantauan indikator pendahulu (leading indicators) secara berkala.`;
 
-  // Section F: FINANCIAL IMPLICATION
-  let financialImplication =
-    "Profil eksposur keuangan perusahaan belum terkalibrasi; silakan lengkapi profil eksposur di Module 12 untuk kuantifikasi dampak ke EBITDA dan arus kas.";
-  let financialBullets: string[] = [];
-  if (company) {
-    const rev1Pct = company.annualRevenueIdr * 0.01;
-    const fx5Cogs = company.cogsIdr * (company.importCostSharePct / 100) * (1 - company.fxHedgeRatioPct / 100) * 0.05;
-    const rate100Bps = company.floatingRateDebtIdr * 0.01;
-    const energy10Pct = company.cogsIdr * (company.energyShareOfCogsPct / 100) * 0.1;
-    const wage1Pp = company.opexIdr * (company.laborShareOfOpexPct / 100) * 0.01;
+  // Section F: MACROECONOMIC IMPLICATION
+  const macroImplication = `Implikasi pergerakan ${l1.indicatorName} (${l1.indicatorCode}) terhadap lanskap makroekonomi nasional dan global tercermin pada empat kanal transmisi utama:`;
+  const macroBullets = [
+    `Inflasi & Daya Beli: Perubahan pada ${l1.indicatorCode} berpotensi menggeser ekspektasi inflasi produsen (PPI) dan konsumen (IHK) serta memengaruhi konsumsi rumah tangga riil.`,
+    `Suku Bunga & Likuiditas: Arah data ini menjadi bahan kalibrasi respons kebijakan suku bunga acuan, imbal hasil obligasi pemerintah, dan pertumbuhan kredit perbankan.`,
+    `Nilai Tukar & Keseimbangan Eksternal: Pergeseran diferensial makro dan selera risiko global memengaruhi arus modal portofolio, tekanan USD/IDR, dan ketahanan neraca perdagangan.`,
+    `Pertumbuhan & Sektor Riil: Momentum indikator turut membentuk prospek ekspansi PDB riil, indeks manufaktur (PMI), dan stabilitas pasar tenaga kerja.`,
+  ];
 
-    financialImplication = `Dengan pendapatan tahunan ${fmtIdrBillion(company.annualRevenueIdr)} dan margin EBITDA baseline ${fmtNum(company.ebitdaMarginPct, 1)}% (${fmtIdrBillion(company.ebitdaIdr)}), sensitivitas ${company.companyName} terhadap transmisi makro terukur pada jalur berikut (proyeksi analitik, tidak mengubah General Ledger aktual):`;
-    financialBullets = [
-      `Revenue: Setiap pergeseran permintaan sebesar 1% memengaruhi pendapatan sekitar ${fmtIdrBillion(rev1Pct)} sebelum pass-through harga.`,
-      `COGS & Modal Kerja: Dengan porsi impor ${fmtNum(company.importCostSharePct, 1)}% dan rasio hedging ${fmtNum(company.fxHedgeRatioPct, 1)}%, pelemahan USD/IDR sebesar 5% berpotensi menambah beban COGS impor bersih sekitar ${fmtIdrBillion(fx5Cogs)} dan menaikkan nilai persediaan bahan baku.`,
-      `Energi & OPEX: Kenaikan harga energi 10% menambah beban COGS energi sekitar ${fmtIdrBillion(energy10Pct)}, sedangkan kenaikan upah +1 pp di atas produktivitas menambah OPEX sekitar ${fmtIdrBillion(wage1Pp)}.`,
-      `Financing Cost & Cash Flow: Pada porsi utang mengambang ${fmtIdrBillion(company.floatingRateDebtIdr)}, kenaikan suku bunga +100 bps menaikkan biaya bunga tahunan sekitar ${fmtIdrBillion(rate100Bps)} yang langsung mengurangi operating cash flow.`,
-    ];
-  }
+  // Section G: MONITORING & POLICY SIGNALS
+  const topActions = l4.slice(0, 4);
+  const recommendedAction = `Pemantauan makroekonomi difokuskan pada sinyal indikator berikut beserta ambang evaluasi (trigger):`;
+  const actionBullets =
+    topActions.length > 0
+      ? topActions.map(
+          (a) =>
+            `[${a.priority} · ${a.timeHorizon}] Pantau ${a.monitoringKpi} — pemicu evaluasi: ${sanitizeMacroActionText(a.actionTrigger)}.`
+        )
+      : [
+          `[MEDIUM · 1–3 Bulan] Evaluasi rilis bulanan ${l1.indicatorCode} terhadap rata-rata historis (${avgStr}) dan konsensus pasar.`,
+          `[MEDIUM · 3–6 Bulan] Lacak transmisi lanjutan ke inflasi inti, nilai tukar USD/IDR, dan selisih imbal hasil obligasi.`,
+        ];
 
-  // Section G: RECOMMENDED ACTION
-  const topActions = l4.slice(0, 5);
-  const recommendedAction = `Manajemen disarankan mengeksekusi langkah terkoordinasi lintas fungsi sesuai pemicu (trigger) berikut:`;
-  const actionBullets = topActions.map(
-    (a) =>
-      `[${a.priority} · ${a.role} · ${a.timeHorizon}] ${a.recommendedAction} (KPI: ${a.monitoringKpi}; Trigger: ${a.actionTrigger}).`
-  );
-
-  // Section H: STRATEGIC INSIGHT
-  const strategicBullets = l5.slice(0, 4).map((s) => `${s.dimension}: ${s.assessment}`);
-  const strategicInsight = `Dalam horizon 12–36 bulan, ${compName} perlu menyeimbangkan ketahanan struktur biaya dan fleksibilitas pendanaan agar mampu menjaga daya saing lintas siklus ekonomi:`;
+  // Section H: STRATEGIC OUTLOOK
+  const strategicBullets = l5
+    .slice(0, 4)
+    .map((s) => `${s.dimension}: ${sanitizeMacroActionText(s.assessment)}`);
+  const strategicInsight = `Dalam horizon 12–36 bulan, dinamika ${l1.indicatorName} perlu dibaca dalam konteks siklus ekonomi dan arah kebijakan makro:`;
 
   // Section I: ASSUMPTIONS & LIMITATIONS
   const dqNote =
     dataQualityScore !== undefined
       ? `Skor kualitas data indikator tercatat ${fmtNum(dataQualityScore, 1)}%. `
       : "";
-  const assumptionsText = `${dqNote}Kesegaran data: ${l1.dataFreshnessLabel}. Status revisi: ${l1.revisionStatusLabel}. ${l3.confidenceNote} Seluruh proyeksi keuangan bersifat analitik (analytical projection) dan tidak memodifikasi pencatatan akuntansi aktual maupun anggaran yang sudah disetujui.`;
+  const assumptionsText = `${dqNote}Kesegaran data: ${l1.dataFreshnessLabel}. Status revisi: ${l1.revisionStatusLabel}. ${l3.confidenceNote} Seluruh proyeksi bersifat estimasi statistik berbasis data historis resmi yang tersedia.`;
 
   // Section J: EVIDENCE
   const evidenceText = `Sumber utama: ${sourceAttribution}. Periode observasi terakhir: ${l1.latestDate ?? "—"}. Metode transformasi: ${l1.transformationRule}`;
@@ -187,19 +179,19 @@ export function generateModuleNarrative(params: {
     { sectionCode: "E", heading: "E. WHAT MAY HAPPEN NEXT", body: whatMayHappenNext },
     {
       sectionCode: "F",
-      heading: "F. FINANCIAL IMPLICATION",
-      body: financialImplication,
-      bullets: financialBullets,
+      heading: "F. MACROECONOMIC IMPLICATION",
+      body: macroImplication,
+      bullets: macroBullets,
     },
     {
       sectionCode: "G",
-      heading: "G. RECOMMENDED ACTION",
+      heading: "G. MONITORING & POLICY SIGNALS",
       body: recommendedAction,
       bullets: actionBullets,
     },
     {
       sectionCode: "H",
-      heading: "H. STRATEGIC INSIGHT",
+      heading: "H. STRATEGIC OUTLOOK",
       body: strategicInsight,
       bullets: strategicBullets,
     },
@@ -242,4 +234,3 @@ export function generateModuleNarrative(params: {
     evidenceTable,
   };
 }
-

@@ -121,13 +121,13 @@ export function generatePhase4FiveLevelNarrative(input: FiveLevelNarrativeInput)
     vsHist >= 0 ? "+" : ""
   }${vsHist}.`;
 
-  const l2Narrative = `Perubahan ini berkaitan erat dengan ${input.driverHint}. Analisis perlu memisahkan kontribusi faktor struktural versus musiman agar ${input.companyName} tidak salah membaca sinyal tekanan biaya ataupun perubahan permintaan.`;
+  const l2Narrative = `Perubahan ini berkaitan erat dengan ${input.driverHint}. Analisis perlu memisahkan kontribusi faktor struktural versus musiman agar pembacaan sinyal inflasi, pertumbuhan, dan keseimbangan eksternal tetap akurat.`;
 
   const l3Narrative = `Berdasarkan strategi identifikasi (${input.causalMethodNote}), estimasi dampak asosiasi tercatat ${input.estimatedEffectText} (interval keyakinan: ${input.confidenceIntervalText}). Angka ini mencerminkan hubungan empiris terkendali pada sampel historis dan tidak otomatis dimaknai sebagai kausalitas absolut tanpa kontrol variabel pengganggu.`;
 
-  const l4Narrative = `Apabila kondisi pemicu berlanjut dalam 6–12 bulan ke depan (ESTIMASI SEMENTARA), eksposur keuangan ${input.companyName} (${input.companyExposureSummary}) berpotensi menyesuaikan sesuai elastisitas operasional dan kebijakan kontrak pemasok saat ini.`;
+  const l4Narrative = `Apabila kondisi pemicu berlanjut dalam 6–12 bulan ke depan (ESTIMASI SEMENTARA), tekanan pada ${input.indicatorName} berpotensi menjalar ke inflasi, nilai tukar, suku bunga, dan momentum aktivitas ekonomi domestik sesuai elastisitas transmisi historis.`;
 
-  const l5Narrative = `${input.companyName} disarankan segera menindaklanjuti melalui ${input.recommendedAction} dengan penanggung jawab ${input.recommendedRoleOwner}. Keputusan eksekusi harus mempertimbangkan biaya mitigasi terhadap nilai EBITDA yang dilindungi dan dipantau melalui KPI ${input.monitoringKpi}.`;
+  const l5Narrative = `Fokus pemantauan makroekonomi diarahkan pada ${input.recommendedAction} dengan indikator kunci ${input.monitoringKpi}. Evaluasi ulang dilakukan apabila kondisi pemicu (${input.triggerCondition}) terlampaui.`;
 
   return {
     moduleCode: input.moduleCode,
@@ -153,14 +153,14 @@ export function generatePhase4FiveLevelNarrative(input: FiveLevelNarrativeInput)
       historicalPattern: Math.abs(vsHist) > 0.5 ? "Menyimpang moderat dari mean jangka menengah" : "Selaras dengan pola rata-rata historis",
       alternativeExplanations: [
         "Guncangan pasokan global jangka pendek yang bersamaan",
-        "Penyesuaian waktu kontrak pembelian dan persediaan korporasi",
+        "Pergeseran musiman permintaan domestik dan siklus harga komoditas",
       ],
       confidenceLevel: "Tinggi",
       narrative: l2Narrative,
     },
     level3Causal: {
       title: "LEVEL 3 — CAUSAL ANALYSIS (Uji Mekanisme & Keterbatasan)",
-      economicHypothesis: `Perubahan pada ${input.indicatorCode} mentransmisikan tekanan ke pos P&L dan arus kas melalui jalur eksposur aktual perusahaan.`,
+      economicHypothesis: `Perubahan pada ${input.indicatorCode} mentransmisikan tekanan ke indikator makro lanjutan melalui jalur ekspektasi inflasi, nilai tukar, dan suku bunga.`,
       identificationStrategy: input.causalMethodNote,
       controlVariables: ["Tren periode waktu / First-difference", "Kurs USD/IDR & BI Rate", "Permintaan domestik (PDB)"],
       estimatedEffect: input.estimatedEffectText,
@@ -175,31 +175,31 @@ export function generatePhase4FiveLevelNarrative(input: FiveLevelNarrativeInput)
       title: "LEVEL 4 — PREDICTIVE ANALYSIS (Proyeksi & Skenario — ESTIMASI SEMENTARA)",
       forecastHorizon: "6–12 Bulan ke Depan (ESTIMASI SEMENTARA)",
       baseCase: `Kondisi berlanjut dekat tren aktual (${input.latestValue} ${input.unit}) dengan penyesuaian bertahap.`,
-      upsideCase: "Tekanan biaya mereda dan kurs/permintaan lebih suportif dibanding proyeksi dasar.",
-      downsideCase: "Shock simultan kurs/komoditas memperlebar volatilitas biaya & beban pembiayaan.",
+      upsideCase: "Tekanan harga mereda dan stabilitas kurs serta permintaan domestik lebih kuat dibanding proyeksi dasar.",
+      downsideCase: "Shock simultan kurs dan komoditas global memperlebar volatilitas inflasi serta memperketat likuiditas.",
       leadingIndicators: ["IDN_PMI_MFG", "FX_USD_IDR", "IDN_PPI_YOY", "CMDTY_BRENT"],
       riskTriggers: [input.triggerCondition],
       narrative: l4Narrative,
     },
     level5Prescriptive: {
-      title: "LEVEL 5 — PRESCRIPTIVE ANALYSIS (Rekomendasi Keputusan Manajemen)",
-      strategicImplications: `Penyesuaian strategi alokasi modal, kontrak pemasok, dan pricing power bagi ${input.companyName}.`,
+      title: "LEVEL 5 — MONITORING & POLICY SIGNALS (Sinyal Kebijakan Makro)",
+      strategicImplications: `Implikasi lintas kanal terhadap stabilitas harga, arah kebijakan moneter, nilai tukar, dan laju pertumbuhan ekonomi.`,
       financialImplications: input.companyExposureSummary,
       recommendedActions: [
         {
           action: input.recommendedAction,
           priority: "HIGH",
-          expectedImpact: "Menjaga margin EBITDA dan ketahanan arus kas operasional terhadap volatilitas makro.",
-          costOfAction: "Premi hedging / komitmen volume kontrak terukur",
+          expectedImpact: "Meningkatkan ketajaman deteksi dini terhadap pergeseran siklus dan tekanan makroekonomi.",
+          costOfAction: "Pemantauan rilis data resmi berkala",
           responsibleOwner: input.recommendedRoleOwner,
           timeline: "0–30 Hari",
         },
         {
-          action: `Lakukan tinjauan berkala sensitivitas anggaran & limit paparan eksposur terkait ${input.indicatorCode}`,
+          action: `Evaluasi berkala sensitivitas transmisi indikator makro terkait ${input.indicatorCode} terhadap inflasi dan suku bunga`,
           priority: "MEDIUM",
-          expectedImpact: "Mencegah keterlambatan penyesuaian harga jual maupun efisiensi OPEX.",
-          costOfAction: "Review internal FP&A & Treasury",
-          responsibleOwner: "CFO & FP&A Director",
+          expectedImpact: "Mencegah keterlambatan identifikasi perubahan rezim ekonomi dan risiko sistemik.",
+          costOfAction: "Riset makroekonomi terjadwal",
+          responsibleOwner: "Tim Riset Makro",
           timeline: "30–90 Hari",
         },
       ],
@@ -210,8 +210,8 @@ export function generatePhase4FiveLevelNarrative(input: FiveLevelNarrativeInput)
     epistemicBoundary: {
       observedFacts: [l1Narrative],
       modelEstimates: [input.estimatedEffectText, input.confidenceIntervalText],
-      hypotheses: [`Hipotesis transmisi ${input.indicatorCode} ke pos keuangan ${input.companyName}`],
-      forecasts: ["Proyeksi bersifat ESTIMASI SEMENTARA dan terpisah dari buku besar akuntansi aktual."],
+      hypotheses: [`Hipotesis transmisi ${input.indicatorCode} ke dinamika inflasi, kurs, dan pertumbuhan ekonomi`],
+      forecasts: ["Proyeksi bersifat ESTIMASI SEMENTARA berbasis seri historis makroekonomi resmi."],
       scenarioAssumptions: [input.companyExposureSummary],
       recommendations: [input.recommendedAction],
     },

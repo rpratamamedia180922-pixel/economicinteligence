@@ -16,7 +16,7 @@ export function ChartContainer({
   title,
   subtitle,
   option,
-  height = 290,
+  height = 260,
   loading = false,
   error = null,
   emptyMessage = "Tidak ada observasi untuk periode terpilih.",
@@ -46,12 +46,14 @@ export function ChartContainer({
   }, [option, loading, error]);
 
   return (
-    <section className="chart-panel rounded-lg border border-[#273449] bg-[#111827] p-4">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+    <section className="chart-panel px-4 py-3.5">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2 border-b border-[#EDE9E0] pb-2">
         <div>
-          <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>
+          <h3 className="font-serif text-[14px] font-bold leading-snug text-[#121212]">
+            {title}
+          </h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#929EB3]">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] text-[#59554E]">{subtitle}</p>
           )}
         </div>
         {rightSlot && <div className="flex items-center gap-2">{rightSlot}</div>}
@@ -60,19 +62,19 @@ export function ChartContainer({
       {loading ? (
         <div
           style={{ height }}
-          className="animate-pulse rounded border border-[#273449]/60 bg-[#192235]"
+          className="animate-pulse border border-[#E6E2DA] bg-[#F4F1EA]"
         />
       ) : error ? (
         <div
           style={{ height }}
-          className="flex items-center justify-center rounded border border-[#F15B68]/30 bg-[#192235] px-4 text-center text-xs text-[#F15B68]"
+          className="flex items-center justify-center border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 text-center text-xs text-[#B91C1C]"
         >
           {error}
         </div>
       ) : !option ? (
         <div
           style={{ height }}
-          className="flex items-center justify-center rounded border border-[#273449]/60 bg-[#192235] px-4 text-center text-xs text-[#929EB3]"
+          className="flex items-center justify-center border border-[#E6E2DA] bg-[#FAF8F4] px-4 text-center text-xs text-[#59554E]"
         >
           {emptyMessage}
         </div>
@@ -83,24 +85,35 @@ export function ChartContainer({
   );
 }
 
+export const ECONOMIST_PALETTE = [
+  "#E3120B",
+  "#006BA2",
+  "#3EBCD2",
+  "#146C43",
+  "#B45309",
+  "#75050A",
+  "#66625A",
+];
+
 export const TERMINAL_CHART_BASE = {
   backgroundColor: "transparent",
+  color: ECONOMIST_PALETTE,
   textStyle: {
-    color: "#929EB3",
+    color: "#3F3D39",
     fontFamily: "DM Sans, system-ui, sans-serif",
   },
   grid: {
-    top: 28,
-    left: 52,
-    right: 20,
-    bottom: 28,
+    top: 26,
+    left: 48,
+    right: 16,
+    bottom: 24,
     containLabel: true,
   },
   tooltip: {
     trigger: "axis",
-    backgroundColor: "#192235",
-    borderColor: "#273449",
+    backgroundColor: "#FFFFFF",
+    borderColor: "#121212",
     borderWidth: 1,
-    textStyle: { color: "#F2F5FC", fontSize: 12 },
+    textStyle: { color: "#121212", fontSize: 11 },
   },
 };

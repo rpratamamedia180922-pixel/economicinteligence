@@ -56,19 +56,6 @@ export type NavSectionId =
   | "p5_reports"
   | "p5_governance";
 
-export interface CompanySummary {
-  id: string;
-  organizationId: string;
-  code: string;
-  name: string;
-  industry: string;
-  countryCode: string;
-  baseCurrency: string;
-  annualRevenueIdr: string;
-  ebitdaMarginPct: string;
-  totalDebtIdr: string;
-}
-
 export interface IndicatorSummary {
   id: string;
   code: string;
@@ -108,8 +95,6 @@ export type SyncStatus = "online" | "offline" | "syncing" | "failed";
 interface AppState {
   idToken: string | null;
   user: UserProfile | null;
-  companies: CompanySummary[];
-  activeCompanyId: string | null;
   activeNav: NavSectionId;
   language: SupportedLanguage;
   currency: SupportedCurrency;
@@ -125,12 +110,9 @@ interface AppState {
   setIdToken: (token: string | null) => void;
   setBootstrap: (payload: {
     user: UserProfile;
-    companies: CompanySummary[];
-    activeCompany: CompanySummary | null;
     watchlistCodes: string[];
   }) => void;
   setActiveNav: (nav: NavSectionId) => void;
-  setActiveCompanyId: (companyId: string) => void;
   setLanguage: (lang: SupportedLanguage) => void;
   setCurrency: (currency: SupportedCurrency) => void;
   setCountryFilter: (country: string) => void;
@@ -146,8 +128,6 @@ interface AppState {
 export const useAppStore = create<AppState>((set) => ({
   idToken: null,
   user: null,
-  companies: [],
-  activeCompanyId: null,
   activeNav: "executive_overview",
   language: "id",
   currency: "IDR",
@@ -161,16 +141,13 @@ export const useAppStore = create<AppState>((set) => ({
   lastSyncedAt: null,
   unreadAlertCount: 0,
   setIdToken: (token) => set({ idToken: token }),
-  setBootstrap: ({ user, companies, activeCompany, watchlistCodes }) =>
+  setBootstrap: ({ user, watchlistCodes }) =>
     set({
       user,
-      companies,
-      activeCompanyId: activeCompany?.id ?? user.activeCompanyId,
       language: user.preferredLanguage === "en" ? "en" : "id",
       watchlistCodes,
     }),
   setActiveNav: (activeNav) => set({ activeNav }),
-  setActiveCompanyId: (activeCompanyId) => set({ activeCompanyId }),
   setLanguage: (language) => set({ language }),
   setCurrency: (currency) => set({ currency }),
   setCountryFilter: (countryFilter) => set({ countryFilter }),
@@ -189,8 +166,6 @@ export const useAppStore = create<AppState>((set) => ({
     set({
       idToken: null,
       user: null,
-      companies: [],
-      activeCompanyId: null,
       indicators: [],
     }),
 }));

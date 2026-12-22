@@ -238,19 +238,19 @@ export function Phase5ForecastingSuiteView({
     const dates = [...hist.map((h) => h.date), ...compData.result.combinedPoints.map((p: any) => p.targetDate)];
     const pad = hist.length - 1;
     const lastV = hist[hist.length - 1]?.value ?? null;
-    const colors = ["#22C9A0", "#6578FF", "#F5B942", "#F15B68"];
+    const colors = ["#006BA2", "#E3120B", "#B45309", "#B91C1C"];
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 52, right: 20, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: dates, axisLabel: { color: "#929EB3", fontSize: 10 } },
-      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+      xAxis: { type: "category", data: dates, axisLabel: { color: "#59554E", fontSize: 10 } },
+      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
       series: [
         {
           name: "Aktual Historis",
           type: "line",
           data: [...hist.map((h) => h.value), ...compData.result.combinedPoints.map(() => null)],
-          lineStyle: { color: "#F2F5FC", width: 2 },
+          lineStyle: { color: "#121212", width: 2 },
         },
         ...compData.result.members.map((m: any, idx: number) => ({
           name: `${m.modelCode} (RMSE ${m.validationRmse})`,
@@ -274,35 +274,35 @@ export function Phase5ForecastingSuiteView({
             <button
               type="button"
               onClick={() => setActiveNav("p5_workspace")}
-              className="rounded-md bg-[#6578FF] px-3.5 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee]"
+              className="rounded-[2px] bg-[#E3120B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#C4100A]"
             >
               Buka Forecasting Workspace
             </button>
           }
         />
         {errorMsg && <ErrorState message={errorMsg} />}
-        {regMsg && <div className="rounded border border-[#22C9A0]/40 bg-[#111827] px-4 py-2.5 text-xs text-[#22C9A0]">{regMsg}</div>}
+        {regMsg && <div className="rounded border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-2.5 text-xs text-[#006BA2]">{regMsg}</div>}
 
         {/* Register new model version */}
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-          <div className="text-xs font-semibold text-[#F2F5FC]">Registrasi Versi Model Baru (DRAFT Lifecycle)</div>
+        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="text-xs font-semibold text-[#121212]">Registrasi Versi Model Baru (DRAFT Lifecycle)</div>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-5">
             <input
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               placeholder="MODEL_CODE"
-              className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-2 text-xs text-[#121212]"
             />
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Nama Model"
-              className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] md:col-span-2"
+              className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-2 text-xs text-[#121212] md:col-span-2"
             />
             <select
               value={newFamily}
               onChange={(e) => setNewFamily(e.target.value)}
-              className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-2 text-xs text-[#121212]"
             >
               {["ARIMA", "SARIMA", "ETS", "SVAR", "VECM", "BVAR", "StateSpace", "GARCH", "ML", "DeepLearning", "Ensemble"].map((f) => (
                 <option key={f} value={f}>{f}</option>
@@ -311,7 +311,7 @@ export function Phase5ForecastingSuiteView({
             <button
               type="button"
               onClick={handleRegisterModel}
-              className="rounded-md bg-[#22C9A0] px-4 py-2 text-xs font-semibold text-[#080D17] hover:bg-[#1bb58f]"
+              className="rounded-[2px] bg-[#146C43] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F5132]"
             >
               + Daftarkan Model
             </button>
@@ -319,9 +319,9 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {/* Models Catalog */}
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] text-[#929EB3]">
+            <thead className="border-b border-[#D6D1C7] text-[#59554E]">
               <tr>
                 <th className="px-4 py-3">Kode</th>
                 <th className="px-4 py-3">Nama Model</th>
@@ -330,14 +330,14 @@ export function Phase5ForecastingSuiteView({
                 <th className="px-4 py-3">Deskripsi Metodologis</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/60">
+            <tbody className="divide-y divide-[#D6D1C7]/60">
               {(data?.models ?? []).map((m) => (
-                <tr key={m.id} className="hover:bg-[#192235]/60">
-                  <td className="font-mono-tabular px-4 py-3 font-medium text-[#6578FF]">{m.code}</td>
-                  <td className="px-4 py-3 font-medium text-[#F2F5FC]">{m.name}</td>
-                  <td className="px-4 py-3 text-[#22C9A0]">{m.family}</td>
-                  <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">{m.version}</td>
-                  <td className="px-4 py-3 text-[#929EB3]">{m.description}</td>
+                <tr key={m.id} className="hover:bg-[#FAF8F4]">
+                  <td className="font-mono-tabular px-4 py-3 font-medium text-[#E3120B]">{m.code}</td>
+                  <td className="px-4 py-3 font-medium text-[#121212]">{m.name}</td>
+                  <td className="px-4 py-3 text-[#006BA2]">{m.family}</td>
+                  <td className="font-mono-tabular px-4 py-3 text-[#59554E]">{m.version}</td>
+                  <td className="px-4 py-3 text-[#59554E]">{m.description}</td>
                 </tr>
               ))}
             </tbody>
@@ -345,12 +345,12 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {/* Formula Inventory */}
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
-          <div className="border-b border-[#273449] px-4 py-3 text-xs font-semibold text-[#F2F5FC]">
+        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+          <div className="border-b border-[#D6D1C7] px-4 py-3 text-xs font-semibold text-[#121212]">
             Centralized Mathematical Formula Inventory (Section H)
           </div>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] text-[#929EB3]">
+            <thead className="border-b border-[#D6D1C7] text-[#59554E]">
               <tr>
                 <th className="px-4 py-2.5">ID</th>
                 <th className="px-4 py-2.5">Formula</th>
@@ -358,13 +358,13 @@ export function Phase5ForecastingSuiteView({
                 <th className="px-4 py-2.5">Aturan Validasi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/60">
+            <tbody className="divide-y divide-[#D6D1C7]/60">
               {(data?.formulaInventory ?? []).map((f) => (
                 <tr key={f.formulaId}>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#22C9A0]">{f.formulaId}</td>
-                  <td className="px-4 py-2.5 font-medium text-[#F2F5FC]">{f.formulaName}</td>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#929EB3]">{f.mathematicalExpression}</td>
-                  <td className="px-4 py-2.5 text-[#929EB3]">{f.validationRule}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#006BA2]">{f.formulaId}</td>
+                  <td className="px-4 py-2.5 font-medium text-[#121212]">{f.formulaName}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#59554E]">{f.mathematicalExpression}</td>
+                  <td className="px-4 py-2.5 text-[#59554E]">{f.validationRule}</td>
                 </tr>
               ))}
             </tbody>
@@ -394,7 +394,7 @@ export function Phase5ForecastingSuiteView({
               <select
                 value={selectedIndicator}
                 onChange={(e) => setSelectedIndicator(e.target.value)}
-                className="rounded border border-[#273449] bg-[#111827] px-3 py-1.5 text-xs text-[#F2F5FC]"
+                className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#121212]"
               >
                 {indicators.map((i) => (
                   <option key={i.code} value={i.code}>{i.code} · {i.name}</option>
@@ -404,7 +404,7 @@ export function Phase5ForecastingSuiteView({
                 type="button"
                 onClick={handleRunComparison}
                 disabled={compLoading}
-                className="rounded-md bg-[#6578FF] px-4 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+                className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50"
               >
                 {compLoading ? "Membandingkan..." : "Jalankan Komparasi"}
               </button>
@@ -437,9 +437,9 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {compData?.result?.members && (
-          <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
+          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] text-[#929EB3]">
+              <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                 <tr>
                   <th className="px-4 py-3">Model Kandidat</th>
                   <th className="px-4 py-3">Validation RMSE</th>
@@ -448,14 +448,14 @@ export function Phase5ForecastingSuiteView({
                   <th className="px-4 py-3">Kontribusi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/60">
+              <tbody className="divide-y divide-[#D6D1C7]/60">
                 {compData.result.members.map((m: any) => (
                   <tr key={m.modelCode}>
-                    <td className="px-4 py-3 font-medium text-[#F2F5FC]">{m.modelCode}</td>
-                    <td className="font-mono-tabular px-4 py-3 text-[#22C9A0]">{m.validationRmse}</td>
-                    <td className="font-mono-tabular px-4 py-3 text-[#F2F5FC]">{m.skillVsBaselinePct}%</td>
-                    <td className="font-mono-tabular px-4 py-3 text-[#6578FF]">{m.weight}</td>
-                    <td className="font-mono-tabular px-4 py-3 text-[#929EB3]">{m.contributionPct}%</td>
+                    <td className="px-4 py-3 font-medium text-[#121212]">{m.modelCode}</td>
+                    <td className="font-mono-tabular px-4 py-3 text-[#006BA2]">{m.validationRmse}</td>
+                    <td className="font-mono-tabular px-4 py-3 text-[#121212]">{m.skillVsBaselinePct}%</td>
+                    <td className="font-mono-tabular px-4 py-3 text-[#E3120B]">{m.weight}</td>
+                    <td className="font-mono-tabular px-4 py-3 text-[#59554E]">{m.contributionPct}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -483,7 +483,7 @@ export function Phase5ForecastingSuiteView({
             <select
               value={selectedIndicator}
               onChange={(e) => setSelectedIndicator(e.target.value)}
-              className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {indicators.map((ind) => (
                 <option key={ind.code} value={ind.code}>{ind.code} · {ind.name}</option>
@@ -492,7 +492,7 @@ export function Phase5ForecastingSuiteView({
             <select
               value={selectedModelCode}
               onChange={(e) => setSelectedModelCode(e.target.value)}
-              className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {(data?.models ?? []).map((m) => (
                 <option key={m.code} value={m.code}>{m.code} ({m.family})</option>
@@ -501,7 +501,7 @@ export function Phase5ForecastingSuiteView({
             <select
               value={horizon}
               onChange={(e) => setHorizon(Number(e.target.value))}
-              className="font-mono-tabular rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="font-mono-tabular rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {[3, 6, 12, 18, 24].map((h) => (
                 <option key={h} value={h}>H+{h}</option>
@@ -512,13 +512,13 @@ export function Phase5ForecastingSuiteView({
               value={cutoffDate}
               onChange={(e) => setCutoffDate(e.target.value)}
               placeholder="Cutoff YYYY-MM-DD (Opsional)"
-              className="w-40 rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="w-40 rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             />
             <button
               type="button"
               onClick={handleRunForecast}
               disabled={running}
-              className="rounded-md bg-[#6578FF] px-4 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+              className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#C4100A] disabled:opacity-50"
             >
               {running ? "Menjalankan Job..." : "Jalankan Forecast"}
             </button>
@@ -528,7 +528,7 @@ export function Phase5ForecastingSuiteView({
 
       {errorMsg && <ErrorState message={errorMsg} />}
       {activeRun?.horizonWarning && (
-        <div className="rounded border border-[#F5B942]/40 bg-[#111827] px-4 py-2.5 text-xs text-[#F5B942]">
+        <div className="rounded border border-[#B45309]/40 bg-[#FFFFFF] px-4 py-2.5 text-xs text-[#B45309]">
           {activeRun.horizonWarning}
         </div>
       )}
@@ -581,19 +581,19 @@ export function Phase5ForecastingSuiteView({
 
       {/* Forecast Table + Phase 6 Read-Only Contract + Recent Runs & Monitoring */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827] lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-[#273449] px-4 py-3">
-            <span className="text-xs font-semibold text-[#F2F5FC]">Proyeksi Per Horizon & Prediction Interval</span>
+        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF] lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-[#D6D1C7] px-4 py-3">
+            <span className="text-xs font-semibold text-[#121212]">Proyeksi Per Horizon & Prediction Interval</span>
             <button
               type="button"
               onClick={() => setActiveNav("p5_narrative_center")}
-              className="text-xs font-medium text-[#22C9A0] hover:underline"
+              className="text-xs font-medium text-[#006BA2] hover:underline"
             >
               Baca Narasi 4-Level & 16-Bagian →
             </button>
           </div>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#273449] text-[#929EB3]">
+            <thead className="border-b border-[#D6D1C7] text-[#59554E]">
               <tr>
                 <th className="px-4 py-2.5">Step</th>
                 <th className="px-4 py-2.5">Tanggal Target</th>
@@ -603,49 +603,39 @@ export function Phase5ForecastingSuiteView({
                 <th className="px-4 py-2.5">Naive Baseline</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#273449]/60">
+            <tbody className="divide-y divide-[#D6D1C7]/60">
               {(activeRun?.points ?? []).map((p) => (
                 <tr key={p.step}>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#6578FF]">T+{p.step}</td>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#F2F5FC]">{p.targetDate}</td>
-                  <td className="font-mono-tabular px-4 py-2.5 font-semibold text-[#22C9A0]">{p.predictedValue}</td>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#929EB3]">[{p.lower80}, {p.upper80}]</td>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#929EB3]">[{p.lower95}, {p.upper95}]</td>
-                  <td className="font-mono-tabular px-4 py-2.5 text-[#929EB3]">{p.baselineValue}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#E3120B]">T+{p.step}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#121212]">{p.targetDate}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 font-semibold text-[#006BA2]">{p.predictedValue}</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#59554E]">[{p.lower80}, {p.upper80}]</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#59554E]">[{p.lower95}, {p.upper95}]</td>
+                  <td className="font-mono-tabular px-4 py-2.5 text-[#59554E]">{p.baselineValue}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        {/* Phase 6 Read-Only Integration Card */}
-        <div className="space-y-4 rounded-lg border border-[#273449] bg-[#111827] p-4">
-          <div className="text-xs font-semibold text-[#F2F5FC]">Phase 6 Finance OS Signal Readiness (Read-Only)</div>
-          <p className="text-[11px] leading-relaxed text-[#929EB3]">
-            {activeRun?.phase6SignalContract?.readOnlyAccountingGuarantee ??
-              "Sinyal proyeksi makro dikirim secara terstruktur ke Phase 6 untuk menguji COGS, OPEX, EBITDA, Interest Expense, dan Working Capital tanpa menyentuh GL aktual."}
+        {/* Forecast Drift & Monitoring Card */}
+        <div className="space-y-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="text-xs font-semibold text-[#121212]">Pemantauan Akurasi & Stabilitas Model</div>
+          <p className="text-[11px] leading-relaxed text-[#59554E]">
+            Seluruh proyeksi berfokus pada indikator makroekonomi murni (inflasi, suku bunga, kurs, PDB, dan komoditas) lengkap dengan interval kepercayaan 80% dan 95%.
           </p>
-          <div className="space-y-2">
-            {(activeRun?.phase6SignalContract?.targetFinancialChannels ?? []).map((ch) => (
-              <div key={ch.channel} className="rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-[#F2F5FC]">{ch.channel}</span>
-                  <span className="font-mono-tabular text-[#22C9A0]">{ch.deltaVsCurrentPctOrPp >= 0 ? "+" : ""}{ch.deltaVsCurrentPctOrPp}%</span>
-                </div>
-                <div className="mt-1 font-mono-tabular text-[11px] text-[#929EB3]">
-                  Driver: {ch.forecastedDriverValue} · 80% [{ch.uncertaintyRange80[0]}, {ch.uncertaintyRange80[1]}]
-                </div>
-              </div>
-            ))}
-          </div>
-          {latestDrift.length > 0 && (
-            <div className="border-t border-[#273449] pt-3">
-              <div className="text-[11px] font-semibold text-[#F5B942]">Peringatan Drift Aktif</div>
-              {latestDrift.slice(0, 2).map((d) => (
-                <div key={d.id} className="mt-1.5 text-[11px] text-[#929EB3]">
+          {latestDrift.length > 0 ? (
+            <div className="border-t border-[#D6D1C7] pt-3">
+              <div className="text-[11px] font-semibold text-[#B45309]">Peringatan Drift Aktif</div>
+              {latestDrift.slice(0, 4).map((d) => (
+                <div key={d.id} className="mt-1.5 text-[11px] text-[#59554E]">
                   • {d.description}
                 </div>
               ))}
+            </div>
+          ) : (
+            <div className="rounded border border-[#006BA2]/40 bg-[#F4F1EA] px-3 py-2 text-[11px] text-[#006BA2]">
+              Tidak ada peringatan drift aktif pada model saat ini.
             </div>
           )}
         </div>

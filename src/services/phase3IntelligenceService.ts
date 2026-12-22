@@ -200,7 +200,6 @@ export async function getPhase3ModuleIntelligence(params: {
     allComps[0] ??
     null;
 
-  let companyNarrativeCtx: CompanyNarrativeContext | undefined;
   let companyProfileForAnalysis:
     | {
         name: string;
@@ -244,24 +243,6 @@ export async function getPhase3ModuleIntelligence(params: {
       const opex = Number(glRow.opexIdr);
       const ebitda = rev - cogs - opex;
       const ebitdaMarginPct = rev > 0 ? (ebitda / rev) * 100 : Number(comp.ebitdaMarginPct);
-
-      companyNarrativeCtx = {
-        companyName: comp.name,
-        industry: comp.industry,
-        annualRevenueIdr: rev,
-        ebitdaIdr: ebitda,
-        ebitdaMarginPct,
-        cogsIdr: cogs,
-        opexIdr: opex,
-        interestExpenseIdr: Number(glRow.interestExpenseIdr),
-        workingCapitalIdr: Number(glRow.workingCapitalIdr),
-        operatingCashFlowIdr: Number(glRow.operatingCashFlowIdr),
-        importCostSharePct: Number(expRow.importCostSharePct),
-        fxHedgeRatioPct: Number(expRow.fxHedgeRatioPct),
-        energyShareOfCogsPct: Number(expRow.energyShareOfCogsPct),
-        laborShareOfOpexPct: Number(expRow.laborShareOfOpexPct),
-        floatingRateDebtIdr: Number(expRow.floatingRateDebtIdr),
-      };
 
       companyProfileForAnalysis = {
         name: comp.name,
@@ -343,7 +324,7 @@ export async function getPhase3ModuleIntelligence(params: {
 
   const narrative = generateModuleNarrative({
     analysis,
-    company: companyNarrativeCtx,
+    company: undefined,
     crossLinks,
     sourceAttribution: primaryMetaRow?.source ?? "Official Statistical Registry",
     dataQualityScore: primaryMetaRow?.overallQualityScore ?? undefined,

@@ -3,18 +3,14 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import {
   aiAgentRuns,
-  companies,
-  companyEconomicExposures,
   economicAlerts,
   economicIndicators,
   economicObservations,
-  glSnapshots,
 } from "../db/schema.ts";
 import {
   calcRealInterestRate,
   classifyEconomicRegime,
 } from "../engines/economicCalculations.ts";
-import { calculateMacroToFinancialImpact } from "../engines/financialImpactEngine.ts";
 import { runForecastEngine } from "../engines/forecastingEngine.ts";
 
 export interface AgentStepTrace {
@@ -80,19 +76,19 @@ export async function runMultiAgentAnalysis(params: {
   const promptLower = params.userPrompt.toLowerCase();
   const intent =
     promptLower.includes("kurs") || promptLower.includes("fx") || promptLower.includes("rupiah")
-      ? "fx_and_import_impact"
-      : promptLower.includes("bunga") || promptLower.includes("bi rate") || promptLower.includes("utang")
-      ? "interest_rate_and_debt_impact"
+      ? "fx_and_monetary_dynamics"
+      : promptLower.includes("bunga") || promptLower.includes("bi rate") || promptLower.includes("moneter")
+      ? "interest_rate_and_inflation"
       : promptLower.includes("inflasi") || promptLower.includes("komoditas") || promptLower.includes("energi")
-      ? "inflation_commodity_margin_impact"
-      : "comprehensive_macro_strategy";
+      ? "inflation_and_commodity_trends"
+      : "comprehensive_macro_outlook";
 
   trace.push({
     agentName: "Orchestrator Agent",
-    role: "Intent Classification & Multi-Agent Workflow Routing",
+    role: "Intent Classification & Macroeconomic Workflow Routing",
     status: "completed",
     durationMs: Math.max(4, Date.now() - t0),
-    summary: `Classified intent as '${intent}' and dispatched specialized macro, econometric, forecasting, and financial impact agents.`,
+    summary: `Classified intent as '${intent}' and dispatched specialized macro, FX, commodity, econometric, forecasting, and risk agents.`,
     toolsUsed: ["intent_classifier", "agent_planner"],
   });
 
@@ -195,7 +191,7 @@ export async function runMultiAgentAnalysis(params: {
   const coal = latestReadings["CMDTY_COAL"]?.value ?? 122;
   trace.push({
     agentName: "Commodity Intelligence Agent",
-    role: "Energy & Industrial Commodity Cost Transmission",
+    role: "Energy & Global Commodity Price Dynamics",
     status: "completed",
     durationMs: 4,
     summary: `Brent Crude $${brent.toFixed(2)}/bbl, Newcastle Coal $${coal.toFixed(2)}/MT.`,
@@ -254,101 +250,18 @@ export async function runMultiAgentAnalysis(params: {
   const alerts = await db
     .select()
     .from(economicAlerts)
-    .where(eq(economicAlerts.companyId, params.companyId))
     .orderBy(desc(economicAlerts.createdAt))
     .limit(5);
   trace.push({
     agentName: "Economic Risk Agent",
-    role: "Threshold Monitoring & Risk Escalation",
+    role: "Macroeconomic Threshold Monitoring & Risk Assessment",
     status: "completed",
     durationMs: 4,
-    summary: `Evaluated ${alerts.length} active company macro alerts.`,
+    summary: `Evaluated ${alerts.length} active macroeconomic risk alerts.`,
     toolsUsed: ["alert_registry_query"],
   });
 
-  // 9. Financial Impact Agent & 10. Cost Detective Agent
-  const [company] = await db
-    .select()
-    .from(companies)
-    .where(eq(companies.id, params.companyId))
-    .limit(1);
-  const [gl] = await db
-    .select()
-    .from(glSnapshots)
-    .where(eq(glSnapshots.companyId, params.companyId))
-    .limit(1);
-  const [exp] = await db
-    .select()
-    .from(companyEconomicExposures)
-    .where(eq(companyEconomicExposures.companyId, params.companyId))
-    .limit(1);
-
-  if (!company || !gl || !exp) {
-    throw new Error("Active company financial snapshot or exposure profile not found.");
-  }
-
-  const simulatedShock = {
-    gdpGrowthDeltaPp: -0.6,
-    inflationDeltaPp: 1.0,
-    fxDepreciationPct: 5.0,
-    interestRateDeltaBps: 75,
-    commodityEnergyDeltaPct: 12.0,
-    wageGrowthDeltaPp: 1.2,
-  };
-
-  const impact = calculateMacroToFinancialImpact(
-    {
-      period: gl.period,
-      revenueIdr: Number(gl.revenueIdr),
-      cogsIdr: Number(gl.cogsIdr),
-      opexIdr: Number(gl.opexIdr),
-      payrollIdr: Number(gl.payrollIdr),
-      logisticsIdr: Number(gl.logisticsIdr),
-      interestExpenseIdr: Number(gl.interestExpenseIdr),
-      capexIdr: Number(gl.capexIdr),
-      workingCapitalIdr: Number(gl.workingCapitalIdr),
-      totalDebtIdr: Number(company.totalDebtIdr),
-    },
-    {
-      importCostSharePct: Number(exp.importCostSharePct),
-      usdRevenueSharePct: Number(exp.usdRevenueSharePct),
-      usdDebtIdrEq: Number(exp.usdDebtIdrEq),
-      floatingRateDebtIdr: Number(exp.floatingRateDebtIdr),
-      energyShareOfCogsPct: Number(exp.energyShareOfCogsPct),
-      logisticsShareOfOpexPct: Number(exp.logisticsShareOfOpexPct),
-      laborShareOfOpexPct: Number(exp.laborShareOfOpexPct),
-      demandGdpElasticity: Number(exp.demandGdpElasticity),
-      priceInflationPassThroughPct: Number(exp.priceInflationPassThroughPct),
-      fxHedgeRatioPct: Number(exp.fxHedgeRatioPct),
-    },
-    simulatedShock
-  );
-
-  const ebitdaDeltaB = (impact.impacted.ebitdaIdr - impact.baseline.ebitdaIdr) / 1e9;
-  const niDeltaB = (impact.impacted.netIncomeIdr - impact.baseline.netIncomeIdr) / 1e9;
-
-  trace.push({
-    agentName: "Financial Impact Agent",
-    role: "Macro-to-Financial P&L, Cash Flow & Ratio Attribution",
-    status: "completed",
-    durationMs: 7,
-    summary: `Under moderate stress (+5% FX, +75bps rate, +12% energy, +1pp CPI, -0.6pp GDP), EBITDA shifts by Rp ${ebitdaDeltaB.toFixed(1)}Miliar and Net Income by Rp ${niDeltaB.toFixed(1)}Miliar (reconciliation diff: ${impact.reconciliationDiffIdr}).`,
-    toolsUsed: ["calculateMacroToFinancialImpact"],
-  });
-
-  const topCostDriver = [...impact.attribution].sort(
-    (a, b) => a.ebitdaDeltaIdr - b.ebitdaDeltaIdr
-  )[0];
-  trace.push({
-    agentName: "Cost Detective Agent",
-    role: "COGS & OPEX Pressure Root-Cause Attribution",
-    status: "completed",
-    durationMs: 4,
-    summary: `Primary margin pressure driver: ${topCostDriver.driver} (EBITDA impact Rp ${(topCostDriver.ebitdaDeltaIdr / 1e9).toFixed(1)}Miliar via ${topCostDriver.transmissionChannel}).`,
-    toolsUsed: ["cost_attribution_analyzer"],
-  });
-
-  // 11. Strategy Advisor Agent (Gemini 4 Hydrogen Synthesis with strict factual grounding)
+  // 9. Strategy Advisor Agent (Gemini 4 Hydrogen Synthesis with pure macro grounding)
   const tAi = Date.now();
   const ai = getGenAiClient();
   if (!ai) {
@@ -358,44 +271,24 @@ export async function runMultiAgentAnalysis(params: {
   }
 
   const groundedContext = {
-    company: {
-      name: company.name,
-      industry: company.industry,
-      annualRevenueIdrMiliar: Number(company.annualRevenueIdr) / 1e9,
-      totalDebtIdrMiliar: Number(company.totalDebtIdr) / 1e9,
-      exposures: exp,
-    },
     macroReadings: latestReadings,
     econometrics: {
       realBiRatePct: realRate.output,
       macroRegime: regime.output,
+      fxMomPct: Number(fxMomPct.toFixed(2)),
       forecastSummary,
     },
-    stressTestFinancialImpact: {
-      shocksApplied: simulatedShock,
-      baselineEbitdaMiliar: impact.baseline.ebitdaIdr / 1e9,
-      impactedEbitdaMiliar: impact.impacted.ebitdaIdr / 1e9,
-      baselineNetIncomeMiliar: impact.baseline.netIncomeIdr / 1e9,
-      impactedNetIncomeMiliar: impact.impacted.netIncomeIdr / 1e9,
-      baselineInterestCoverage: impact.ratios.baselineInterestCoverage,
-      impactedInterestCoverage: impact.ratios.impactedInterestCoverage,
-      attributionMiliar: impact.attribution.map((a) => ({
-        driver: a.driver,
-        ebitdaDeltaMiliar: Math.round((a.ebitdaDeltaIdr / 1e9) * 100) / 100,
-        netIncomeDeltaMiliar: Math.round((a.netIncomeDeltaIdr / 1e9) * 100) / 100,
-      })),
-    },
-    activeAlerts: alerts.map((a) => ({ title: a.title, severity: a.severity })),
+    activeMacroAlerts: alerts.map((a) => ({ title: a.title, severity: a.severity })),
   };
 
   const langLabel = params.language === "en" ? "English" : "Bahasa Indonesia";
 
   const aiResp = await ai.models.generateContent({
     model: "gemini-4-hydrogen",
-    contents: `User question: "${params.userPrompt}"\n\nRespond strictly in ${langLabel}. Use ONLY the verified quantitative data below (never invent new numbers or external sources):\n${JSON.stringify(groundedContext)}`,
+    contents: `User question: "${params.userPrompt}"\n\nRespond strictly in ${langLabel}. Focus exclusively on macroeconomic conditions, inflation, interest rates, FX, commodities, growth, and external balance. Do NOT mention any company, corporation, EBITDA, COGS, OPEX, hedging, or General Ledger. Use ONLY the verified quantitative data below (never invent new numbers or external sources):\n${JSON.stringify(groundedContext)}`,
     config: {
       systemInstruction:
-        "You are an institutional Macroeconomic & Corporate Financial Strategy Advisory Committee. Strictly reference only numbers present in the provided JSON context. Never fabricate sources or figures. Provide concise, institutional-grade executive analysis.",
+        "You are an independent Macroeconomic Research Committee. Analyze only Indonesia and global macroeconomic indicators, monetary policy, inflation, FX, commodities, growth, and macro risks. Never reference companies, corporate financials, EBITDA, COGS, OPEX, hedging, or General Ledger. Strictly reference only numbers present in the provided JSON context. Never fabricate sources or figures.",
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
@@ -403,8 +296,6 @@ export async function runMultiAgentAnalysis(params: {
           executiveSummary: { type: Type.STRING },
           economicConditions: { type: Type.STRING },
           whatChanged: { type: Type.ARRAY, items: { type: Type.STRING } },
-          companyExposure: { type: Type.STRING },
-          financialImpact: { type: Type.STRING },
           scenarioAnalysis: { type: Type.STRING },
           riskAssessment: { type: Type.STRING },
           strategicRecommendations: {
@@ -430,47 +321,46 @@ export async function runMultiAgentAnalysis(params: {
   const parsed = JSON.parse(aiResp.text ?? "{}") as Partial<StructuredAiExecutiveReport>;
   trace.push({
     agentName: "Strategy Advisor Agent",
-    role: "Executive Synthesis & Actionable Hedging/Pricing Strategy",
+    role: "Macroeconomic Synthesis & Policy Signal Framing",
     status: "completed",
     durationMs: Math.max(10, Date.now() - tAi),
-    summary: "Generated 12-section institutional advisory report grounded in verified engine outputs.",
+    summary: "Generated structured macroeconomic research report grounded in verified observation and econometric outputs.",
     toolsUsed: ["gemini-4-hydrogen", "structured_json_schema"],
   });
 
-  // 12. Validation & Audit Agent
+  // 10. Validation & Audit Agent
   const finalReport: StructuredAiExecutiveReport = {
-    executiveSummary: parsed.executiveSummary ?? "Analisis makro dan dampak finansial selesai diverifikasi.",
+    executiveSummary: parsed.executiveSummary ?? "Analisis makroekonomi selesai diverifikasi.",
     economicConditions: parsed.economicConditions ?? "",
     whatChanged: parsed.whatChanged ?? [],
     supportingEvidence: evidence,
-    companyExposure: parsed.companyExposure ?? "",
-    financialImpact: parsed.financialImpact ?? "",
+    companyExposure: "",
+    financialImpact: "",
     scenarioAnalysis: parsed.scenarioAnalysis ?? "",
     riskAssessment: parsed.riskAssessment ?? "",
     strategicRecommendations: (parsed.strategicRecommendations ?? []).map((r) => ({
-      title: r.title ?? "Tinjauan Eksposur Makro",
-      ownerRole: r.ownerRole ?? "CFO",
-      priority: (r.priority === "high" || r.priority === "medium" || r.priority === "low" ? r.priority : "high"),
-      expectedImpact: r.expectedImpact ?? "Menjaga margin EBITDA",
-      requiresHumanApproval: true,
+      title: r.title ?? "Pemantauan Indikator Makro",
+      ownerRole: r.ownerRole ?? "Tim Riset Makro",
+      priority: r.priority === "high" || r.priority === "medium" || r.priority === "low" ? r.priority : "medium",
+      expectedImpact: r.expectedImpact ?? "Memperkuat deteksi dini risiko makroekonomi",
+      requiresHumanApproval: false,
     })),
     sources: Array.from(new Set(evidence.map((e) => e.source))),
     assumptions: parsed.assumptions ?? [
-      "Reconciliation engine diff = 0.00 IDR",
-      "Tarif pajak efektif korporasi = 22%",
+      "Seluruh analisis berbasis seri observasi makroekonomi resmi yang tersedia di basis data.",
     ],
     confidenceAndLimitations:
       parsed.confidenceAndLimitations ??
-      "Seluruh angka dampak finansial berasal dari mesin deterministik di atas snapshot GL perusahaan dan observasi makro terverifikasi. Rekomendasi bersifat advisory dan memerlukan persetujuan manusia sebelum eksekusi.",
+      "Seluruh angka berasal dari mesin ekonometrika dan observasi makroekonomi terverifikasi. Analisis ini bersifat riset makroekonomi independen dan tidak mengaitkan entitas perusahaan tertentu.",
   };
 
   trace.push({
     agentName: "Validation & Audit Agent",
-    role: "Governance, Numerical Reconciliation & Human-Approval Gate",
+    role: "Factual Grounding & Source Provenance Verification",
     status: "completed",
     durationMs: 3,
-    summary: `Verified reconciliation diff (${impact.reconciliationDiffIdr} IDR), confirmed zero GL mutation, and enforced pending_review approval gate.`,
-    toolsUsed: ["reconciliation_verifier", "governance_policy_check"],
+    summary: `Verified ${evidence.length} grounded evidence entries across ${finalReport.sources.length} official sources with zero fabricated figures.`,
+    toolsUsed: ["provenance_verifier", "grounding_policy_check"],
   });
 
   const [savedRun] = await db

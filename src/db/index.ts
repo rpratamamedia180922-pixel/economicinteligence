@@ -6,26 +6,64 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
+function isValidPostgresUrl(raw?: string): raw is string {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("postgres://") && !trimmed.startsWith("postgresql://")) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return Boolean(parsed.hostname && parsed.pathname && parsed.pathname !== "/");
+  } catch {
+    return false;
+  }
+}
+
+function parseValidPort(raw?: string): number {
+  if (!raw) return 5432;
+  const n = Number(raw.trim());
+  if (Number.isInteger(n) && n >= 1 && n <= 65535) {
+    return n;
+  }
+  return 5432;
+}
+
 export function isDatabaseConfigured(): boolean {
+  const rawConn = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   return Boolean(
-    process.env.DATABASE_URL ||
-      process.env.POSTGRES_URL ||
+    isValidPostgresUrl(rawConn) ||
       (process.env.SQL_HOST && process.env.SQL_DB_NAME)
   );
 }
 
 function buildPoolConfig(): PoolConfig {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const sqlHost = process.env.SQL_HOST?.trim();
+  const isCloudSqlSocket = Boolean(sqlHost && sqlHost.startsWith("/") && process.env.SQL_DB_NAME);
 
-  if (connectionString) {
+  // In Cloud Run / AI Studio with mounted Cloud SQL Unix socket, always use the socket config
+  if (isCloudSqlSocket) {
+    return {
+      host: sqlHost,
+      user: process.env.SQL_USER,
+      password: process.env.SQL_PASSWORD,
+      database: process.env.SQL_DB_NAME,
+      max: isServerless ? 5 : 10,
+      idleTimeoutMillis: isServerless ? 10000 : 30000,
+      connectionTimeoutMillis: 15000,
+    };
+  }
+
+  const rawConn = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (isValidPostgresUrl(rawConn)) {
     const isLocal =
-      connectionString.includes("localhost") ||
-      connectionString.includes("127.0.0.1") ||
-      connectionString.includes("sslmode=disable");
+      rawConn.includes("localhost") ||
+      rawConn.includes("127.0.0.1") ||
+      rawConn.includes("sslmode=disable");
 
     return {
-      connectionString,
+      connectionString: rawConn.trim(),
       ssl: isLocal ? false : { rejectUnauthorized: false },
       max: isServerless ? 5 : 10,
       idleTimeoutMillis: isServerless ? 10000 : 30000,
@@ -33,10 +71,10 @@ function buildPoolConfig(): PoolConfig {
     };
   }
 
-  const useSsl = process.env.SQL_SSL === "true";
+  const useSsl = process.env.SQL_SSL === "true" || process.env.SQL_SSL === "1";
   return {
-    host: process.env.SQL_HOST,
-    port: process.env.SQL_PORT ? Number(process.env.SQL_PORT) : 5432,
+    host: sqlHost,
+    port: parseValidPort(process.env.SQL_PORT),
     user: process.env.SQL_USER,
     password: process.env.SQL_PASSWORD,
     database: process.env.SQL_DB_NAME,

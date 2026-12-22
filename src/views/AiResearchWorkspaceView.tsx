@@ -45,13 +45,13 @@ interface AiRunRow {
 }
 
 const PROMPT_PRESETS = [
-  "Bagaimana kondisi makroekonomi Indonesia dan global saat ini memengaruhi COGS, EBITDA, dan arus kas perusahaan kami, serta strategi lindung nilai apa yang paling efektif?",
-  "Analisis sensitivitas pelemahan kurs USD/IDR terhadap biaya impor dan utang valas perusahaan, beserta rekomendasi hedging kuartal depan.",
-  "Evaluasi arah suku bunga BI Rate & inflasi terhadap beban bunga pinjaman dan daya beli konsumen sektor kami.",
+  "Bagaimana kondisi inflasi IHK, PPI, dan arah suku bunga BI Rate saat ini memengaruhi momentum pertumbuhan ekonomi Indonesia?",
+  "Analisis dinamika kurs USD/IDR, volatilitas nilai tukar, serta diferensial kebijakan moneter BI Rate terhadap Fed Funds Rate.",
+  "Evaluasi tren pertumbuhan PDB global (Amerika Serikat, Tiongkok) dan harga komoditas energi terhadap stabilitas ekonomi domestik.",
 ];
 
 export function AiResearchWorkspaceView() {
-  const { activeCompanyId, language, user } = useAppStore();
+  const { language, user } = useAppStore();
   const [runs, setRuns] = useState<AiRunRow[]>([]);
   const [activeRun, setActiveRun] = useState<AiRunRow | null>(null);
   const [prompt, setPrompt] = useState(PROMPT_PRESETS[0]);
@@ -60,10 +60,9 @@ export function AiResearchWorkspaceView() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadRuns = async () => {
-    if (!activeCompanyId) return;
     setLoading(true);
     try {
-      const res = await apiFetch<{ runs: AiRunRow[] }>(`/api/v1/ai/runs?companyId=${activeCompanyId}`);
+      const res = await apiFetch<{ runs: AiRunRow[] }>("/api/v1/ai/runs");
       setRuns(res.runs);
       if (res.runs.length > 0 && !activeRun) {
         setActiveRun(res.runs[0]);
@@ -78,18 +77,17 @@ export function AiResearchWorkspaceView() {
   useEffect(() => {
     setActiveRun(null);
     void loadRuns();
-  }, [activeCompanyId]);
+  }, []);
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeCompanyId || !prompt.trim()) return;
+    if (!prompt.trim()) return;
     setRunning(true);
     setErrorMsg(null);
     try {
       const res = await apiFetch<{ run: AiRunRow }>("/api/v1/ai/analyze", {
         method: "POST",
         body: JSON.stringify({
-          companyId: activeCompanyId,
           prompt,
           language,
         }),
@@ -128,14 +126,14 @@ export function AiResearchWorkspaceView() {
       {errorMsg && <ErrorState message={errorMsg} />}
 
       {/* Prompt Composer */}
-      <form onSubmit={handleAnalyze} className="rounded-lg border border-[#273449] bg-[#111827] p-4">
+      <form onSubmit={handleAnalyze} className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
         <div className="mb-2 flex flex-wrap gap-2">
           {PROMPT_PRESETS.map((p, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setPrompt(p)}
-              className="rounded border border-[#273449] bg-[#192235] px-2.5 py-1 text-[11px] text-[#929EB3] hover:border-[#6578FF] hover:text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#F7F5F0] px-2.5 py-1 text-[11px] text-[#59554E] hover:border-[#E3120B] hover:text-[#121212]"
             >
               Template Pertanyaan {idx + 1}
             </button>
@@ -146,15 +144,15 @@ export function AiResearchWorkspaceView() {
             rows={2}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Ajukan pertanyaan riset ekonomi makro dan dampaknya ke finansial perusahaan..."
-            className="flex-1 rounded border border-[#273449] bg-[#080D17] px-3 py-2 text-xs text-[#F2F5FC] outline-none focus:border-[#6578FF]"
+            placeholder="Ajukan pertanyaan riset ekonomi makro Indonesia atau global..."
+            className="flex-1 rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-2 text-xs text-[#121212] outline-none focus:border-[#E3120B]"
           />
           <button
             type="submit"
-            disabled={running || !activeCompanyId}
-            className="rounded bg-[#6578FF] px-5 py-2 text-xs font-medium text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50 whitespace-nowrap"
+            disabled={running}
+            className="rounded bg-[#E3120B] px-5 py-2 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50 whitespace-nowrap"
           >
-            {running ? "Menjalankan 12 Agen..." : "Jalankan Riset 12 Agen"}
+            {running ? "Menjalankan Riset..." : "Jalankan Riset AI"}
           </button>
         </div>
       </form>
@@ -165,33 +163,33 @@ export function AiResearchWorkspaceView() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: 12-Agent Execution Trace + History */}
           <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-              <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                 Pipeline Eksekusi 12 Agen
               </h3>
               <div className="space-y-2.5">
                 {activeRun.agentTraceJson.map((step, i) => (
                   <div
                     key={i}
-                    className="rounded border border-[#273449]/70 bg-[#080D17]/50 p-2.5 text-xs"
+                    className="rounded border border-[#D6D1C7]/70 bg-[#F4F1EA] p-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#F2F5FC]">
+                      <span className="font-semibold text-[#121212]">
                         {i + 1}. {step.agentName}
                       </span>
-                      <span className="font-mono-tabular text-[11px] text-[#22C9A0]">
+                      <span className="font-mono-tabular text-[11px] text-[#006BA2]">
                         {step.status} · {step.durationMs}ms
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-[#929EB3]">{step.summary}</div>
+                    <div className="mt-1 text-[11px] text-[#59554E]">{step.summary}</div>
                   </div>
                 ))}
               </div>
             </div>
 
             {runs.length > 1 && (
-              <div className="rounded-lg border border-[#273449] bg-[#111827] p-4">
-                <h3 className="mb-2 text-xs font-semibold text-[#929EB3]">Riwayat Analisis</h3>
+              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <h3 className="mb-2 text-xs font-semibold text-[#59554E]">Riwayat Analisis</h3>
                 <div className="space-y-1.5">
                   {runs.map((r) => (
                     <button
@@ -200,12 +198,12 @@ export function AiResearchWorkspaceView() {
                       onClick={() => setActiveRun(r)}
                       className={`w-full rounded border px-2.5 py-2 text-left text-xs ${
                         activeRun.id === r.id
-                          ? "border-[#6578FF] bg-[#192235]"
-                          : "border-[#273449]/50 hover:bg-[#192235]/50"
+                          ? "border-[#E3120B] bg-[#F7F5F0]"
+                          : "border-[#D6D1C7]/50 hover:bg-[#FAF8F4]"
                       }`}
                     >
-                      <div className="truncate font-medium text-[#F2F5FC]">{r.userPrompt}</div>
-                      <div className="mt-0.5 text-[10px] text-[#929EB3]">
+                      <div className="truncate font-medium text-[#121212]">{r.userPrompt}</div>
+                      <div className="mt-0.5 text-[10px] text-[#59554E]">
                         {r.intent} · {r.approvalStatus}
                       </div>
                     </button>
@@ -218,14 +216,14 @@ export function AiResearchWorkspaceView() {
           {/* Right: 12-Section OpenUI Structured Institutional Report */}
           <div className="space-y-4 lg:col-span-8">
             {activeRun.executiveReportJson ? (
-              <div className="space-y-4 rounded-lg border border-[#273449] bg-[#111827] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#273449] pb-3">
+              <div className="space-y-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D6D1C7] pb-3">
                   <div>
-                    <h3 className="text-base font-semibold text-[#F2F5FC]">
-                      Laporan Intelijen Terstruktur (12 Bagian)
+                    <h3 className="text-base font-semibold text-[#121212]">
+                      Laporan Riset Makroekonomi Terstruktur
                     </h3>
-                    <p className="text-xs text-[#929EB3]">
-                      Status Governance: <strong className="text-[#F5B942]">{activeRun.approvalStatus}</strong> · Zero GL Auto-Posting
+                    <p className="text-xs text-[#59554E]">
+                      Status Tinjauan: <strong className="text-[#B45309]">{activeRun.approvalStatus}</strong> · Berbasis Data Resmi
                     </p>
                   </div>
                   {canApprove && activeRun.approvalStatus === "pending_review" && (
@@ -233,14 +231,14 @@ export function AiResearchWorkspaceView() {
                       <button
                         type="button"
                         onClick={() => handleApproval(activeRun.id, "approved")}
-                        className="rounded bg-[#22C9A0] px-3 py-1.5 text-xs font-semibold text-[#080D17] hover:bg-[#1eb38e]"
+                        className="rounded bg-[#146C43] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F5132]"
                       >
                         Setujui Rekomendasi
                       </button>
                       <button
                         type="button"
                         onClick={() => handleApproval(activeRun.id, "rejected")}
-                        className="rounded border border-[#F15B68] px-3 py-1.5 text-xs font-medium text-[#F15B68] hover:bg-[#F15B68]/10"
+                        className="rounded border border-[#B91C1C] px-3 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#B91C1C]/10"
                       >
                         Tolak
                       </button>
@@ -249,22 +247,20 @@ export function AiResearchWorkspaceView() {
                 </div>
 
                 {[
-                  { title: "1. Executive Summary", body: activeRun.executiveReportJson.executiveSummary },
-                  { title: "2. Economic Conditions", body: activeRun.executiveReportJson.economicConditions },
-                  { title: "5. Company Exposure", body: activeRun.executiveReportJson.companyExposure },
-                  { title: "6. Financial Impact", body: activeRun.executiveReportJson.financialImpact },
-                  { title: "7. Scenario Analysis", body: activeRun.executiveReportJson.scenarioAnalysis },
-                  { title: "8. Risk Assessment", body: activeRun.executiveReportJson.riskAssessment },
+                  { title: "1. Ringkasan Eksekutif Makro", body: activeRun.executiveReportJson.executiveSummary },
+                  { title: "2. Kondisi Ekonomi Terkini", body: activeRun.executiveReportJson.economicConditions },
+                  { title: "5. Analisis Skenario Makro", body: activeRun.executiveReportJson.scenarioAnalysis },
+                  { title: "6. Penilaian Risiko Ekonomi", body: activeRun.executiveReportJson.riskAssessment },
                 ].map((sec) => (
                   <div key={sec.title}>
-                    <h4 className="text-xs font-semibold text-[#6578FF]">{sec.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#F2F5FC]">{sec.body}</p>
+                    <h4 className="text-xs font-semibold text-[#E3120B]">{sec.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[#121212]">{sec.body}</p>
                   </div>
                 ))}
 
                 <div>
-                  <h4 className="text-xs font-semibold text-[#6578FF]">3. What Changed</h4>
-                  <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-[#F2F5FC]">
+                  <h4 className="text-xs font-semibold text-[#E3120B]">3. What Changed</h4>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-[#121212]">
                     {activeRun.executiveReportJson.whatChanged.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}
@@ -272,10 +268,10 @@ export function AiResearchWorkspaceView() {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-[#6578FF]">4. Supporting Evidence (Verified Database Provenance)</h4>
-                  <div className="mt-1.5 overflow-x-auto rounded border border-[#273449]">
+                  <h4 className="text-xs font-semibold text-[#E3120B]">4. Supporting Evidence (Verified Database Provenance)</h4>
+                  <div className="mt-1.5 overflow-x-auto rounded border border-[#D6D1C7]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#192235] text-[#929EB3]">
+                      <thead className="bg-[#F7F5F0] text-[#59554E]">
                         <tr>
                           <th className="px-3 py-1.5 font-medium">Indikator</th>
                           <th className="px-3 py-1.5 font-medium">Periode</th>
@@ -283,13 +279,13 @@ export function AiResearchWorkspaceView() {
                           <th className="px-3 py-1.5 font-medium">Sumber</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#273449]/50">
+                      <tbody className="divide-y divide-[#D6D1C7]/50">
                         {activeRun.executiveReportJson.supportingEvidence.map((ev, i) => (
                           <tr key={i}>
-                            <td className="font-mono-tabular px-3 py-1.5 text-[#F2F5FC]">{ev.indicatorCode}</td>
-                            <td className="font-mono-tabular px-3 py-1.5 text-[#929EB3]">{ev.period}</td>
-                            <td className="font-mono-tabular px-3 py-1.5 text-[#22C9A0]">{ev.value}</td>
-                            <td className="px-3 py-1.5 text-[#929EB3]">{ev.source}</td>
+                            <td className="font-mono-tabular px-3 py-1.5 text-[#121212]">{ev.indicatorCode}</td>
+                            <td className="font-mono-tabular px-3 py-1.5 text-[#59554E]">{ev.period}</td>
+                            <td className="font-mono-tabular px-3 py-1.5 text-[#006BA2]">{ev.value}</td>
+                            <td className="px-3 py-1.5 text-[#59554E]">{ev.source}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -298,52 +294,52 @@ export function AiResearchWorkspaceView() {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-[#6578FF]">9. Strategic Recommendations (Human Approval Required)</h4>
+                  <h4 className="text-xs font-semibold text-[#E3120B]">9. Strategic Recommendations (Human Approval Required)</h4>
                   <div className="mt-1.5 space-y-2">
                     {activeRun.executiveReportJson.strategicRecommendations.map((rec, i) => (
-                      <div key={i} className="rounded border border-[#273449] bg-[#080D17]/50 p-3 text-xs">
+                      <div key={i} className="rounded border border-[#D6D1C7] bg-[#F4F1EA] p-3 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#F2F5FC]">{rec.title}</span>
-                          <span className="text-[11px] text-[#F5B942]">
+                          <span className="font-semibold text-[#121212]">{rec.title}</span>
+                          <span className="text-[11px] text-[#B45309]">
                             {rec.priority.toUpperCase()} · Owner: {rec.ownerRole}
                           </span>
                         </div>
-                        <div className="mt-1 text-[#929EB3]">Dampak yang diharapkan: {rec.expectedImpact}</div>
+                        <div className="mt-1 text-[#59554E]">Dampak yang diharapkan: {rec.expectedImpact}</div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 border-t border-[#273449] pt-3 text-xs sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 border-t border-[#D6D1C7] pt-3 text-xs sm:grid-cols-2">
                   <div>
-                    <h4 className="font-semibold text-[#929EB3]">10. Sources & 11. Assumptions</h4>
-                    <div className="mt-1 text-[#F2F5FC]">
+                    <h4 className="font-semibold text-[#59554E]">10. Sources & 11. Assumptions</h4>
+                    <div className="mt-1 text-[#121212]">
                       Sumber: {activeRun.executiveReportJson.sources.join(", ")}
                     </div>
-                    <ul className="mt-1 list-disc pl-4 text-[#929EB3]">
+                    <ul className="mt-1 list-disc pl-4 text-[#59554E]">
                       {activeRun.executiveReportJson.assumptions.map((a, i) => (
                         <li key={i}>{a}</li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-[#929EB3]">12. Confidence & Limitations</h4>
-                    <p className="mt-1 text-[#929EB3]">
+                    <h4 className="font-semibold text-[#59554E]">12. Confidence & Limitations</h4>
+                    <p className="mt-1 text-[#59554E]">
                       {activeRun.executiveReportJson.confidenceAndLimitations}
                     </p>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-[#F5B942]/40 bg-[#111827] p-5 text-xs text-[#F5B942]">
+              <div className="rounded-none border border-[#B45309]/40 bg-[#FFFFFF] p-5 text-xs text-[#B45309]">
                 Status: {activeRun.status}. Data belum mencukupi untuk menghasilkan rekomendasi penuh.
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-[#273449] bg-[#111827] p-8 text-center text-xs text-[#929EB3]">
-          Ajukan pertanyaan di atas untuk memulai analisis Multi-Agent AI berbasis data makro & finansial perusahaan Anda.
+        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-8 text-center text-xs text-[#59554E]">
+          Ajukan pertanyaan di atas untuk memulai analisis Multi-Agent AI berbasis data makroekonomi Indonesia & Global.
         </div>
       )}
     </div>

@@ -282,7 +282,6 @@ export function buildGroundedPhase5Narrative(input: Phase5NarrativeInput): Phase
       ? `cenderung sedikit under-predict (${input.metrics.forecastBias})`
       : "relatif netral (bias ~0)";
 
-  const compName = input.companyName ?? "Entitas Korporasi Aktif";
   const driverListText =
     input.topDrivers && input.topDrivers.length > 0
       ? input.topDrivers.map((d) => `${d.name} (${d.contributionText})`).join("; ")
@@ -291,30 +290,28 @@ export function buildGroundedPhase5Narrative(input: Phase5NarrativeInput): Phase
   const recommendations: PrescriptiveRecommendationItem[] = [
     {
       domainChannel: input.indicatorCode.includes("FX") ? "fx_hedging" : input.indicatorCode.includes("CPI") || input.indicatorCode.includes("OIL") ? "procurement" : "budget",
-      actionTitle: input.indicatorCode.includes("FX")
-        ? `Kalibrasi Rasio Lindung Nilai Valas terhadap Proyeksi ${input.indicatorCode}`
-        : `Penyesuaian Asumsi Anggaran & Biaya Operasional Berbasis Rentang P10–P90 ${input.indicatorCode}`,
+      actionTitle: `Pantau Lintasan ${input.indicatorCode} terhadap Rentang Ketidakpastian P10–P90`,
       rationale: `Model ${input.modelCode} memproyeksikan ${input.indicatorName} bergerak ${directionLabel} dari ${latestObs.value} menjadi ${lastFc.predictedValue} ${input.unit} hingga ${lastFc.targetDate} dengan rentang ketidakpastian 80% [${lastFc.lower80}, ${lastFc.upper80}].`,
       supportingDataText: `Aktual cutoff ${latestObs.date}=${latestObs.value} ${input.unit}; RMSE walk-forward=${input.metrics.rmse}; Skill vs baseline=${input.metrics.skillVsBaselinePct}%.`,
-      expectedImpactText: `Melindungi margin kontribusi dan menjaga deviasi realisasi anggaran di bawah +/- ${round((lastFc.upper80 - lastFc.lower80) / 2, 3)} ${input.unit}.`,
-      riskOfActionText: "Penyesuaian terlalu agresif pada satu skenario titik dapat menimbulkan biaya lindung nilai atau kelebihan stok jika realisasi berada di batas bawah interval.",
+      expectedImpactText: `Mendukung deteksi dini deviasi makroekonomi di luar rentang +/- ${round((lastFc.upper80 - lastFc.lower80) / 2, 3)} ${input.unit}.`,
+      riskOfActionText: "Interpretasi berbasis satu titik proyeksi tanpa mempertimbangkan interval ketidakpastian dapat mengabaikan risiko ekor (tail risk).",
       priority: Math.abs(fcDelta) > input.metrics.rmse ? "high" : "medium",
       timeHorizon: `${input.horizonSteps} periode (${input.frequency})`,
-      ownerRole: "CFO & FP&A Analyst",
-      kpiMetric: `Varians Anggaran & Margin EBITDA (${compName})`,
+      ownerRole: "Tim Riset Makro",
+      kpiMetric: `Deviasi Realisasi vs Proyeksi ${input.indicatorCode}`,
       reassessmentTrigger: `Jika realisasi bulanan melampaui batas interval 80% (${lastFc.lower80}–${lastFc.upper80}) atau terjadi drift RMSE > 1.35x baseline.`,
     },
     {
       domainChannel: "cash_flow",
-      actionTitle: "Uji Ketahanan Likuiditas & Modal Kerja Menggunakan Skenario Batas Atas/Bawah Phase 6",
-      rationale: `Lebar interval prediksi 95% mencapai [${lastFc.lower95}, ${lastFc.upper95}] ${input.unit}; angka ini merupakan rentang probabilistik yang harus ditransmisikan melalui engine Phase 6 tanpa mengubah pembukuan historis.`,
+      actionTitle: "Evaluasi Transmisi Skenario Batas Atas/Bawah ke Indikator Makro Terkait",
+      rationale: `Lebar interval prediksi 95% mencapai [${lastFc.lower95}, ${lastFc.upper95}] ${input.unit}; rentang probabilistik ini relevan untuk menguji stabilitas inflasi, suku bunga, dan likuiditas perekonomian.`,
       supportingDataText: `Coverage interval 80% tervalidasi=${input.metrics.intervalCoveragePct}%; CRPS=${input.metrics.crps}.`,
-      expectedImpactText: "Menjaga kecukupan penyangga kas (cash buffer) sebelum lonjakan biaya atau pergeseran permintaan berdampak pada arus kas bebas.",
-      riskOfActionText: "Penahanan modal kerja berlebih dapat menurunkan perputaran kas jangka pendek apabila skenario dasar tidak terwujud.",
+      expectedImpactText: "Memperkuat kesiapan analisis kebijakan dalam merespons guncangan harga komoditas maupun pengetatan moneter.",
+      riskOfActionText: "Over-reaksi terhadap fluktuasi jangka pendek apabila perubahan ternyata bersifat musiman atau sementara.",
       priority: "medium",
       timeHorizon: "Kuartal Berjalan s/d +2 Kuartal",
-      ownerRole: "Treasury & Risk Manager",
-      kpiMetric: "Cash Conversion Cycle & Interest Coverage Ratio",
+      ownerRole: "Analis Kebijakan Moneter",
+      kpiMetric: "Interval Coverage & Stabilitas Bias Model",
       reassessmentTrigger: "Setiap rilis data vintage terbaru atau perubahan suku bunga acuan.",
     },
   ];
@@ -360,9 +357,9 @@ export function buildGroundedPhase5Narrative(input: Phase5NarrativeInput): Phase
       ],
     },
     level4Prescriptive: {
-      title: "LEVEL 4 — PRESCRIPTIVE ANALYSIS (Apa yang sebaiknya dilakukan manajemen?)",
-      question: "Keputusan operasional, pengadaan, anggaran, dan lindung nilai apa yang relevan?",
-      summary: `Bagi ${compName} (${input.companyExposureNote ?? "profil eksposur makro korporasi"}), hasil prediksi harus digunakan sebagai input perencanaan berbasis rentang (bukan asumsi titik tunggal) melalui integrasi read-only dengan Phase 6 tanpa mengubah angka historis GL.`,
+      title: "LEVEL 4 — MONITORING & POLICY SIGNALS (Sinyal Kebijakan Makro)",
+      question: "Indikator dan ambang pemicu makroekonomi apa yang perlu dipantau?",
+      summary: `Hasil prediksi ${input.indicatorName} (${input.indicatorCode}) sebaiknya dibaca sebagai rentang probabilistik untuk memantau stabilitas harga, nilai tukar, arah suku bunga, dan momentum pertumbuhan ekonomi.`,
       recommendations,
     },
   };
@@ -420,13 +417,13 @@ export function buildGroundedPhase5Narrative(input: Phase5NarrativeInput): Phase
     },
     {
       sectionNumber: 11,
-      title: "11. Business Implications",
-      content: `Bagi ${compName}, trayektori ${directionLabel} pada ${input.indicatorName} memengaruhi perumusan target volume penjualan, daya tawar pemasok, dan perencanaan kapasitas operasional selama ${input.horizonSteps} periode mendatang.`,
+      title: "11. Macroeconomic Implications",
+      content: `Trayektori ${directionLabel} pada ${input.indicatorName} berimplikasi terhadap momentum permintaan agregat, keseimbangan eksternal, dan arah siklus ekonomi selama ${input.horizonSteps} periode mendatang.`,
     },
     {
       sectionNumber: 12,
-      title: "12. Financial Implications",
-      content: `Melalui kontrak integrasi read-only ke Phase 6, sinyal proyeksi ${input.indicatorCode} dipakai untuk mengkalibrasi asumsi COGS, OPEX, biaya bunga, dan kebutuhan modal kerja tanpa memodifikasi General Ledger aktual.`,
+      title: "12. Monetary & Fiscal Transmission",
+      content: `Sinyal proyeksi ${input.indicatorCode} relevan untuk memantau tekanan inflasi inti, ruang pelonggaran atau pengetatan suku bunga acuan, serta dinamika imbal hasil obligasi pemerintah.`,
     },
     {
       sectionNumber: 13,
@@ -496,8 +493,8 @@ export async function synthesizeNarrativeWithGeminiIfAvailable(
     const { GoogleGenAI } = await import("@google/genai");
     const ai = new GoogleGenAI({ apiKey });
     const prompt = [
-      "Anda adalah Chief Economist & Corporate Strategist.",
-      "Ringkas ulang Executive Summary (Section 1) menjadi 2-3 kalimat bahasa Indonesia yang persuasif, profesional, dan mudah dipahami eksekutif.",
+      "Anda adalah Chief Economist.",
+      "Ringkas ulang Executive Summary (Section 1) menjadi 2-3 kalimat bahasa Indonesia yang objektif, profesional, dan fokus murni pada makroekonomi.",
       "ATURAN KERAS: JANGAN mengarang angka baru apa pun. Gunakan HANYA angka yang sudah tertulis di fakta terverifikasi berikut:",
       JSON.stringify(groundedReport.evidenceReferences),
       `Judul indikator: ${input.indicatorName} (${input.indicatorCode}), model: ${input.modelCode}.`,

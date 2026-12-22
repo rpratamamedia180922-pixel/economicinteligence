@@ -5,14 +5,12 @@ import { ErrorState, KpiCard, LoadingSkeleton } from "./UiPrimitives";
 import type { FinanceOsCompatibilityBundle } from "../engines/financeOsAdapters";
 import type { StructuredNarrativeReport } from "../engines/narrativeEngine";
 import type {
-  CorporateRoleKey,
   EvaluatedCrossModuleLink,
   Phase3ModuleId,
   UniversalEconomicAnalysis,
 } from "../engines/phase3DomainAnalytics";
 import { apiFetch } from "../lib/apiClient";
-import { formatCurrencyAmount, formatNumber } from "../lib/formatters";
-import { useAppStore } from "../store/useAppStore";
+import { formatNumber } from "../lib/formatters";
 
 interface MetadataRow {
   indicatorId: string;
@@ -55,35 +53,20 @@ export interface Phase3ModulePayload {
   };
 }
 
-type WorkbenchTab = "narrative" | "five_level" | "cross_viz" | "finance_os";
-
-const ROLE_OPTIONS: CorporateRoleKey[] = [
-  "CFO",
-  "Finance Manager",
-  "Treasury",
-  "Procurement",
-  "Operations",
-  "Supply Chain",
-  "Sales and Marketing",
-  "Business Owner",
-  "Strategic Management",
-];
+type WorkbenchTab = "narrative" | "five_level" | "cross_viz";
 
 export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId }) {
-  const { activeCompanyId, currency } = useAppStore();
   const [payload, setPayload] = useState<Phase3ModulePayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("narrative");
-  const [selectedRole, setSelectedRole] = useState<string>("ALL");
 
   const loadIntelligence = async () => {
     setLoading(true);
     setError(null);
     try {
-      const qs = activeCompanyId ? `?companyId=${encodeURIComponent(activeCompanyId)}` : "";
       const res = await apiFetch<Phase3ModulePayload>(
-        `/api/v1/phase3/modules/${moduleId}/intelligence${qs}`
+        `/api/v1/phase3/modules/${moduleId}/intelligence`
       );
       setPayload(res);
     } catch (err) {
@@ -95,7 +78,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
   useEffect(() => {
     void loadIntelligence();
-  }, [moduleId, activeCompanyId]);
+  }, [moduleId]);
 
   const l1 = payload?.analysis.level1Descriptive;
   const l2 = payload?.analysis.level2Diagnostic;
@@ -118,21 +101,21 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 52, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: allDates,
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
       },
       yAxis: {
         type: "value",
         scale: true,
         name: l1?.unit ?? "",
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 11 },
       },
       series: [
         {
@@ -140,16 +123,16 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           type: "line",
           smooth: 0.25,
           data: actualSeries,
-          lineStyle: { color: "#22C9A0", width: 2.5 },
-          itemStyle: { color: "#22C9A0" },
+          lineStyle: { color: "#006BA2", width: 2.5 },
+          itemStyle: { color: "#006BA2" },
         },
         {
           name: "ESTIMASI SEMENTARA (Tren Baseline)",
           type: "line",
           smooth: 0.25,
           data: estSeries,
-          lineStyle: { color: "#F5B942", width: 2, type: "dashed" },
-          itemStyle: { color: "#F5B942" },
+          lineStyle: { color: "#B45309", width: 2, type: "dashed" },
+          itemStyle: { color: "#B45309" },
         },
       ],
     };
@@ -166,11 +149,11 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
       ...TERMINAL_CHART_BASE,
       tooltip: {
         trigger: "item",
-        backgroundColor: "#192235",
-        borderColor: "#273449",
-        textStyle: { color: "#F2F5FC", fontSize: 11 },
+        backgroundColor: "#F7F5F0",
+        borderColor: "#D6D1C7",
+        textStyle: { color: "#121212", fontSize: 11 },
       },
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 56, right: 24, bottom: 38, containLabel: true },
       xAxis: {
         type: "value",
@@ -178,17 +161,17 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
         name: xLabel,
         nameLocation: "middle",
         nameGap: 24,
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
       },
       yAxis: {
         type: "value",
         scale: true,
         name: yLabel,
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
       },
       series: [
         {
@@ -196,7 +179,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           type: "scatter",
           symbolSize: 8,
           data: pts.map((p) => [p.x, p.y]),
-          itemStyle: { color: "#6578FF" },
+          itemStyle: { color: "#E3120B" },
         },
       ],
     };
@@ -225,27 +208,27 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 34, left: 44, right: 16, bottom: 32, containLabel: true },
       xAxis: {
         type: "category",
         data: bins.map((b) => b.label),
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
       },
       yAxis: {
         type: "value",
         name: "Frekuensi",
-        nameTextStyle: { color: "#929EB3", fontSize: 10 },
-        axisLabel: { color: "#929EB3", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
       },
       series: [
         {
           name: `Distribusi Historis (${l1?.unit ?? ""})`,
           type: "bar",
           data: bins.map((b) => b.count),
-          itemStyle: { color: "#22C9A0", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#006BA2", borderRadius: [3, 3, 0, 0] },
         },
       ],
     };
@@ -253,7 +236,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
   if (loading && !payload) {
     return (
-      <div className="mt-6 rounded-lg border border-[#273449] bg-[#111827] p-5">
+      <div className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
         <LoadingSkeleton rows={5} />
       </div>
     );
@@ -269,20 +252,15 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
   if (!payload || !l1 || !l2 || !l3) return null;
 
-  const filteredRoles =
-    selectedRole === "ALL"
-      ? payload.analysis.level4Prescriptive
-      : payload.analysis.level4Prescriptive.filter((r) => r.role === selectedRole);
-
   return (
-    <section className="mt-6 rounded-lg border border-[#273449] bg-[#111827] p-5">
+    <section className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
       {/* Header + Segmented Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#273449] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6D1C7] pb-4">
         <div>
-          <h3 className="text-base font-semibold text-[#F2F5FC]">
+          <h3 className="text-base font-semibold text-[#121212]">
             {payload.module.moduleId} · Intelligence Workbench & Narrative Engine
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#929EB3]">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#59554E]">
             <span>{payload.module.moduleName}</span>
             <span aria-hidden="true">·</span>
             <span>Indikator Utama: {l1.indicatorCode}</span>
@@ -293,12 +271,11 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-md border border-[#273449] bg-[#080D17] p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-[2px] border border-[#D6D1C7] bg-[#F4F1EA] p-1">
           {[
             { id: "narrative", label: "Narrative (A–J) & Metadata" },
-            { id: "five_level", label: "Analisis 5-Level" },
+            { id: "five_level", label: "Analisis Makroekonomi" },
             { id: "cross_viz", label: "Cross-Module & Chart" },
-            { id: "finance_os", label: "Finance OS (13 Domain)" },
           ].map((t) => (
             <button
               key={t.id}
@@ -306,8 +283,8 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
               onClick={() => setActiveTab(t.id as WorkbenchTab)}
               className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === t.id
-                  ? "bg-[#6578FF] text-[#F2F5FC]"
-                  : "text-[#929EB3] hover:text-[#F2F5FC]"
+                  ? "bg-[#E3120B] text-white"
+                  : "text-[#59554E] hover:text-[#121212]"
               }`}
             >
               {t.label}
@@ -323,14 +300,14 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
             {payload.narrative.sections.map((sec) => (
               <div
                 key={sec.sectionCode}
-                className="rounded border border-[#273449]/80 bg-[#080D17]/50 p-4"
+                className="rounded border border-[#D6D1C7]/80 bg-[#F4F1EA] p-4"
               >
-                <h4 className="text-xs font-semibold tracking-wide text-[#22C9A0]">
+                <h4 className="text-xs font-semibold tracking-wide text-[#006BA2]">
                   {sec.heading}
                 </h4>
-                <p className="mt-2 text-xs leading-relaxed text-[#F2F5FC]">{sec.body}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#121212]">{sec.body}</p>
                 {sec.bullets && sec.bullets.length > 0 && (
-                  <ul className="mt-2.5 space-y-1.5 border-t border-[#273449]/60 pt-2 text-[11px] leading-relaxed text-[#929EB3]">
+                  <ul className="mt-2.5 space-y-1.5 border-t border-[#D6D1C7]/60 pt-2 text-[11px] leading-relaxed text-[#59554E]">
                     {sec.bullets.map((b, i) => (
                       <li key={i}>• {b}</li>
                     ))}
@@ -341,12 +318,12 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           </div>
 
           {/* Section 8 Standard Metadata Table */}
-          <div className="overflow-x-auto rounded border border-[#273449]">
-            <div className="border-b border-[#273449] bg-[#192235] px-4 py-2.5 text-xs font-semibold text-[#F2F5FC]">
+          <div className="overflow-x-auto rounded border border-[#D6D1C7]">
+            <div className="border-b border-[#D6D1C7] bg-[#F7F5F0] px-4 py-2.5 text-xs font-semibold text-[#121212]">
               Standar Metadata & Atribusi Indikator (Section 8)
             </div>
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] bg-[#080D17] text-[#929EB3]">
+              <thead className="border-b border-[#D6D1C7] bg-[#F4F1EA] text-[#59554E]">
                 <tr>
                   <th className="px-3 py-2 font-medium">Kode & Nama</th>
                   <th className="px-3 py-2 font-medium">Negara / Region</th>
@@ -359,35 +336,35 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                   <th className="px-3 py-2 text-right font-medium">Kualitas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/60">
+              <tbody className="divide-y divide-[#D6D1C7]/60">
                 {payload.metadataRows.map((row) => (
-                  <tr key={row.indicatorId} className="hover:bg-[#192235]/40">
+                  <tr key={row.indicatorId} className="hover:bg-[#FAF8F4]">
                     <td className="px-3 py-2">
-                      <div className="font-mono-tabular font-semibold text-[#6578FF]">
+                      <div className="font-mono-tabular font-semibold text-[#E3120B]">
                         {row.indicatorCode}
                       </div>
-                      <div className="text-[11px] text-[#929EB3]">{row.indicatorName}</div>
+                      <div className="text-[11px] text-[#59554E]">{row.indicatorName}</div>
                     </td>
-                    <td className="px-3 py-2 text-[#F2F5FC]">
+                    <td className="px-3 py-2 text-[#121212]">
                       {row.country} · {row.region}
                     </td>
-                    <td className="px-3 py-2 text-[#929EB3]">{row.source}</td>
-                    <td className="px-3 py-2 text-[#929EB3]">
+                    <td className="px-3 py-2 text-[#59554E]">{row.source}</td>
+                    <td className="px-3 py-2 text-[#59554E]">
                       {row.frequency} · {row.seasonalAdjustmentStatus}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-[#F2F5FC]">
+                    <td className="font-mono-tabular px-3 py-2 text-[#121212]">
                       {row.observationDate}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-[#929EB3]">
+                    <td className="font-mono-tabular px-3 py-2 text-[#59554E]">
                       {row.retrievalDate}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-right font-semibold text-[#F2F5FC]">
+                    <td className="font-mono-tabular px-3 py-2 text-right font-semibold text-[#121212]">
                       {row.value !== null ? `${formatNumber(row.value)} ${row.unit}` : "—"}
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-[#929EB3]">
+                    <td className="font-mono-tabular px-3 py-2 text-[#59554E]">
                       {row.vintageIdentifier} (v{row.revisionNumber})
                     </td>
-                    <td className="font-mono-tabular px-3 py-2 text-right text-[#22C9A0]">
+                    <td className="font-mono-tabular px-3 py-2 text-right text-[#006BA2]">
                       {row.dataQualityStatus}
                       {row.overallQualityScore !== null ? ` (${row.overallQualityScore.toFixed(0)}%)` : ""}
                     </td>
@@ -404,7 +381,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
         <div className="mt-5 space-y-6">
           {/* Level 1 Descriptive */}
           <div>
-            <h4 className="mb-3 text-xs font-semibold tracking-wide text-[#6578FF]">
+            <h4 className="mb-3 text-xs font-semibold tracking-wide text-[#E3120B]">
               LEVEL 1 — DESCRIPTIVE ANALYSIS ({l1.indicatorCode})
             </h4>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -448,38 +425,38 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           </div>
 
           {/* Level 2 Diagnostic (Epistemic Separation + 7 Drivers) */}
-          <div className="rounded border border-[#273449] bg-[#080D17]/50 p-4">
-            <h4 className="text-xs font-semibold tracking-wide text-[#6578FF]">
+          <div className="rounded border border-[#D6D1C7] bg-[#F4F1EA] p-4">
+            <h4 className="text-xs font-semibold tracking-wide text-[#E3120B]">
               LEVEL 2 — DIAGNOSTIC ANALYSIS (Pemisahan Fakta, Korelasi Statistik, Hipotesis & Interpretasi)
             </h4>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded border border-[#273449]/70 bg-[#111827] p-3">
-                <div className="text-xs font-semibold text-[#22C9A0]">1. Fakta Observasi</div>
-                <ul className="mt-1.5 space-y-1 text-[11px] text-[#F2F5FC]">
+              <div className="rounded border border-[#D6D1C7]/70 bg-[#FFFFFF] p-3">
+                <div className="text-xs font-semibold text-[#006BA2]">1. Fakta Observasi</div>
+                <ul className="mt-1.5 space-y-1 text-[11px] text-[#121212]">
                   {l2.epistemicSeparation.facts.map((f, i) => (
                     <li key={i}>• {f}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded border border-[#273449]/70 bg-[#111827] p-3">
-                <div className="text-xs font-semibold text-[#6578FF]">2. Hubungan Statistik</div>
-                <ul className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+              <div className="rounded border border-[#D6D1C7]/70 bg-[#FFFFFF] p-3">
+                <div className="text-xs font-semibold text-[#E3120B]">2. Hubungan Statistik</div>
+                <ul className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                   {l2.epistemicSeparation.statisticalRelationships.map((s, i) => (
                     <li key={i}>• {s}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded border border-[#273449]/70 bg-[#111827] p-3">
-                <div className="text-xs font-semibold text-[#F5B942]">3. Hipotesis Transmisi</div>
-                <ul className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+              <div className="rounded border border-[#D6D1C7]/70 bg-[#FFFFFF] p-3">
+                <div className="text-xs font-semibold text-[#B45309]">3. Hipotesis Transmisi</div>
+                <ul className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                   {l2.epistemicSeparation.hypotheses.map((h, i) => (
                     <li key={i}>• {h}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded border border-[#273449]/70 bg-[#111827] p-3">
-                <div className="text-xs font-semibold text-[#F2F5FC]">4. Interpretasi Bisnis</div>
-                <ul className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+              <div className="rounded border border-[#D6D1C7]/70 bg-[#FFFFFF] p-3">
+                <div className="text-xs font-semibold text-[#121212]">4. Interpretasi Makroekonomi</div>
+                <ul className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                   {l2.epistemicSeparation.interpretations.map((x, i) => (
                     <li key={i}>• {x}</li>
                   ))}
@@ -489,7 +466,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] text-[#929EB3]">
+                <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Kategori Driver</th>
                     <th className="py-2 pr-3 font-medium">Analisis Pendorong</th>
@@ -497,15 +474,15 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                     <th className="py-2 font-medium">Klasifikasi Kausal</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#273449]/50">
+                <tbody className="divide-y divide-[#D6D1C7]/50">
                   {l2.drivers.map((d) => (
                     <tr key={d.category}>
-                      <td className="py-2 pr-3 font-medium text-[#F2F5FC] whitespace-nowrap">
+                      <td className="py-2 pr-3 font-medium text-[#121212] whitespace-nowrap">
                         {d.category}
                       </td>
-                      <td className="py-2 pr-3 text-[#929EB3]">{d.summary}</td>
-                      <td className="py-2 pr-3 text-[#F5B942] whitespace-nowrap">{d.classification}</td>
-                      <td className="py-2 text-[#22C9A0] whitespace-nowrap">{d.causalStatus}</td>
+                      <td className="py-2 pr-3 text-[#59554E]">{d.summary}</td>
+                      <td className="py-2 pr-3 text-[#B45309] whitespace-nowrap">{d.classification}</td>
+                      <td className="py-2 text-[#006BA2] whitespace-nowrap">{d.causalStatus}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -514,33 +491,33 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
           </div>
 
           {/* Level 3 Predictive */}
-          <div className="rounded border border-[#273449] bg-[#080D17]/50 p-4">
+          <div className="rounded border border-[#D6D1C7] bg-[#F4F1EA] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold tracking-wide text-[#F5B942]">
+              <h4 className="text-xs font-semibold tracking-wide text-[#B45309]">
                 LEVEL 3 — PREDICTIVE ANALYSIS ({l3.estimateLabel})
               </h4>
-              <span className="text-[11px] text-[#929EB3]">{l3.historicalTrendDirection}</span>
+              <span className="text-[11px] text-[#59554E]">{l3.historicalTrendDirection}</span>
             </div>
             <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-12">
               <div className="overflow-x-auto lg:col-span-6">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#273449] text-[#929EB3]">
+                  <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                     <tr>
                       <th className="py-1.5 pr-3 font-medium">Horizon Proyeksi</th>
                       <th className="py-1.5 pr-3 text-right font-medium">Nilai Proyeksi</th>
                       <th className="py-1.5 text-right font-medium">Pita Estimasi ({l1.unit})</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#273449]/50">
+                  <tbody className="divide-y divide-[#D6D1C7]/50">
                     {l3.baselineProjection.map((p) => (
                       <tr key={p.period}>
-                        <td className="py-1.5 pr-3 font-medium text-[#F5B942]">
+                        <td className="py-1.5 pr-3 font-medium text-[#B45309]">
                           {p.period} · ESTIMASI SEMENTARA
                         </td>
-                        <td className="font-mono-tabular py-1.5 pr-3 text-right font-semibold text-[#F2F5FC]">
+                        <td className="font-mono-tabular py-1.5 pr-3 text-right font-semibold text-[#121212]">
                           {formatNumber(p.projectedValue)} {l1.unit}
                         </td>
-                        <td className="font-mono-tabular py-1.5 text-right text-[#929EB3]">
+                        <td className="font-mono-tabular py-1.5 text-right text-[#59554E]">
                           {formatNumber(p.lowerBand)} – {formatNumber(p.upperBand)}
                         </td>
                       </tr>
@@ -549,39 +526,39 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                 </table>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:col-span-6">
-                <div className="rounded border border-[#273449]/60 bg-[#111827] p-2.5">
-                  <div className="text-[11px] font-semibold text-[#22C9A0]">Leading Indicators</div>
-                  <div className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+                <div className="rounded border border-[#D6D1C7]/60 bg-[#FFFFFF] p-2.5">
+                  <div className="text-[11px] font-semibold text-[#006BA2]">Leading Indicators</div>
+                  <div className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                     {l3.leadingIndicators.length === 0 ? (
                       <div>Tidak ada di grup ini</div>
                     ) : (
                       l3.leadingIndicators.map((i) => (
                         <div key={i.code}>
-                          {i.code}: <span className="font-mono-tabular text-[#F2F5FC]">{formatNumber(i.latestValue)}</span> ({i.signal})
+                          {i.code}: <span className="font-mono-tabular text-[#121212]">{formatNumber(i.latestValue)}</span> ({i.signal})
                         </div>
                       ))
                     )}
                   </div>
                 </div>
-                <div className="rounded border border-[#273449]/60 bg-[#111827] p-2.5">
-                  <div className="text-[11px] font-semibold text-[#6578FF]">Coincident Indicators</div>
-                  <div className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+                <div className="rounded border border-[#D6D1C7]/60 bg-[#FFFFFF] p-2.5">
+                  <div className="text-[11px] font-semibold text-[#E3120B]">Coincident Indicators</div>
+                  <div className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                     {l3.coincidentIndicators.map((i) => (
                       <div key={i.code}>
-                        {i.code}: <span className="font-mono-tabular text-[#F2F5FC]">{formatNumber(i.latestValue)}</span> ({i.signal})
+                        {i.code}: <span className="font-mono-tabular text-[#121212]">{formatNumber(i.latestValue)}</span> ({i.signal})
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="rounded border border-[#273449]/60 bg-[#111827] p-2.5">
-                  <div className="text-[11px] font-semibold text-[#F5B942]">Lagging Indicators</div>
-                  <div className="mt-1.5 space-y-1 text-[11px] text-[#929EB3]">
+                <div className="rounded border border-[#D6D1C7]/60 bg-[#FFFFFF] p-2.5">
+                  <div className="text-[11px] font-semibold text-[#B45309]">Lagging Indicators</div>
+                  <div className="mt-1.5 space-y-1 text-[11px] text-[#59554E]">
                     {l3.laggingIndicators.length === 0 ? (
                       <div>Mengikuti siklus dasar</div>
                     ) : (
                       l3.laggingIndicators.map((i) => (
                         <div key={i.code}>
-                          {i.code}: <span className="font-mono-tabular text-[#F2F5FC]">{formatNumber(i.latestValue)}</span> ({i.signal})
+                          {i.code}: <span className="font-mono-tabular text-[#121212]">{formatNumber(i.latestValue)}</span> ({i.signal})
                         </div>
                       ))
                     )}
@@ -591,80 +568,20 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
             </div>
           </div>
 
-          {/* Level 4 Prescriptive (9 Functional Roles) */}
-          <div className="rounded border border-[#273449] bg-[#080D17]/50 p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold tracking-wide text-[#22C9A0]">
-                LEVEL 4 — PRESCRIPTIVE RECOMMENDATIONS (9 Fungsi Manajemen)
-              </h4>
-              <select
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value)}
-                aria-label="Filter Peran Rekomendasi"
-                className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1 text-xs text-[#F2F5FC]"
-              >
-                <option value="ALL">Semua 9 Fungsi</option>
-                {ROLE_OPTIONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] text-[#929EB3]">
-                  <tr>
-                    <th className="py-2 pr-3 font-medium">Fungsi & Prioritas</th>
-                    <th className="py-2 pr-3 font-medium">Masalah & Dampak</th>
-                    <th className="py-2 pr-3 font-medium">Tindakan Disarankan & Alasan</th>
-                    <th className="py-2 pr-3 font-medium">KPI & Trigger</th>
-                    <th className="py-2 font-medium">Risiko Jika Tidak Bertindak</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#273449]/50">
-                  {filteredRoles.map((rec) => (
-                    <tr key={rec.role} className="align-top">
-                      <td className="py-2.5 pr-3 whitespace-nowrap">
-                        <div className="font-semibold text-[#F2F5FC]">{rec.role}</div>
-                        <div className="text-[11px] text-[#F5B942]">
-                          {rec.priority} · {rec.timeHorizon}
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#929EB3]">
-                        <div className="text-[#F2F5FC]">{rec.problemFound}</div>
-                        <div className="mt-1 text-[11px]">Dampak: {rec.potentialImpact}</div>
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#929EB3]">
-                        <div className="text-[#22C9A0]">{rec.recommendedAction}</div>
-                        <div className="mt-1 text-[11px]">Alasan: {rec.rationale}</div>
-                      </td>
-                      <td className="py-2.5 pr-3 text-[11px] text-[#929EB3]">
-                        <div>KPI: {rec.monitoringKpi}</div>
-                        <div className="mt-1 text-[#F5B942]">Trigger: {rec.actionTrigger}</div>
-                      </td>
-                      <td className="py-2.5 text-[11px] text-[#F15B68]">{rec.inactionRisk}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
           {/* Level 5 Strategic (11 Dimensions) */}
-          <div className="rounded border border-[#273449] bg-[#080D17]/50 p-4">
-            <h4 className="mb-3 text-xs font-semibold tracking-wide text-[#6578FF]">
+          <div className="rounded border border-[#D6D1C7] bg-[#F4F1EA] p-4">
+            <h4 className="mb-3 text-xs font-semibold tracking-wide text-[#E3120B]">
               LEVEL 5 — STRATEGIC IMPLICATIONS (11 Dimensi Jangka Menengah & Panjang)
             </h4>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {payload.analysis.level5Strategic.map((s) => (
                 <div
                   key={s.dimension}
-                  className="rounded border border-[#273449]/70 bg-[#111827] p-3"
+                  className="rounded border border-[#D6D1C7]/70 bg-[#FFFFFF] p-3"
                 >
-                  <div className="text-xs font-semibold text-[#F2F5FC]">{s.dimension}</div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#929EB3]">{s.assessment}</p>
-                  <div className="mt-2 border-t border-[#273449]/50 pt-1.5 text-[10px] text-[#22C9A0]">
+                  <div className="text-xs font-semibold text-[#121212]">{s.dimension}</div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#59554E]">{s.assessment}</p>
+                  <div className="mt-2 border-t border-[#D6D1C7]/50 pt-1.5 text-[10px] text-[#006BA2]">
                     Evidence: {s.evidenceBasis}
                   </div>
                 </div>
@@ -705,12 +622,12 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                 loading={loading}
               />
             </div>
-            <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#080D17]/50 p-4 lg:col-span-7">
-              <h4 className="mb-3 text-xs font-semibold text-[#F2F5FC]">
+            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#F4F1EA] p-4 lg:col-span-7">
+              <h4 className="mb-3 text-xs font-semibold text-[#121212]">
                 Peta Transmisi & Hubungan Lintas 12 Modul (Cross-Module Intelligence)
               </h4>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] text-[#929EB3]">
+                <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Jalur Modul</th>
                     <th className="py-2 pr-3 font-medium">Indikator & Lag</th>
@@ -719,10 +636,10 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                     <th className="py-2 font-medium">Ketersediaan Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#273449]/50">
+                <tbody className="divide-y divide-[#D6D1C7]/50">
                   {payload.crossLinks.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-4 text-center text-xs text-[#929EB3]">
+                      <td colSpan={5} className="py-4 text-center text-xs text-[#59554E]">
                         Modul fondasi ini memasok seri waktu & struktur proyeksi ke seluruh jalur transmisi makro lintas modul (P3.02–P3.09 & P3.12).
                       </td>
                     </tr>
@@ -730,22 +647,22 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                     payload.crossLinks.map((link) => (
                       <tr key={link.id}>
                         <td className="py-2.5 pr-3">
-                          <div className="font-medium text-[#F2F5FC]">{link.chainLabel}</div>
-                          <div className="text-[11px] text-[#929EB3]">{link.businessChain}</div>
+                          <div className="font-medium text-[#121212]">{link.chainLabel}</div>
+                          <div className="text-[11px] text-[#59554E]">{link.businessChain}</div>
                         </td>
-                        <td className="font-mono-tabular py-2.5 pr-3 text-[#929EB3]">
+                        <td className="font-mono-tabular py-2.5 pr-3 text-[#59554E]">
                           <div>
                             {link.fromIndicatorCode} → {link.toIndicatorCode}
                           </div>
                           <div className="text-[11px]">Lag: {link.lagPeriods} periode</div>
                         </td>
-                        <td className="font-mono-tabular py-2.5 pr-3 text-right font-semibold text-[#6578FF]">
+                        <td className="font-mono-tabular py-2.5 pr-3 text-right font-semibold text-[#E3120B]">
                           {link.empiricalCorrelation !== null
                             ? `r = ${link.empiricalCorrelation.toFixed(2)}`
                             : "—"}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#22C9A0]">{link.causalLabel}</td>
-                        <td className="py-2.5 text-[#F5B942]">{link.dataAvailability}</td>
+                        <td className="py-2.5 pr-3 text-[#006BA2]">{link.causalLabel}</td>
+                        <td className="py-2.5 text-[#B45309]">{link.dataAvailability}</td>
                       </tr>
                     ))
                   )}
@@ -756,62 +673,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
         </div>
       )}
 
-      {/* TAB 4: FINANCE OS 13-DOMAIN INTEGRATION FOUNDATION */}
-      {activeTab === "finance_os" && payload.financeOsMappings && (
-        <div className="mt-5 space-y-4">
-          <div className="rounded border border-[#22C9A0]/40 bg-[#080D17]/60 px-4 py-3 text-xs text-[#22C9A0]">
-            Perlindungan Integritas Finance OS Aktif: {payload.financeOsMappings.companyName} (Periode{" "}
-            {payload.financeOsMappings.basePeriod}) · Layer penyimpanan:{" "}
-            {payload.financeOsMappings.readOnlyGuarantee.storageLayer} · Tidak mengubah GL aktual, tidak mengirim jurnal akuntansi, dan tidak mengubah budget yang telah disetujui.
-          </div>
 
-          <div className="overflow-x-auto rounded border border-[#273449]">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] bg-[#192235] text-[#929EB3]">
-                <tr>
-                  <th className="px-3 py-2.5 font-medium">Domain Finance OS</th>
-                  <th className="px-3 py-2.5 font-medium">Driver Makro Terkait</th>
-                  <th className="px-3 py-2.5 font-medium">Basis Data</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Baseline Aktual</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Proyeksi Analitik</th>
-                  <th className="px-3 py-2.5 font-medium">Catatan Proteksi & Kompatibilitas</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#273449]/60">
-                {payload.financeOsMappings.domains.map((dom) => (
-                  <tr key={dom.domain} className="hover:bg-[#192235]/40">
-                    <td className="px-3 py-2.5 font-semibold text-[#F2F5FC] whitespace-nowrap">
-                      {dom.domain}
-                    </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-[#6578FF]">
-                      {dom.linkedMacroDrivers.join(", ")}
-                    </td>
-                    <td className="px-3 py-2.5 text-[11px] text-[#929EB3]">
-                      <div>{dom.sourceEntity}</div>
-                      <div>{dom.baselineMetricLabel}</div>
-                    </td>
-                    <td className="font-mono-tabular px-3 py-2.5 text-right text-[#F2F5FC]">
-                      {formatCurrencyAmount(dom.baselineValueIdr, currency)}
-                    </td>
-                    <td
-                      className={`font-mono-tabular px-3 py-2.5 text-right font-semibold ${
-                        dom.projectedAnalyticalDeltaIdr >= 0 ? "text-[#22C9A0]" : "text-[#F15B68]"
-                      }`}
-                    >
-                      {dom.projectedAnalyticalDeltaIdr >= 0 ? "+" : ""}
-                      {formatCurrencyAmount(dom.projectedAnalyticalDeltaIdr, currency)}
-                    </td>
-                    <td className="px-3 py-2.5 text-[11px] text-[#929EB3]">
-                      <div className="text-[#22C9A0]">{dom.writeProtection}</div>
-                      <div>{dom.analyticalNote}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

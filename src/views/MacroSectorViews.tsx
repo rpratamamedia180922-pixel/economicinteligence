@@ -5,7 +5,6 @@ import { ModuleIntelligencePanel } from "../components/ModuleIntelligencePanel";
 import { KpiCard, SectionHeader } from "../components/UiPrimitives";
 import {
   calcAnnualizedVolatility,
-  calcCompanyInflationIndex,
   calcFxReturn,
   calcRealInterestRate,
 } from "../engines/economicCalculations";
@@ -28,42 +27,42 @@ const SECTION_TO_P3_ID: Record<string, Phase3ModuleId> = {
 const MODULE_META: Record<string, { title: string; subtitle: string; category: string }> = {
   inflation: {
     title: "Module 02 — Inflation & Purchasing Power Intelligence",
-    subtitle: "CPI Headline, Core CPI, Food Inflation, PPI Produsen, dan Kalkulator Indeks Inflasi Internal Perusahaan",
+    subtitle: "CPI Headline, Core CPI, Food Inflation, dan PPI Produsen Indonesia untuk pemantauan daya beli & tekanan harga",
     category: "inflation",
   },
   interest_rates: {
     title: "Module 03 — Interest Rate & Yield Curve Intelligence",
-    subtitle: "BI Rate, Fed Funds Rate, SBN Yield Curve 2Y/10Y, Real Interest Rate (Fisher Exact), dan Sensitivitas Utang Korporasi",
+    subtitle: "BI Rate, Fed Funds Rate, SBN Yield Curve 2Y/10Y, dan Real Interest Rate (Fisher Exact)",
     category: "interest_rate",
   },
   fx_intelligence: {
-    title: "Module 04 — FX & Currency Exposure Intelligence",
-    subtitle: "Spot USD/IDR, Cross Rates (EUR, CNY, SGD), Volatilitas Tahunan, dan Skenario Lindung Nilai (Hedging)",
+    title: "Module 04 — FX & Currency Intelligence",
+    subtitle: "Spot USD/IDR, Cross Rates (EUR, CNY, SGD), momentum perubahan nilai tukar, dan volatilitas tahunan",
     category: "fx",
   },
   commodities: {
     title: "Module 05 — Commodity & Energy Intelligence",
-    subtitle: "Brent Crude Oil, Thermal Coal Newcastle, CPO, Emas XAU, Tembaga LME, dan Transmisi ke COGS & Logistik",
+    subtitle: "Brent Crude Oil, Thermal Coal Newcastle, CPO, Emas XAU, dan Tembaga LME di pasar global",
     category: "commodity",
   },
   gdp_growth: {
     title: "Module 06 — GDP & Macroeconomic Growth",
-    subtitle: "Real GDP Indonesia, Konsumsi Rumah Tangga, Investasi (PMTB), dan Elastisitas Permintaan Sektor",
+    subtitle: "Real GDP Indonesia, Konsumsi Rumah Tangga, Investasi (PMTB), dan dinamika pertumbuhan agregat",
     category: "gdp",
   },
   labor: {
     title: "Module 07 — Labor & Wage Intelligence",
-    subtitle: "Tingkat Pengangguran Terbuka (TPT), Pertumbuhan Upah Industri, dan Proyeksi Biaya Tenaga Kerja",
+    subtitle: "Tingkat Pengangguran Terbuka (TPT), Pertumbuhan Upah Nominal, dan perbandingan daya beli riil",
     category: "labor",
   },
   industry: {
     title: "Module 08 — Industry & Sector Intelligence",
-    subtitle: "PMI Manufaktur, Pertumbuhan Sektoral, Tekanan Margin Industri, dan Benchmark Kompetitif",
+    subtitle: "PMI Manufaktur, spread harga produsen terhadap konsumen (PPI–CPI), dan siklus aktivitas sektoral",
     category: "industry",
   },
   global_macro: {
     title: "Module 09 — Global Economic Intelligence",
-    subtitle: "Pertumbuhan PDB Global, Amerika Serikat, Tiongkok, Kebijakan Bank Sentral Global, dan Transmisi Kontagion",
+    subtitle: "Pertumbuhan PDB Global, Amerika Serikat, Tiongkok, diferensial suku bunga bank sentral, dan dinamika eksternal",
     category: "global",
   },
 };
@@ -77,21 +76,13 @@ export function MacroSectorViews({
   seriesByCode: Record<string, Array<{ date: string; value: number }>>;
   loading: boolean;
 }) {
-  const { indicators, companies, activeCompanyId, periodFilter } = useAppStore();
+  const { indicators, periodFilter } = useAppStore();
   const meta = MODULE_META[section] ?? MODULE_META.inflation;
   const sliceCount = periodFilter === "6M" ? 6 : periodFilter === "12M" ? 12 : 24;
-
-  // Custom calculator interactive controls for Modules 02, 03, 04
-  const [hedgeRatioInput, setHedgeRatioInput] = useState(45);
-  const [floatingDebtB, setFloatingDebtB] = useState(980);
-  const [energyWeight, setEnergyWeight] = useState(25);
-  const [wageWeight, setWageWeight] = useState(30);
 
   const sectorIndicators = useMemo(() => {
     return indicators.filter((ind) => ind.category === meta.category);
   }, [indicators, meta.category]);
-
-  const activeCompany = companies.find((c) => c.id === activeCompanyId) ?? companies[0];
 
   const multiLineOption = useMemo<echarts.EChartsCoreOption | null>(() => {
     if (sectorIndicators.length === 0) return null;
@@ -99,7 +90,7 @@ export function MacroSectorViews({
     const baseSeries = (seriesByCode[primary.code] ?? []).slice(-sliceCount);
     if (baseSeries.length === 0) return null;
 
-    const palette = ["#6578FF", "#22C9A0", "#F5B942", "#F15B68", "#A78BFA"];
+    const palette = ["#E3120B", "#006BA2", "#B45309", "#B91C1C", "#A78BFA"];
     const dates = baseSeries.map((p) => p.date);
 
     // If scales differ widely (e.g. commodities Brent 74 vs Gold 3070), normalize or pick top 3 compatible
@@ -119,20 +110,20 @@ export function MacroSectorViews({
       ...TERMINAL_CHART_BASE,
       legend: {
         top: 0,
-        textStyle: { color: "#929EB3", fontSize: 11 },
+        textStyle: { color: "#59554E", fontSize: 11 },
       },
       grid: { top: 38, left: 52, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: dates,
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#59554E", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
       },
       yAxis: {
         type: "value",
         scale: true,
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-        axisLabel: { color: "#929EB3", fontSize: 11 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 11 },
       },
       series: seriesList,
     };
@@ -149,20 +140,20 @@ export function MacroSectorViews({
 
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 48, right: 20, bottom: 28, containLabel: true },
       xAxis: {
         type: "category",
         data: ["Policy Rate", "2Y Benchmark", "5Y Interpolated", "10Y Benchmark"],
-        axisLabel: { color: "#929EB3", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#273449" } },
+        axisLabel: { color: "#59554E", fontSize: 11 },
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
       },
       yAxis: {
         type: "value",
         min: 3,
         max: 8,
-        axisLabel: { color: "#929EB3", fontSize: 11, formatter: "{value}%" },
-        splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 11, formatter: "{value}%" },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
       },
       series: [
         {
@@ -170,36 +161,31 @@ export function MacroSectorViews({
           type: "line",
           smooth: 0.3,
           data: [bi, sbn2, Number(((sbn2 + sbn10) / 2).toFixed(2)), sbn10],
-          lineStyle: { color: "#22C9A0", width: 2.5 },
-          itemStyle: { color: "#22C9A0" },
+          lineStyle: { color: "#006BA2", width: 2.5 },
+          itemStyle: { color: "#006BA2" },
         },
         {
           name: "United States (UST / Fed)",
           type: "line",
           smooth: 0.3,
           data: [fed, Number((fed + 0.15).toFixed(2)), Number(((fed + ust10) / 2).toFixed(2)), ust10],
-          lineStyle: { color: "#6578FF", width: 2.5 },
-          itemStyle: { color: "#6578FF" },
+          lineStyle: { color: "#E3120B", width: 2.5 },
+          itemStyle: { color: "#E3120B" },
         },
       ],
     };
   }, [section, indicators]);
 
-  // Analytical callouts using centralized calculation engine
+  // Pure macroeconomic statistics & spreads
   const cpiVal = indicators.find((i) => i.code === "IDN_CPI_YOY")?.latestValue ?? 2.76;
+  const coreCpiVal = indicators.find((i) => i.code === "IDN_CORE_CPI")?.latestValue ?? 2.1;
   const ppiVal = indicators.find((i) => i.code === "IDN_PPI_YOY")?.latestValue ?? 3.4;
-  const wageVal = indicators.find((i) => i.code === "IDN_WAGE_GROWTH")?.latestValue ?? 5.85;
   const biVal = indicators.find((i) => i.code === "IDN_BI_RATE")?.latestValue ?? 5.0;
+  const fedVal = indicators.find((i) => i.code === "USA_FED_RATE")?.latestValue ?? 3.5;
 
-  const customCompanyInflation = calcCompanyInflationIndex(
-    [
-      { name: "PPI Produsen", weightPct: 100 - energyWeight - wageWeight, inflationPct: ppiVal },
-      { name: "Energi", weightPct: energyWeight, inflationPct: 4.1 },
-      { name: "Upah", weightPct: wageWeight, inflationPct: wageVal },
-    ],
-    "Current"
-  );
-
+  const headlineCoreSpread = cpiVal - coreCpiVal;
+  const ppiCpiSpread = ppiVal - cpiVal;
+  const biFedSpread = biVal - fedVal;
   const realRateCalc = calcRealInterestRate(biVal, cpiVal, "Current");
   const fxSeries = (seriesByCode["FX_USD_IDR"] ?? []).map((p) => p.value);
   const fxVol = calcAnnualizedVolatility(fxSeries, 12, "24M");
@@ -258,119 +244,86 @@ export function MacroSectorViews({
               loading={loading}
             />
           ) : (
-            <div className="h-full rounded-lg border border-[#273449] bg-[#111827] p-5">
-              <h3 className="text-sm font-semibold text-[#F2F5FC]">
-                Kalkulator Transmisi Perusahaan
+            <div className="h-full rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+              <h3 className="text-sm font-semibold text-[#121212]">
+                Ringkasan Statistik Makroekonomi
               </h3>
-              <p className="mt-1 text-xs text-[#929EB3]">
-                {activeCompany?.name ?? "Perusahaan Aktif"} · Formula Terpusat v1.0.0
+              <p className="mt-1 text-xs text-[#59554E]">
+                Metrik perbandingan & spread indikator ({periodFilter})
               </p>
 
               {section === "inflation" && (
-                <div className="mt-4 space-y-3">
-                  <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
-                      <span>Bobot Energi & Logistik</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">{energyWeight}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={5}
-                      max={50}
-                      value={energyWeight}
-                      onChange={(e) => setEnergyWeight(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
-                    />
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-[#59554E]">Spread Headline vs Core CPI</span>
+                    <span className="font-mono-tabular font-semibold text-[#B45309]">
+                      {headlineCoreSpread >= 0 ? "+" : ""}{formatNumber(headlineCoreSpread)} pp
+                    </span>
                   </div>
-                  <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
-                      <span>Bobot Upah & Tenaga Kerja</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">{wageWeight}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={50}
-                      value={wageWeight}
-                      onChange={(e) => setWageWeight(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
-                    />
+                  <div className="flex justify-between">
+                    <span className="text-[#59554E]">Spread PPI vs CPI</span>
+                    <span className="font-mono-tabular font-semibold text-[#121212]">
+                      {ppiCpiSpread >= 0 ? "+" : ""}{formatNumber(ppiCpiSpread)} pp
+                    </span>
                   </div>
-                  <div className="border-t border-[#273449] pt-3">
-                    <div className="text-xs text-[#929EB3]">Company Inflation Index</div>
-                    <div className="font-mono-tabular mt-1 text-2xl font-semibold text-[#F5B942]">
-                      {formatNumber(customCompanyInflation.output)}%
-                    </div>
-                    <div className="mt-1 text-[11px] text-[#929EB3]">
-                      Formula: {customCompanyInflation.formulaExpression}
-                    </div>
+                  <div className="flex justify-between border-t border-[#D6D1C7] pt-3">
+                    <span className="text-[#59554E]">Suku Bunga Riil (Fisher Exact)</span>
+                    <span className="font-mono-tabular font-semibold text-[#006BA2]">
+                      {formatNumber(realRateCalc.output)}%
+                    </span>
                   </div>
+                  <p className="text-[11px] leading-relaxed text-[#59554E]">
+                    Selisih positif PPI terhadap CPI menunjukkan tekanan harga di tingkat produsen cenderung lebih tinggi dibanding inflasi konsumen.
+                  </p>
                 </div>
               )}
 
               {section === "fx_intelligence" && (
-                <div className="mt-4 space-y-3">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#929EB3]">Return USD/IDR MoM</span>
-                    <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-[#59554E]">Return USD/IDR MoM</span>
+                    <span className="font-mono-tabular font-semibold text-[#121212]">
                       {formatSignedPct(fxRet?.output)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#929EB3]">Volatilitas Tahunan (24M)</span>
-                    <span className="font-mono-tabular font-semibold text-[#F5B942]">
+                  <div className="flex justify-between">
+                    <span className="text-[#59554E]">Volatilitas Tahunan (24M)</span>
+                    <span className="font-mono-tabular font-semibold text-[#B45309]">
                       {formatNumber(fxVol.output)}%
                     </span>
                   </div>
-                  <div>
-                    <div className="flex justify-between text-xs text-[#929EB3]">
-                      <span>Simulasi Rasio Hedging FX</span>
-                      <span className="font-mono-tabular text-[#22C9A0]">{hedgeRatioInput}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={hedgeRatioInput}
-                      onChange={(e) => setHedgeRatioInput(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#22C9A0]"
-                    />
-                  </div>
-                  <div className="border-t border-[#273449] pt-3 text-xs text-[#929EB3]">
-                    Eksposur COGS Impor Terbuka (Unhedged) pada depresiasi +5%:{" "}
-                    <span className="font-mono-tabular font-semibold text-[#F2F5FC]">
-                      +{((1 - hedgeRatioInput / 100) * 5 * 0.44).toFixed(2)}% COGS
+                  <div className="flex justify-between border-t border-[#D6D1C7] pt-3">
+                    <span className="text-[#59554E]">Diferensial BI Rate – Fed Funds</span>
+                    <span className="font-mono-tabular font-semibold text-[#006BA2]">
+                      {biFedSpread >= 0 ? "+" : ""}{formatNumber(biFedSpread)} pp
                     </span>
                   </div>
+                  <p className="text-[11px] leading-relaxed text-[#59554E]">
+                    Selisih imbal hasil kebijakan moneter menjadi salah satu faktor pemantauan stabilitas kurs dan arus modal eksternal.
+                  </p>
                 </div>
               )}
 
               {section !== "inflation" && section !== "fx_intelligence" && (
-                <div className="mt-4 space-y-3 text-xs">
-                  <div>
-                    <div className="flex justify-between text-[#929EB3]">
-                      <span>Utang Floating Rate (Miliar IDR)</span>
-                      <span className="font-mono-tabular text-[#F2F5FC]">Rp {floatingDebtB} M</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={100}
-                      max={2500}
-                      step={50}
-                      value={floatingDebtB}
-                      onChange={(e) => setFloatingDebtB(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#6578FF]"
-                    />
-                  </div>
-                  <div className="flex justify-between border-t border-[#273449] pt-3">
-                    <span className="text-[#929EB3]">Dampak +100 bps Suku Bunga</span>
-                    <span className="font-mono-tabular font-semibold text-[#F15B68]">
-                      +Rp {(floatingDebtB * 0.01).toFixed(1)} M / tahun
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#929EB3]">
-                    Gunakan tab Financial Impact Engine untuk simulasi penuh ke EBITDA, Net Income, Working Capital, dan Cash Flow.
-                  </div>
+                <div className="mt-4 space-y-2.5 text-xs">
+                  {sectorIndicators.slice(0, 5).map((ind) => {
+                    const pts = (seriesByCode[ind.code] ?? []).slice(-sliceCount).map((p) => p.value);
+                    const minV = pts.length ? Math.min(...pts) : null;
+                    const maxV = pts.length ? Math.max(...pts) : null;
+                    return (
+                      <div key={ind.code} className="rounded border border-[#D6D1C7]/60 bg-[#F4F1EA] px-3 py-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular font-semibold text-[#E3120B]">{ind.code}</span>
+                          <span className="font-mono-tabular font-semibold text-[#121212]">
+                            {ind.latestValue !== null ? `${formatNumber(ind.latestValue)} ${ind.unit}` : "—"}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 font-mono-tabular text-[11px] text-[#59554E]">
+                          Rentang {periodFilter}: {minV !== null ? formatNumber(minV) : "—"} – {maxV !== null ? formatNumber(maxV) : "—"}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

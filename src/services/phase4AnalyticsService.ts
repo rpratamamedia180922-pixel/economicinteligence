@@ -768,7 +768,7 @@ export async function executeEventStudyAnalysis(params: {
       persistenceType: res.persistenceType,
       studyResultsJson: res,
       financialOutcomeJson: {
-        channelNote: `Dampak event ${eventRow.eventType} terhadap ${params.indicatorCode} diteruskan ke Finance OS sesuai eksposur perusahaan.`,
+        channelNote: `Dampak event ${eventRow.eventType} terhadap dinamika ${params.indicatorCode} dianalisis sebagai transmisi indikator makroekonomi.`,
       },
       dataVintage: "latest",
       validationStatus: "validated",
@@ -847,7 +847,7 @@ export async function getIndustryResearchReport(params: {
 
   const result = analyzeIndustryResearch({
     sectorCode: params.sectorCode ?? "MANUFACTURING",
-    companyName: comp?.name ?? "Perusahaan Aktif",
+    companyName: `Sektor ${params.sectorCode ?? "MANUFACTURING"}`,
     companyEbitdaMarginPct: comp ? Number(comp.ebitdaMarginPct) : 19.2,
     companyExposures: {
       importCostSharePct: exp ? Number(exp.importCostSharePct) : 44,
@@ -1137,11 +1137,11 @@ export async function getPhase4AnalyticsOverview(params: {
     causalMethodNote: "Korelasi bergulir & analisis regresi diferensial pertama dengan kontrol suku bunga",
     estimatedEffectText: `r(USD/IDR, PPI) = ${fxCorr.metrics.pearson} (${fxCorr.metrics.direction})`,
     confidenceIntervalText: `[${fxCorr.metrics.confidenceInterval95[0]}, ${fxCorr.metrics.confidenceInterval95[1]}]`,
-    companyName: comp?.name ?? "PT Nusantara Manufaktur Industri",
-    companyExposureSummary: "Transmisi utama melalui bahan baku impor, energi produksi, dan biaya utang mengambang",
-    recommendedRoleOwner: "CFO & Procurement Director",
-    recommendedAction: "Optimalkan rasio lindung nilai FX impor dan kunci kontrak pemasok strategis kuartal berjalan",
-    monitoringKpi: "Gross Margin %, Net FX Exposure Ratio, & PPI-CPI Spread",
+    companyName: "Ekonomi Indonesia",
+    companyExposureSummary: "Transmisi utama melalui inflasi produsen (PPI), nilai tukar USD/IDR, dan arah suku bunga acuan",
+    recommendedRoleOwner: "Tim Riset Makro",
+    recommendedAction: "Pantau spread PPI–CPI, momentum inflasi inti, dan pergerakan kurs USD/IDR secara berkala",
+    monitoringKpi: "CPI YoY, Core Inflation, & PPI–CPI Spread",
     triggerCondition: "Jika USD/IDR menembus Rp 16.200 atau spread PPI-CPI melebar > +100 bps",
   });
 

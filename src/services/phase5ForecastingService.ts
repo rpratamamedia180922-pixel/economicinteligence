@@ -848,11 +848,6 @@ export async function executeForecastPipeline(params: {
       ]);
     }
 
-    // Company context & grounded 4-level / 16-section Indonesian narrative
-    const [comp] = params.companyId
-      ? await db.select().from(companies).where(and(eq(companies.id, params.companyId), eq(companies.organizationId, params.organizationId))).limit(1)
-      : await db.select().from(companies).where(eq(companies.organizationId, params.organizationId)).limit(1);
-
     const narInput = {
       indicatorCode: indicator.code,
       indicatorName: indicator.name,
@@ -870,7 +865,6 @@ export async function executeForecastPipeline(params: {
       topDrivers,
       stationaritySummary: stationarityNote,
       residualDiagnosticSummary: residualNote,
-      companyName: comp?.name,
     };
     const groundedNar = buildGroundedPhase5Narrative(narInput);
     const finalNar = await synthesizeNarrativeWithGeminiIfAvailable(groundedNar, narInput);

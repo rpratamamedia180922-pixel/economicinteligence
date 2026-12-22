@@ -527,7 +527,9 @@ describe("Phase 3 Narrative Intelligence & Finance OS 13-Domain Adapters", () =>
     expect(narrative.sections.map((s) => s.sectionCode)).toEqual([
       "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
     ]);
-    expect(narrative.sections[0].body).toContain("PT Nusantara Manufaktur Industri");
+    expect(narrative.sections[0].body).not.toContain("PT Nusantara Manufaktur Industri");
+    expect(narrative.sections[5].heading).toBe("F. MACROECONOMIC IMPLICATION");
+    expect(narrative.sections[6].heading).toBe("G. MONITORING & POLICY SIGNALS");
 
     const bundle = buildFinanceOsAdapterMappings(
       {

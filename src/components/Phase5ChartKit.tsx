@@ -24,7 +24,7 @@ export function InstitutionalChartCard({
   frequency,
   dateRange,
   source,
-  distinctionNote = "Garis putih solid = Aktual Historis · Garis emerald = Proyeksi Model",
+  distinctionNote = "Garis hitam solid = Aktual Historis · Garis biru putus-putus = Proyeksi Model",
   freshnessLabel = "Verified Vintage Cutoff",
   option,
   height = 300,
@@ -32,7 +32,7 @@ export function InstitutionalChartCard({
   rightSlot,
 }: ChartMetadataProps) {
   return (
-    <div className="space-y-0 rounded-lg border border-[#273449] bg-[#111827] overflow-hidden">
+    <div className="space-y-0 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] overflow-hidden">
       <ChartContainer
         title={title}
         subtitle={description}
@@ -41,23 +41,23 @@ export function InstitutionalChartCard({
         loading={loading}
         rightSlot={
           rightSlot ?? (
-            <span className="font-mono-tabular text-[11px] text-[#22C9A0]">
+            <span className="font-mono-tabular text-[11px] text-[#006BA2]">
               {freshnessLabel}
             </span>
           )
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#273449] bg-[#0B111E] px-4 py-2 text-[11px] text-[#929EB3]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6D1C7] bg-[#EDE9E0] px-4 py-2 text-[11px] text-[#59554E]">
         <div className="flex flex-wrap items-center gap-3">
-          <span>Unit: <strong className="font-mono-tabular text-[#F2F5FC]">{unit}</strong></span>
+          <span>Unit: <strong className="font-mono-tabular text-[#121212]">{unit}</strong></span>
           <span>·</span>
-          <span>Frekuensi: <strong className="text-[#F2F5FC]">{frequency}</strong></span>
+          <span>Frekuensi: <strong className="text-[#121212]">{frequency}</strong></span>
           <span>·</span>
-          <span>Rentang: <strong className="font-mono-tabular text-[#F2F5FC]">{dateRange}</strong></span>
+          <span>Rentang: <strong className="font-mono-tabular text-[#121212]">{dateRange}</strong></span>
           <span>·</span>
-          <span>Sumber: <strong className="text-[#F2F5FC]">{source}</strong></span>
+          <span>Sumber: <strong className="text-[#121212]">{source}</strong></span>
         </div>
-        <span className="text-[#6578FF]">{distinctionNote}</span>
+        <span className="text-[#E3120B]">{distinctionNote}</span>
       </div>
     </div>
   );
@@ -99,28 +99,28 @@ export function buildFanForecastOption(params: {
       trigger: "axis",
       valueFormatter: (v: unknown) => (typeof v === "number" ? `${v} ${unit}` : "-"),
     },
-    legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+    legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
     grid: { top: 38, left: 54, right: 20, bottom: 26, containLabel: true },
     xAxis: {
       type: "category",
       data: dates,
-      axisLabel: { color: "#929EB3", fontSize: 10 },
-      axisLine: { lineStyle: { color: "#273449" } },
+      axisLabel: { color: "#59554E", fontSize: 10 },
+      axisLine: { lineStyle: { color: "#D6D1C7" } },
     },
     yAxis: {
       type: "value",
       scale: true,
-      splitLine: { lineStyle: { color: "#273449", type: "dashed" } },
-      axisLabel: { color: "#929EB3", fontSize: 11 },
+      splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+      axisLabel: { color: "#59554E", fontSize: 11 },
     },
     series: [
       { name: "95% Lower Base", type: "line", stack: "ci95", symbol: "none", lineStyle: { opacity: 0 }, data: lo95, silent: true },
-      { name: "Band 95%", type: "line", stack: "ci95", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(101, 120, 255, 0.14)" }, data: band95 },
+      { name: "Band 95%", type: "line", stack: "ci95", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(227, 18, 11, 0.09)" }, data: band95 },
       { name: "80% Lower Base", type: "line", stack: "ci80", symbol: "none", lineStyle: { opacity: 0 }, data: lo80, silent: true },
-      { name: "Band 80%", type: "line", stack: "ci80", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(34, 201, 160, 0.24)" }, data: band80 },
-      { name: "Aktual Historis", type: "line", data: histLine, lineStyle: { color: "#F2F5FC", width: 2 }, itemStyle: { color: "#F2F5FC" } },
-      { name: `Proyeksi (${modelLabel})`, type: "line", data: predLine, lineStyle: { color: "#22C9A0", width: 2.5, type: "dashed" }, itemStyle: { color: "#22C9A0" } },
-      { name: "Benchmark Random Walk", type: "line", data: baseLine, lineStyle: { color: "#929EB3", width: 1.3, type: "dotted" }, itemStyle: { color: "#929EB3" } },
+      { name: "Band 80%", type: "line", stack: "ci80", symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(0, 107, 162, 0.16)" }, data: band80 },
+      { name: "Aktual Historis", type: "line", data: histLine, lineStyle: { color: "#121212", width: 2 }, itemStyle: { color: "#121212" } },
+      { name: `Proyeksi (${modelLabel})`, type: "line", data: predLine, lineStyle: { color: "#006BA2", width: 2.5, type: "dashed" }, itemStyle: { color: "#006BA2" } },
+      { name: "Benchmark Random Walk", type: "line", data: baseLine, lineStyle: { color: "#59554E", width: 1.3, type: "dotted" }, itemStyle: { color: "#59554E" } },
     ],
   };
 }
@@ -135,14 +135,14 @@ export function buildActualVsPredictedScatterOption(
   const maxV = Math.max(...allVals);
   return {
     ...TERMINAL_CHART_BASE,
-    tooltip: { trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC", fontSize: 12 } },
-    legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+    tooltip: { trigger: "item", backgroundColor: "#F7F5F0", borderColor: "#D6D1C7", textStyle: { color: "#121212", fontSize: 12 } },
+    legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
     grid: { top: 38, left: 52, right: 20, bottom: 28, containLabel: true },
-    xAxis: { type: "value", scale: true, name: "Aktual", nameTextStyle: { color: "#929EB3", fontSize: 10 }, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
-    yAxis: { type: "value", scale: true, name: "Prediksi", nameTextStyle: { color: "#929EB3", fontSize: 10 }, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+    xAxis: { type: "value", scale: true, name: "Aktual", nameTextStyle: { color: "#59554E", fontSize: 10 }, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
+    yAxis: { type: "value", scale: true, name: "Prediksi", nameTextStyle: { color: "#59554E", fontSize: 10 }, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
     series: [
-      { name: "Garis Ideal (Aktual = Prediksi)", type: "line", symbol: "none", lineStyle: { color: "#F5B942", type: "dashed" }, data: [[minV, minV], [maxV, maxV]] },
-      { name: "Titik Uji Out-of-Sample", type: "scatter", symbolSize: 9, itemStyle: { color: "#6578FF" }, data: pts },
+      { name: "Garis Ideal (Aktual = Prediksi)", type: "line", symbol: "none", lineStyle: { color: "#B45309", type: "dashed" }, data: [[minV, minV], [maxV, maxV]] },
+      { name: "Titik Uji Out-of-Sample", type: "scatter", symbolSize: 9, itemStyle: { color: "#E3120B" }, data: pts },
     ],
   };
 }
@@ -153,16 +153,16 @@ export function buildResidualDiagnosticOption(
   if (!residuals.length) return null;
   return {
     ...TERMINAL_CHART_BASE,
-    legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+    legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
     grid: { top: 36, left: 50, right: 20, bottom: 24, containLabel: true },
-    xAxis: { type: "category", data: residuals.map((r) => r.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
-    yAxis: { type: "value", splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+    xAxis: { type: "category", data: residuals.map((r) => r.date), axisLabel: { color: "#59554E", fontSize: 10 } },
+    yAxis: { type: "value", splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
     series: [
       {
         name: "Residual Error (Actual - Fitted)",
         type: "bar",
         data: residuals.map((r) => r.residual),
-        itemStyle: { color: (p: { value: number }) => (p.value >= 0 ? "#22C9A0" : "#F15B68") },
+        itemStyle: { color: (p: { value: number }) => (p.value >= 0 ? "#006BA2" : "#B91C1C") },
       },
     ],
   };
@@ -174,15 +174,15 @@ export function buildAcfPacfOption(
   if (!acfPacf.length) return null;
   return {
     ...TERMINAL_CHART_BASE,
-    legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+    legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
     grid: { top: 36, left: 48, right: 20, bottom: 24, containLabel: true },
-    xAxis: { type: "category", data: acfPacf.map((a) => `Lag ${a.lag}`), axisLabel: { color: "#929EB3", fontSize: 10 } },
-    yAxis: { type: "value", min: -1, max: 1, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+    xAxis: { type: "category", data: acfPacf.map((a) => `Lag ${a.lag}`), axisLabel: { color: "#59554E", fontSize: 10 } },
+    yAxis: { type: "value", min: -1, max: 1, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
     series: [
-      { name: "ACF", type: "bar", data: acfPacf.map((a) => a.acf), itemStyle: { color: "#6578FF" } },
-      { name: "PACF", type: "bar", data: acfPacf.map((a) => a.pacf), itemStyle: { color: "#22C9A0" } },
-      { name: "CI Upper (95%)", type: "line", symbol: "none", data: acfPacf.map((a) => a.ciBound), lineStyle: { color: "#F5B942", type: "dashed", width: 1 } },
-      { name: "CI Lower (95%)", type: "line", symbol: "none", data: acfPacf.map((a) => -a.ciBound), lineStyle: { color: "#F5B942", type: "dashed", width: 1 } },
+      { name: "ACF", type: "bar", data: acfPacf.map((a) => a.acf), itemStyle: { color: "#E3120B" } },
+      { name: "PACF", type: "bar", data: acfPacf.map((a) => a.pacf), itemStyle: { color: "#006BA2" } },
+      { name: "CI Upper (95%)", type: "line", symbol: "none", data: acfPacf.map((a) => a.ciBound), lineStyle: { color: "#B45309", type: "dashed", width: 1 } },
+      { name: "CI Lower (95%)", type: "line", symbol: "none", data: acfPacf.map((a) => -a.ciBound), lineStyle: { color: "#B45309", type: "dashed", width: 1 } },
     ],
   };
 }
@@ -203,11 +203,11 @@ export function buildHeatmapComparisonOption(
   });
   return {
     ...TERMINAL_CHART_BASE,
-    tooltip: { position: "top", trigger: "item", backgroundColor: "#192235", borderColor: "#273449", textStyle: { color: "#F2F5FC" } },
+    tooltip: { position: "top", trigger: "item", backgroundColor: "#FFFFFF", borderColor: "#121212", textStyle: { color: "#121212" } },
     grid: { top: 20, left: 130, right: 20, bottom: 32 },
-    xAxis: { type: "category", data: cols, axisLabel: { color: "#F2F5FC", fontSize: 11 } },
-    yAxis: { type: "category", data: models, axisLabel: { color: "#929EB3", fontSize: 11 } },
-    visualMap: { min: 0, max: maxVal, show: false, inRange: { color: ["#22C9A0", "#6578FF", "#F15B68"] } },
-    series: [{ name: "Skor Error", type: "heatmap", data, label: { show: true, color: "#F2F5FC", fontSize: 11 } }],
+    xAxis: { type: "category", data: cols, axisLabel: { color: "#121212", fontSize: 11 } },
+    yAxis: { type: "category", data: models, axisLabel: { color: "#59554E", fontSize: 11 } },
+    visualMap: { min: 0, max: maxVal, show: false, inRange: { color: ["#E6F0F5", "#F9E7E6", "#F2B6B3"] } },
+    series: [{ name: "Skor Error", type: "heatmap", data, label: { show: true, color: "#121212", fontSize: 11 } }],
   };
 }

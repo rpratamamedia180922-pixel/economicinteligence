@@ -99,13 +99,13 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
     const targetVar = resData.varSvar.variables[0];
     const shocks = resData.varSvar.variables as string[];
     const horizons = [1, 2, 3, 4, 5, 6, 7, 8];
-    const colors = ["#6578FF", "#22C9A0", "#F5B942", "#F15B68"];
+    const colors = ["#E3120B", "#006BA2", "#B45309", "#B91C1C"];
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 36, left: 48, right: 20, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: horizons.map((h) => `T+${h}`), axisLabel: { color: "#929EB3" } },
-      yAxis: { type: "value", splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+      xAxis: { type: "category", data: horizons.map((h) => `T+${h}`), axisLabel: { color: "#59554E" } },
+      yAxis: { type: "value", splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
       series: shocks.map((sVar, idx) => ({
         name: `Shock ${sVar} -> ${targetVar}`,
         type: "line",
@@ -121,13 +121,13 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
     const targetVar = resData.varSvar.variables[0];
     const rows = (resData.varSvar.fevd as any[]).filter((f) => f.targetVariable === targetVar);
     const shocks = resData.varSvar.variables as string[];
-    const colors = ["#6578FF", "#22C9A0", "#F5B942", "#F15B68"];
+    const colors = ["#E3120B", "#006BA2", "#B45309", "#B91C1C"];
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 36, left: 48, right: 20, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: rows.map((r) => `T+${r.horizon}`), axisLabel: { color: "#929EB3" } },
-      yAxis: { type: "value", max: 100, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+      xAxis: { type: "category", data: rows.map((r) => `T+${r.horizon}`), axisLabel: { color: "#59554E" } },
+      yAxis: { type: "value", max: 100, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
       series: shocks.map((sVar, idx) => ({
         name: sVar,
         type: "bar",
@@ -143,14 +143,14 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
     const traj = resData.output.stateTrajectory as Array<{ date: string; observedValue: number; filteredState: number; smoothedState: number }>;
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 52, right: 20, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: traj.map((t) => t.date), axisLabel: { color: "#929EB3", fontSize: 10 } },
-      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+      xAxis: { type: "category", data: traj.map((t) => t.date), axisLabel: { color: "#59554E", fontSize: 10 } },
+      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
       series: [
-        { name: "Observed Value (Aktual)", type: "line", data: traj.map((t) => t.observedValue), lineStyle: { color: "#929EB3", width: 1.5, type: "dotted" } },
-        { name: "Kalman Filtered State", type: "line", data: traj.map((t) => t.filteredState), lineStyle: { color: "#6578FF", width: 2 } },
-        { name: "RTS Smoothed Underlying Trend", type: "line", data: traj.map((t) => t.smoothedState), lineStyle: { color: "#22C9A0", width: 2.5 } },
+        { name: "Observed Value (Aktual)", type: "line", data: traj.map((t) => t.observedValue), lineStyle: { color: "#59554E", width: 1.5, type: "dotted" } },
+        { name: "Kalman Filtered State", type: "line", data: traj.map((t) => t.filteredState), lineStyle: { color: "#E3120B", width: 2 } },
+        { name: "RTS Smoothed Underlying Trend", type: "line", data: traj.map((t) => t.smoothedState), lineStyle: { color: "#006BA2", width: 2.5 } },
       ],
     };
   }, [mode, resData]);
@@ -162,13 +162,13 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
     const dates = [...cs.map((c) => c.date), ...vf.map((f) => f.targetDate)];
     return {
       ...TERMINAL_CHART_BASE,
-      legend: { top: 0, textStyle: { color: "#929EB3", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: "#59554E", fontSize: 11 } },
       grid: { top: 38, left: 52, right: 20, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: dates, axisLabel: { color: "#929EB3", fontSize: 10 } },
-      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#273449", type: "dashed" } }, axisLabel: { color: "#929EB3" } },
+      xAxis: { type: "category", data: dates, axisLabel: { color: "#59554E", fontSize: 10 } },
+      yAxis: { type: "value", scale: true, splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } }, axisLabel: { color: "#59554E" } },
       series: [
-        { name: "Volatilitas Kondisional Tahunan (%)", type: "line", data: [...cs.map((c) => c.annualizedVolPct), ...vf.map(() => null)], lineStyle: { color: "#F5B942", width: 2 } },
-        { name: "Proyeksi Volatilitas (Out-of-Sample)", type: "line", data: [...cs.slice(0, -1).map(() => null), cs[cs.length - 1]?.annualizedVolPct ?? null, ...vf.map((f) => f.annualizedVolPct)], lineStyle: { color: "#F15B68", width: 2.5, type: "dashed" } },
+        { name: "Volatilitas Kondisional Tahunan (%)", type: "line", data: [...cs.map((c) => c.annualizedVolPct), ...vf.map(() => null)], lineStyle: { color: "#B45309", width: 2 } },
+        { name: "Proyeksi Volatilitas (Out-of-Sample)", type: "line", data: [...cs.slice(0, -1).map(() => null), cs[cs.length - 1]?.annualizedVolPct ?? null, ...vf.map((f) => f.annualizedVolPct)], lineStyle: { color: "#B91C1C", width: 2.5, type: "dashed" } },
       ],
     };
   }, [mode, resData]);
@@ -183,7 +183,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <select
               value={primaryCode}
               onChange={(e) => setPrimaryCode(e.target.value)}
-              className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {indicators.map((i) => (
                 <option key={i.code} value={i.code}>{i.code} · {i.name}</option>
@@ -193,7 +193,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
               <select
                 value={secondaryCode}
                 onChange={(e) => setSecondaryCode(e.target.value)}
-                className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+                className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
               >
                 {indicators.map((i) => (
                   <option key={i.code} value={i.code}>{i.code}</option>
@@ -203,7 +203,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <select
               value={subMethod}
               onChange={(e) => setSubMethod(e.target.value)}
-              className="rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {meta.methods.map((m) => (
                 <option key={m} value={m}>{m}</option>
@@ -212,7 +212,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <select
               value={horizon}
               onChange={(e) => setHorizon(Number(e.target.value))}
-              className="font-mono-tabular rounded border border-[#273449] bg-[#111827] px-2.5 py-1.5 text-xs text-[#F2F5FC]"
+              className="font-mono-tabular rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#121212]"
             >
               {[4, 6, 8, 12].map((h) => (
                 <option key={h} value={h}>H+{h}</option>
@@ -222,7 +222,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
               type="button"
               onClick={runLab}
               disabled={loading}
-              className="rounded-md bg-[#6578FF] px-4 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#5366ee] disabled:opacity-50"
+              className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#C4100A] disabled:opacity-50"
             >
               {loading ? "Mengestimasi..." : "Estimasi Model"}
             </button>
@@ -266,11 +266,11 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             />
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs text-[#929EB3]">
-            <strong className="text-[#F2F5FC]">Kesimpulan Kelayakan Model (P5.02):</strong> {resData.output.suitabilityAnalysisId.whySelected}{" "}
-            Trend: <span className="text-[#22C9A0]">{resData.output.suitabilityAnalysisId.hasTrend ? "Ya" : "Tidak"}</span> · Seasonality:{" "}
-            <span className="text-[#22C9A0]">{resData.output.suitabilityAnalysisId.hasSeasonality ? "Ya" : "Tidak"}</span> · Layak Dipakai:{" "}
-            <span className="text-[#F2F5FC]">{resData.output.suitabilityAnalysisId.isModelFitForUse ? "YA" : "PERLU PENINJAUAN"}</span>.
+          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs text-[#59554E]">
+            <strong className="text-[#121212]">Kesimpulan Kelayakan Model (P5.02):</strong> {resData.output.suitabilityAnalysisId.whySelected}{" "}
+            Trend: <span className="text-[#006BA2]">{resData.output.suitabilityAnalysisId.hasTrend ? "Ya" : "Tidak"}</span> · Seasonality:{" "}
+            <span className="text-[#006BA2]">{resData.output.suitabilityAnalysisId.hasSeasonality ? "Ya" : "Tidak"}</span> · Layak Dipakai:{" "}
+            <span className="text-[#121212]">{resData.output.suitabilityAnalysisId.isModelFitForUse ? "YA" : "PERLU PENINJAUAN"}</span>.
           </div>
 
           <InstitutionalChartCard
@@ -336,9 +336,9 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             />
           </div>
 
-          <div className="rounded-lg border border-[#273449] bg-[#111827] p-4 text-xs leading-relaxed text-[#929EB3]">
-            <div><strong className="text-[#F2F5FC]">Identifikasi SVAR:</strong> {resData.varSvar.svarIdentificationNote}</div>
-            <div className="mt-1"><strong className="text-[#22C9A0]">Evaluasi Kointegrasi (VECM):</strong> {resData.vecm.narrativeExplanation}</div>
+          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs leading-relaxed text-[#59554E]">
+            <div><strong className="text-[#121212]">Identifikasi SVAR:</strong> {resData.varSvar.svarIdentificationNote}</div>
+            <div className="mt-1"><strong className="text-[#006BA2]">Evaluasi Kointegrasi (VECM):</strong> {resData.vecm.narrativeExplanation}</div>
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -365,12 +365,12 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
           </div>
 
           {/* Granger Table */}
-          <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
-            <div className="border-b border-[#273449] px-4 py-3 text-xs font-semibold text-[#F2F5FC]">
+          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+            <div className="border-b border-[#D6D1C7] px-4 py-3 text-xs font-semibold text-[#121212]">
               Granger Predictive Precedence Tests (Bukan Kausalitas Struktural Otomatis)
             </div>
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#273449] text-[#929EB3]">
+              <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                 <tr>
                   <th className="px-4 py-2.5">Arah Prediktif</th>
                   <th className="px-4 py-2.5">F-Stat</th>
@@ -378,13 +378,13 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
                   <th className="px-4 py-2.5">Precedence Signifikan (α=10%)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#273449]/60">
+              <tbody className="divide-y divide-[#D6D1C7]/60">
                 {resData.varSvar.grangerCausality.map((g: any, idx: number) => (
                   <tr key={idx}>
-                    <td className="px-4 py-2.5 font-medium text-[#F2F5FC]">{g.causeVariable} → {g.effectVariable}</td>
-                    <td className="font-mono-tabular px-4 py-2.5 text-[#6578FF]">{g.fStat}</td>
-                    <td className="font-mono-tabular px-4 py-2.5 text-[#929EB3]">{g.pValue}</td>
-                    <td className={`px-4 py-2.5 font-medium ${g.predictivePrecedence ? "text-[#22C9A0]" : "text-[#929EB3]"}`}>
+                    <td className="px-4 py-2.5 font-medium text-[#121212]">{g.causeVariable} → {g.effectVariable}</td>
+                    <td className="font-mono-tabular px-4 py-2.5 text-[#E3120B]">{g.fStat}</td>
+                    <td className="font-mono-tabular px-4 py-2.5 text-[#59554E]">{g.pValue}</td>
+                    <td className={`px-4 py-2.5 font-medium ${g.predictivePrecedence ? "text-[#006BA2]" : "text-[#59554E]"}`}>
                       {g.predictivePrecedence ? "YA (Predictive Lead)" : "Tidak Signifikan"}
                     </td>
                   </tr>
@@ -404,7 +404,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="Prior Precision (Minnesota)" value={`λ = ${resData.output.priorSpec.minnesotaLambda}`} deltaText={`Precision ${resData.output.priorSpec.priorPrecision}`} />
             <KpiCard title="Walk-Forward RMSE" value={`${resData.output.metrics.rmse}`} deltaText={`Skill ${resData.output.metrics.skillVsBaselinePct}%`} />
           </div>
-          <div className="rounded-lg border border-[#F5B942]/40 bg-[#111827] px-4 py-3 text-xs text-[#F5B942]">
+          <div className="rounded-none border border-[#B45309]/40 bg-[#FFFFFF] px-4 py-3 text-xs text-[#B45309]">
             {resData.output.epistemicWarning}
           </div>
           <InstitutionalChartCard
@@ -417,37 +417,37 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             option={buildFanForecastOption({ history: hist, forecast: resData.output.forecastPoints, modelLabel: resData.output.modelFamily, unit })}
           />
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
-              <div className="border-b border-[#273449] px-4 py-2.5 text-xs font-semibold text-[#F2F5FC]">Posterior Parameter Credible Intervals (95%)</div>
+            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+              <div className="border-b border-[#D6D1C7] px-4 py-2.5 text-xs font-semibold text-[#121212]">Posterior Parameter Credible Intervals (95%)</div>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] text-[#929EB3]">
+                <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                   <tr><th className="px-4 py-2">Parameter</th><th className="px-4 py-2">Prior Mean</th><th className="px-4 py-2">Posterior Mean</th><th className="px-4 py-2">Std</th><th className="px-4 py-2">95% CI</th></tr>
                 </thead>
-                <tbody className="divide-y divide-[#273449]/60">
+                <tbody className="divide-y divide-[#D6D1C7]/60">
                   {resData.output.posteriorParameters.map((pp: any) => (
                     <tr key={pp.name}>
-                      <td className="px-4 py-2 font-medium text-[#F2F5FC]">{pp.name}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#929EB3]">{pp.priorMean}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#22C9A0]">{pp.posteriorMean}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#929EB3]">{pp.posteriorStd}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#6578FF]">[{pp.ci95Low}, {pp.ci95High}]</td>
+                      <td className="px-4 py-2 font-medium text-[#121212]">{pp.name}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#59554E]">{pp.priorMean}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#006BA2]">{pp.posteriorMean}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#59554E]">{pp.posteriorStd}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#E3120B]">[{pp.ci95Low}, {pp.ci95High}]</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="overflow-x-auto rounded-lg border border-[#273449] bg-[#111827]">
-              <div className="border-b border-[#273449] px-4 py-2.5 text-xs font-semibold text-[#F2F5FC]">Analisis Sensitivitas Prior</div>
+            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+              <div className="border-b border-[#D6D1C7] px-4 py-2.5 text-xs font-semibold text-[#121212]">Analisis Sensitivitas Prior</div>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] text-[#929EB3]">
+                <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                   <tr><th className="px-4 py-2">Spesifikasi Prior</th><th className="px-4 py-2">Mean T+1</th><th className="px-4 py-2">Lebar CI 95%</th></tr>
                 </thead>
-                <tbody className="divide-y divide-[#273449]/60">
+                <tbody className="divide-y divide-[#D6D1C7]/60">
                   {resData.output.priorSensitivity.map((ps: any) => (
                     <tr key={ps.priorLabel}>
-                      <td className="px-4 py-2 text-[#F2F5FC]">{ps.priorLabel}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#22C9A0]">{ps.posteriorNextPeriodMean}</td>
-                      <td className="font-mono-tabular px-4 py-2 text-[#929EB3]">{ps.ciWidth95}</td>
+                      <td className="px-4 py-2 text-[#121212]">{ps.priorLabel}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#006BA2]">{ps.posteriorNextPeriodMean}</td>
+                      <td className="font-mono-tabular px-4 py-2 text-[#59554E]">{ps.ciWidth95}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -465,7 +465,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="State Covariance (Q)" value={`${resData.output.stateMatrices.stateCovarianceQ}`} deltaText={`Obs Covariance R=${resData.output.stateMatrices.observationCovarianceR}`} />
             <KpiCard title="Proyeksi Latent State Akhir" value={`${resData.output.forecastPoints[resData.output.forecastPoints.length - 1]?.predictedValue ?? "-"}`} deltaText={unit} deltaTone="positive" />
           </div>
-          <div className="rounded-lg border border-[#273449] bg-[#111827] px-4 py-3 text-xs text-[#22C9A0]">
+          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] px-4 py-3 text-xs text-[#006BA2]">
             <strong>Diagnosis Noise vs Trend Mendasar:</strong> {resData.output.latestNoiseVsTrendDiagnosis}
           </div>
           <InstitutionalChartCard
@@ -490,7 +490,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="Asimetri Leverage (γ)" value={`${resData.output.parameters.gammaAsymmetry}`} deltaText={resData.output.asymmetryDetected ? "Asymmetric Leverage" : "Simetris"} />
             <KpiCard title="Proyeksi Volatilitas Tahunan T+1" value={`${resData.output.volatilityForecast[0]?.annualizedVolPct ?? 0}%`} deltaText={`Long-Run SD ${resData.output.volatilityForecast[0]?.longRunVol ?? 0}`} deltaTone="warning" />
           </div>
-          <div className="rounded-lg border border-[#273449] bg-[#111827] px-4 py-3 text-xs text-[#929EB3]">
+          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59554E]">
             {resData.output.narrativeInterpretation}
           </div>
           <InstitutionalChartCard

@@ -21,34 +21,36 @@ export function KpiCard({
 }: KpiCardProps) {
   const toneClass =
     deltaTone === "positive"
-      ? "text-[#22C9A0]"
+      ? "text-[#146C43]"
       : deltaTone === "negative"
-      ? "text-[#F15B68]"
+      ? "text-[#B91C1C]"
       : deltaTone === "warning"
-      ? "text-[#F5B942]"
-      : "text-[#929EB3]";
+      ? "text-[#B45309]"
+      : "text-[#59554E]";
 
-  const baseClass = `metric-card w-full text-left rounded-lg border p-4 transition-colors ${
+  const baseClass = `metric-card w-full text-left px-3.5 py-3 ${
     active
-      ? "border-[#6578FF] bg-[#192235]"
-      : "border-[#273449] bg-[#111827] hover:bg-[#192235]/80"
+      ? "border-[#E3120B]/50 ring-1 ring-[#E3120B]/20"
+      : ""
   }`;
 
   const content = (
     <>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-[#929EB3]">{title}</span>
+        <span className="truncate text-[11px] font-semibold tracking-wide text-[#59554E]">
+          {title}
+        </span>
         {deltaText && (
-          <span className={`font-mono-tabular text-xs font-medium ${toneClass}`}>
+          <span className={`font-mono-tabular shrink-0 text-[11px] font-semibold ${toneClass}`}>
             {deltaText}
           </span>
         )}
       </div>
-      <div className="font-mono-tabular mt-2 text-2xl font-semibold tracking-tight text-[#F2F5FC]">
+      <div className="font-mono-tabular mt-1 text-xl font-semibold tracking-tight text-[#121212]">
         {value}
       </div>
       {meta.length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-[#929EB3]">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[#59554E]">
           {meta.map((m, i) => (
             <React.Fragment key={i}>
               {i > 0 && <span aria-hidden="true">·</span>}
@@ -80,23 +82,25 @@ export function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="section-heading mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#273449] pb-4">
+    <div className="section-heading mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-[#121212] pb-2">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-[#F2F5FC]">{title}</h2>
-        {subtitle && <p className="mt-1 text-sm text-[#929EB3]">{subtitle}</p>}
+        <h2 className="font-serif text-lg font-bold leading-tight tracking-tight text-[#121212]">
+          {title}
+        </h2>
+        {subtitle && <p className="mt-0.5 text-xs text-[#59554E]">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-1.5">{actions}</div>}
     </div>
   );
 }
 
 export function LoadingSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-11 animate-pulse rounded border border-[#273449]/60 bg-[#111827]"
+          className="h-9 animate-pulse border border-[#E6E2DA] bg-[#EDE9E0]"
         />
       ))}
     </div>
@@ -115,14 +119,14 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#273449] bg-[#111827] px-6 py-10 text-center">
-      <h3 className="text-sm font-semibold text-[#F2F5FC]">{title}</h3>
-      <p className="mx-auto mt-1.5 max-w-md text-xs text-[#929EB3]">{description}</p>
+    <div className="glass-bento px-5 py-8 text-center">
+      <h3 className="font-serif text-sm font-bold text-[#121212]">{title}</h3>
+      <p className="mx-auto mt-1 max-w-md text-xs text-[#59554E]">{description}</p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 rounded-md bg-[#6578FF] px-4 py-2 text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#5366ee] whitespace-nowrap"
+          className="btn-red-gradient mt-3.5 rounded-md px-4 py-2 text-xs font-semibold whitespace-nowrap"
         >
           {actionLabel}
         </button>
@@ -139,14 +143,14 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#F15B68]/40 bg-[#111827] px-5 py-4 text-xs text-[#F15B68]">
+    <div className="border border-t-2 border-[#D6D1C7] border-t-[#B91C1C] bg-white px-4 py-3 text-xs text-[#B91C1C]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span>{message}</span>
+        <span className="font-medium">{message}</span>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="rounded border border-[#F15B68]/50 px-3 py-1 text-xs font-medium text-[#F2F5FC] hover:bg-[#F15B68]/20 whitespace-nowrap"
+            className="rounded-[2px] border border-[#B91C1C] px-3 py-1 text-xs font-semibold text-[#B91C1C] hover:bg-[#B91C1C] hover:text-white whitespace-nowrap"
           >
             Coba Lagi
           </button>
