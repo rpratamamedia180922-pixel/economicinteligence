@@ -274,7 +274,7 @@ export function Phase5ForecastingSuiteView({
             <button
               type="button"
               onClick={() => setActiveNav("p5_workspace")}
-              className="rounded-[2px] bg-[#E3120B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#C4100A]"
+              className="rounded-md btn-red-gradient px-3.5 py-2 text-xs font-medium "
             >
               Buka Forecasting Workspace
             </button>
@@ -284,7 +284,7 @@ export function Phase5ForecastingSuiteView({
         {regMsg && <div className="rounded border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-2.5 text-xs text-[#006BA2]">{regMsg}</div>}
 
         {/* Register new model version */}
-        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+        <div className="glass-bento p-4">
           <div className="text-xs font-semibold text-[#121212]">Registrasi Versi Model Baru (DRAFT Lifecycle)</div>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-5">
             <input
@@ -319,7 +319,7 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {/* Models Catalog */}
-        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+        <div className="overflow-x-auto glass-bento">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#D6D1C7] text-[#59554E]">
               <tr>
@@ -345,7 +345,7 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {/* Formula Inventory */}
-        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+        <div className="overflow-x-auto glass-bento">
           <div className="border-b border-[#D6D1C7] px-4 py-3 text-xs font-semibold text-[#121212]">
             Centralized Mathematical Formula Inventory (Section H)
           </div>
@@ -404,7 +404,7 @@ export function Phase5ForecastingSuiteView({
                 type="button"
                 onClick={handleRunComparison}
                 disabled={compLoading}
-                className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50"
+                className="rounded-md btn-red-gradient px-4 py-1.5 text-xs font-medium disabled:opacity-50"
               >
                 {compLoading ? "Membandingkan..." : "Jalankan Komparasi"}
               </button>
@@ -437,7 +437,7 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {compData?.result?.members && (
-          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+          <div className="overflow-x-auto glass-bento">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#D6D1C7] text-[#59554E]">
                 <tr>
@@ -518,7 +518,7 @@ export function Phase5ForecastingSuiteView({
               type="button"
               onClick={handleRunForecast}
               disabled={running}
-              className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#C4100A] disabled:opacity-50"
+              className="rounded-md btn-red-gradient px-4 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               {running ? "Menjalankan Job..." : "Jalankan Forecast"}
             </button>
@@ -581,7 +581,7 @@ export function Phase5ForecastingSuiteView({
 
       {/* Forecast Table + Phase 6 Read-Only Contract + Recent Runs & Monitoring */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF] lg:col-span-2">
+        <div className="overflow-x-auto glass-bento lg:col-span-2">
           <div className="flex items-center justify-between border-b border-[#D6D1C7] px-4 py-3">
             <span className="text-xs font-semibold text-[#121212]">Proyeksi Per Horizon & Prediction Interval</span>
             <button
@@ -619,7 +619,7 @@ export function Phase5ForecastingSuiteView({
         </div>
 
         {/* Forecast Drift & Monitoring Card */}
-        <div className="space-y-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+        <div className="space-y-4 glass-bento p-4">
           <div className="text-xs font-semibold text-[#121212]">Pemantauan Akurasi & Stabilitas Model</div>
           <p className="text-[11px] leading-relaxed text-[#59554E]">
             Seluruh proyeksi berfokus pada indikator makroekonomi murni (inflasi, suku bunga, kurs, PDB, dan komoditas) lengkap dengan interval kepercayaan 80% dan 95%.

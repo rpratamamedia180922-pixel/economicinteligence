@@ -149,6 +149,79 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
     };
   }, [section, indicators]);
 
+  const ulcSensitivityChart = useMemo<echarts.EChartsCoreOption | null>(() => {
+    if (section !== "labor") return null;
+    const nominalWage = getLatest("IDN_WAGE_GROWTH", 5.85);
+    const prodGrid = Array.from({ length: 13 }, (_, idx) => +(0.5 + idx * 0.5).toFixed(1));
+    const ulcCurve = prodGrid.map((p) => +(nominalWage - p).toFixed(2));
+    const activeIdx = prodGrid.reduce(
+      (best, val, i) => (Math.abs(val - productivityPct) < Math.abs(prodGrid[best] - productivityPct) ? i : best),
+      0
+    );
+    const activeUlc = +(nominalWage - productivityPct).toFixed(2);
+    return {
+      ...TERMINAL_CHART_BASE,
+      legend: { top: 0, textStyle: { color: "#4A4640", fontSize: 10 } },
+      grid: { top: 34, left: 48, right: 20, bottom: 26, containLabel: true },
+      xAxis: {
+        type: "category",
+        name: "Pertumbuhan Produktivitas (%)",
+        nameLocation: "middle",
+        nameGap: 20,
+        data: prodGrid.map((v) => `${v}%`),
+        axisLabel: { color: "#59554E", fontSize: 10 },
+      },
+      yAxis: {
+        type: "value",
+        name: "Pertumbuhan ULC (%)",
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "Kurva Unit Labor Cost (Upah Nominal − Produktivitas)",
+          type: "line",
+          smooth: false,
+          data: ulcCurve,
+          lineStyle: { color: "#E3120B", width: 2.8 },
+          itemStyle: { color: "#E3120B" },
+          areaStyle: { color: "rgba(227,18,11,0.08)" },
+          markArea: {
+            silent: true,
+            itemStyle: { color: "rgba(185, 28, 28, 0.06)" },
+            data: [[{ yAxis: 3.0 }, { yAxis: 10 }]],
+          },
+          markLine: {
+            silent: true,
+            symbol: "none",
+            data: [
+              {
+                yAxis: 3.0,
+                lineStyle: { type: "dashed", color: "#B45309", width: 1.5 },
+                label: { formatter: "Ambang Tekanan Harga ULC 3.0%", position: "insideEndTop", color: "#B45309", fontSize: 10 },
+              },
+              {
+                xAxis: activeIdx,
+                lineStyle: { type: "dashed", color: "#146C43", width: 1.4 },
+                label: { formatter: `${productivityPct.toFixed(1)}%`, position: "insideEndTop", color: "#146C43", fontSize: 10, fontWeight: 700 },
+              },
+            ],
+          },
+          markPoint: {
+            symbolSize: 13,
+            data: [
+              {
+                name: "Posisi Produktivitas Aktif",
+                coord: [activeIdx, activeUlc],
+                itemStyle: { color: "#146C43", borderColor: "#FFFFFF", borderWidth: 2 },
+                label: { show: true, position: "top", formatter: `ULC ${activeUlc}%`, color: "#146C43", fontWeight: 700, fontSize: 10 },
+              },
+            ],
+          },
+        },
+      ],
+    };
+  }, [section, indicators, productivityPct]);
+
   if (
     section !== "commodities" &&
     section !== "gdp_growth" &&
@@ -160,7 +233,7 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
   }
 
   return (
-    <section className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+    <section className="mt-6 glass-bento p-5">
       <div className="mb-4 border-b border-[#D6D1C7] pb-3">
         <h3 className="text-sm font-semibold text-[#121212]">
           Analitik Makroekonomi Sektoral Mendalam
@@ -232,50 +305,70 @@ export function SectorDeepAnalyticsView({ section }: { section: NavSectionId }) 
       )}
 
       {section === "labor" && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-3 rounded border border-[#D6D1C7]/70 bg-[#F4F1EA] p-4 lg:col-span-5">
-            <div className="text-xs font-semibold text-[#E3120B]">
-              Asumsi Produktivitas Tenaga Kerja Nasional
-            </div>
-            <div>
-              <div className="flex justify-between text-xs text-[#59554E]">
-                <span>Pertumbuhan Produktivitas (%)</span>
-                <span className="font-mono-tabular text-[#121212]">{productivityPct.toFixed(1)}%</span>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
+            <div className="space-y-3 rounded border border-[#D6D1C7]/70 bg-[#F4F1EA] p-4 lg:col-span-5">
+              <div className="text-xs font-semibold text-[#E3120B]">
+                Asumsi Produktivitas Tenaga Kerja Nasional
               </div>
-              <input
-                type="range"
-                min={0.5}
-                max={6.5}
-                step={0.1}
-                value={productivityPct}
-                onChange={(e) => setProductivityPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#E3120B]"
+              <div>
+                <div className="flex justify-between text-xs text-[#59554E]">
+                  <span>Pertumbuhan Produktivitas (%)</span>
+                  <span className="font-mono-tabular font-bold text-[#121212]">{productivityPct.toFixed(1)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={6.5}
+                  step={0.1}
+                  value={productivityPct}
+                  onChange={(e) => setProductivityPct(Number(e.target.value))}
+                  className="mt-1 w-full accent-[#E3120B]"
+                />
+              </div>
+              <div className="text-[11px] text-[#59554E]">
+                Formula: {ulcRes.formulaExpression}
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-3 lg:grid-cols-1">
+                <KpiCard
+                  title="Pertumbuhan Upah Riil"
+                  value={`${formatNumber(ulcRes.output.realWageGrowthPct)}%`}
+                  deltaText={`Nominal: ${ulcRes.output.nominalWageGrowthPct}%`}
+                  deltaTone="neutral"
+                  meta={[`Pasar Kerja: ${ulcRes.output.laborTightnessSignal}`]}
+                />
+                <KpiCard
+                  title="Unit Labor Cost (ULC) Growth"
+                  value={`${formatNumber(ulcRes.output.unitLaborCostGrowthPct)}%`}
+                  deltaTone={ulcRes.output.unitLaborCostGrowthPct > 3 ? "warning" : "positive"}
+                  meta={["Upah Nominal − Produktivitas"]}
+                />
+                <KpiCard
+                  title="Tingkat Pengangguran Terbuka"
+                  value={`${formatNumber(getLatest("IDN_UNEMPLOYMENT", 4.6))}%`}
+                  deltaTone="neutral"
+                  meta={["Sumber: BPS_IDN"]}
+                />
+              </div>
+            </div>
+            <div className="space-y-3 lg:col-span-7">
+              <ChartContainer
+                title="Kurva Transmisi Produktivitas ke Unit Labor Cost (ULC)"
+                subtitle="Geser slider produktivitas di kiri untuk melihat pergerakan titik operasi relatif terhadap ambang inflasi biaya 3%"
+                option={ulcSensitivityChart}
+                height={270}
               />
+              <div className="rounded-lg border border-[#D6D1C7] bg-white px-4 py-3 text-xs text-[#3F3D39]">
+                <span className="font-semibold text-[#121212]">Penjelasan Eksploratif ULC: </span>
+                Dengan pertumbuhan upah nominal{" "}
+                <strong className="font-mono-tabular">{ulcRes.output.nominalWageGrowthPct}%</strong> dan produktivitas{" "}
+                <strong className="font-mono-tabular text-[#146C43]">{productivityPct.toFixed(1)}%</strong>, pertumbuhan ULC berada di{" "}
+                <strong className="font-mono-tabular text-[#E3120B]">{formatNumber(ulcRes.output.unitLaborCostGrowthPct)}%</strong> —{" "}
+                {ulcRes.output.unitLaborCostGrowthPct > 3
+                  ? "di atas ambang 3% sehingga berisiko menekan margin atau diteruskan ke harga konsumen."
+                  : "terkendali di bawah ambang 3% sehingga mendukung stabilitas inflasi."}
+              </div>
             </div>
-            <div className="text-[11px] text-[#59554E]">
-              Formula: {ulcRes.formulaExpression}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7">
-            <KpiCard
-              title="Pertumbuhan Upah Riil"
-              value={`${formatNumber(ulcRes.output.realWageGrowthPct)}%`}
-              deltaText={`Nominal: ${ulcRes.output.nominalWageGrowthPct}%`}
-              deltaTone="neutral"
-              meta={[`Pasar Kerja: ${ulcRes.output.laborTightnessSignal}`]}
-            />
-            <KpiCard
-              title="Unit Labor Cost (ULC) Growth"
-              value={`${formatNumber(ulcRes.output.unitLaborCostGrowthPct)}%`}
-              deltaTone={ulcRes.output.unitLaborCostGrowthPct > 3 ? "warning" : "positive"}
-              meta={["Upah Nominal − Produktivitas"]}
-            />
-            <KpiCard
-              title="Tingkat Pengangguran Terbuka"
-              value={`${formatNumber(getLatest("IDN_UNEMPLOYMENT", 4.6))}%`}
-              deltaTone="neutral"
-              meta={["Sumber: BPS_IDN"]}
-            />
           </div>
         </div>
       )}

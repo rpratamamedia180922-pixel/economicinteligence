@@ -4,6 +4,10 @@ import { Permission } from "../lib/rbac";
 
 export type NavSectionId =
   | "executive_overview"
+  | "erd_architecture"
+  | "economic_theories"
+  | "hub_15_explorer"
+  | "macro_os_lab"
   | "data_center"
   | "inflation"
   | "interest_rates"
@@ -107,6 +111,16 @@ interface AppState {
   pendingSyncCount: number;
   lastSyncedAt: string | null;
   unreadAlertCount: number;
+  theme: "light" | "dark";
+  presentationMode: boolean;
+  sidebarCollapsed: boolean;
+  splitScreenMode: boolean;
+  splitSecondaryNav: NavSectionId;
+  setTheme: (theme: "light" | "dark") => void;
+  setPresentationMode: (active: boolean) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  setSplitScreenMode: (active: boolean) => void;
+  setSplitSecondaryNav: (nav: NavSectionId) => void;
   setIdToken: (token: string | null) => void;
   setBootstrap: (payload: {
     user: UserProfile;
@@ -140,6 +154,31 @@ export const useAppStore = create<AppState>((set) => ({
   pendingSyncCount: 0,
   lastSyncedAt: null,
   unreadAlertCount: 0,
+  theme:
+    typeof window !== "undefined" && window.localStorage.getItem("ei_theme_v1") === "dark"
+      ? "dark"
+      : "light",
+  presentationMode: false,
+  sidebarCollapsed:
+    typeof window !== "undefined" && window.localStorage.getItem("ei_sidebar_collapsed_v1") === "1",
+  splitScreenMode: false,
+  splitSecondaryNav: "macro_os_lab",
+  setTheme: (theme) => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("ei_theme_v1", theme);
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+    set({ theme });
+  },
+  setPresentationMode: (presentationMode) => set({ presentationMode }),
+  setSidebarCollapsed: (sidebarCollapsed) => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("ei_sidebar_collapsed_v1", sidebarCollapsed ? "1" : "0");
+    }
+    set({ sidebarCollapsed });
+  },
+  setSplitScreenMode: (splitScreenMode) => set({ splitScreenMode }),
+  setSplitSecondaryNav: (splitSecondaryNav) => set({ splitSecondaryNav }),
   setIdToken: (token) => set({ idToken: token }),
   setBootstrap: ({ user, watchlistCodes }) =>
     set({

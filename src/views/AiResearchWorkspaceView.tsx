@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import * as echarts from "echarts";
+import { ChartContainer, ECONOMIST_PALETTE, TERMINAL_CHART_BASE } from "../components/ChartContainer";
 import { ErrorState, LoadingSkeleton, SectionHeader } from "../components/UiPrimitives";
 import { apiFetch } from "../lib/apiClient";
 import { useAppStore } from "../store/useAppStore";
@@ -116,6 +118,108 @@ export function AiResearchWorkspaceView() {
 
   const canApprove = user?.permissions.includes("approve_ai_recommendation") ?? false;
 
+  const agentLatencyOption = useMemo<echarts.EChartsCoreOption | null>(() => {
+    if (!activeRun?.agentTraceJson?.length) return null;
+    const steps = [...activeRun.agentTraceJson].reverse();
+    return {
+      ...TERMINAL_CHART_BASE,
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        valueFormatter: (v: unknown) => (typeof v === "number" ? `${v} ms` : "—"),
+      },
+      grid: { top: 16, left: 16, right: 32, bottom: 24, containLabel: true },
+      xAxis: {
+        type: "value",
+        name: "ms",
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+      },
+      yAxis: {
+        type: "category",
+        data: steps.map((s) => s.agentName),
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
+        axisLabel: { color: "#121212", fontSize: 10 },
+      },
+      series: [
+        {
+          name: "Durasi Eksekusi",
+          type: "bar",
+          barMaxWidth: 16,
+          data: steps.map((s) => ({
+            value: s.durationMs ?? 0,
+            itemStyle: {
+              color:
+                s.status === "failed" || s.status === "error"
+                  ? "#B91C1C"
+                  : s.status === "completed" || s.status === "success"
+                  ? "#006BA2"
+                  : "#E3120B",
+              borderRadius: [0, 3, 3, 0],
+            },
+          })),
+        },
+      ],
+    };
+  }, [activeRun]);
+
+  const runsBreakdownOption = useMemo<echarts.EChartsCoreOption | null>(() => {
+    if (!runs.length) return null;
+    const counts = new Map<string, number>();
+    for (const r of runs) {
+      const key = r.approvalStatus || r.status || "pending_review";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const labelMap: Record<string, string> = {
+      approved: "Disetujui",
+      rejected: "Ditolak",
+      pending_review: "Menunggu Tinjauan",
+    };
+    const data = Array.from(counts.entries()).map(([k, v], idx) => ({
+      name: labelMap[k] ?? k.replace(/_/g, " "),
+      value: v,
+      itemStyle: {
+        color:
+          k === "approved"
+            ? "#146C43"
+            : k === "rejected"
+            ? "#B91C1C"
+            : k === "pending_review"
+            ? "#B45309"
+            : ECONOMIST_PALETTE[idx % ECONOMIST_PALETTE.length],
+      },
+    }));
+    return {
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "item",
+        backgroundColor: "#FFFFFF",
+        borderColor: "#121212",
+        borderWidth: 1,
+        textStyle: { color: "#121212", fontSize: 11 },
+        formatter: "{b}: <b>{c}</b> run ({d}%)",
+      },
+      legend: {
+        bottom: 0,
+        textStyle: { color: "#4A4640", fontSize: 11 },
+      },
+      series: [
+        {
+          name: "Status Riset AI",
+          type: "pie",
+          radius: ["44%", "70%"],
+          center: ["50%", "44%"],
+          avoidLabelOverlap: true,
+          label: { show: true, formatter: "{c}", color: "#121212", fontSize: 11, fontFamily: "IBM Plex Mono" },
+          itemStyle: { borderColor: "#FFFFFF", borderWidth: 2 },
+          data,
+        },
+      ],
+    };
+  }, [runs]);
+
   return (
     <div className="space-y-6">
       <SectionHeader
@@ -126,7 +230,7 @@ export function AiResearchWorkspaceView() {
       {errorMsg && <ErrorState message={errorMsg} />}
 
       {/* Prompt Composer */}
-      <form onSubmit={handleAnalyze} className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+      <form onSubmit={handleAnalyze} className="glass-bento p-4">
         <div className="mb-2 flex flex-wrap gap-2">
           {PROMPT_PRESETS.map((p, idx) => (
             <button
@@ -150,7 +254,7 @@ export function AiResearchWorkspaceView() {
           <button
             type="submit"
             disabled={running}
-            className="rounded bg-[#E3120B] px-5 py-2 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50 whitespace-nowrap"
+            className="rounded-md btn-red-gradient px-5 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap"
           >
             {running ? "Menjalankan Riset..." : "Jalankan Riset AI"}
           </button>
@@ -160,10 +264,31 @@ export function AiResearchWorkspaceView() {
       {loading && !activeRun ? (
         <LoadingSkeleton rows={5} />
       ) : activeRun ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ChartContainer
+                title="Profil Latensi Pipeline 12 Agen"
+                subtitle="Durasi eksekusi setiap agen spesialis (ms) · Klik toolbar untuk zoom, unduh PNG, atau layar penuh"
+                option={agentLatencyOption}
+                height={260}
+              />
+            </div>
+            <div className="lg:col-span-5">
+              <ChartContainer
+                title="Distribusi Status Tinjauan Riset AI"
+                subtitle={`Total ${runs.length} sesi riset tercatat di PostgreSQL`}
+                option={runsBreakdownOption}
+                height={260}
+                enableZoom={false}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: 12-Agent Execution Trace + History */}
           <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+            <div className="glass-bento p-4">
               <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                 Pipeline Eksekusi 12 Agen
               </h3>
@@ -188,7 +313,7 @@ export function AiResearchWorkspaceView() {
             </div>
 
             {runs.length > 1 && (
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <h3 className="mb-2 text-xs font-semibold text-[#59554E]">Riwayat Analisis</h3>
                 <div className="space-y-1.5">
                   {runs.map((r) => (
@@ -216,7 +341,7 @@ export function AiResearchWorkspaceView() {
           {/* Right: 12-Section OpenUI Structured Institutional Report */}
           <div className="space-y-4 lg:col-span-8">
             {activeRun.executiveReportJson ? (
-              <div className="space-y-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+              <div className="space-y-4 glass-bento p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D6D1C7] pb-3">
                   <div>
                     <h3 className="text-base font-semibold text-[#121212]">
@@ -331,14 +456,15 @@ export function AiResearchWorkspaceView() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-none border border-[#B45309]/40 bg-[#FFFFFF] p-5 text-xs text-[#B45309]">
+              <div className="glass-bento glass-bento-warn p-5 text-xs text-[#B45309]">
                 Status: {activeRun.status}. Data belum mencukupi untuk menghasilkan rekomendasi penuh.
               </div>
             )}
           </div>
+          </div>
         </div>
       ) : (
-        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-8 text-center text-xs text-[#59554E]">
+        <div className="glass-bento p-8 text-center text-xs text-[#59554E]">
           Ajukan pertanyaan di atas untuk memulai analisis Multi-Agent AI berbasis data makroekonomi Indonesia & Global.
         </div>
       )}

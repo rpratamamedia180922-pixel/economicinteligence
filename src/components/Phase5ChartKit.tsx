@@ -32,8 +32,10 @@ export function InstitutionalChartCard({
   rightSlot,
 }: ChartMetadataProps) {
   return (
-    <div className="space-y-0 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] overflow-hidden">
+    <div className="glass-bento relative overflow-hidden">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#E3120B] via-[#B91C1C] to-[#75050A]/60" aria-hidden="true" />
       <ChartContainer
+        embedded
         title={title}
         subtitle={description}
         option={option}
@@ -41,13 +43,13 @@ export function InstitutionalChartCard({
         loading={loading}
         rightSlot={
           rightSlot ?? (
-            <span className="font-mono-tabular text-[11px] text-[#006BA2]">
+            <span className="font-mono-tabular text-[11px] font-medium text-[#006BA2]">
               {freshnessLabel}
             </span>
           )
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6D1C7] bg-[#EDE9E0] px-4 py-2 text-[11px] text-[#59554E]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6D1C7]/80 bg-[#EDE9E0]/65 px-4 py-2 text-[11px] text-[#59554E] backdrop-blur-sm">
         <div className="flex flex-wrap items-center gap-3">
           <span>Unit: <strong className="font-mono-tabular text-[#121212]">{unit}</strong></span>
           <span>·</span>
@@ -57,7 +59,7 @@ export function InstitutionalChartCard({
           <span>·</span>
           <span>Sumber: <strong className="text-[#121212]">{source}</strong></span>
         </div>
-        <span className="text-[#E3120B]">{distinctionNote}</span>
+        <span className="font-medium text-[#E3120B]">{distinctionNote}</span>
       </div>
     </div>
   );

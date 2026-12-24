@@ -37,21 +37,47 @@ export function isDatabaseConfigured(): boolean {
   );
 }
 
+function isTransientIdleDisconnect(err: Error & { code?: string }): boolean {
+  const msg = err.message ?? "";
+  const code = err.code ?? "";
+  return (
+    msg.includes("Connection terminated unexpectedly") ||
+    msg.includes("Connection terminated") ||
+    msg.includes("server closed the connection unexpectedly") ||
+    msg.includes("terminating connection due to administrator command") ||
+    code === "ECONNRESET" ||
+    code === "ETIMEDOUT" ||
+    code === "EPIPE" ||
+    code === "57P01" ||
+    code === "57P02" ||
+    code === "57P03" ||
+    code === "08003" ||
+    code === "08006"
+  );
+}
+
 function buildPoolConfig(): PoolConfig {
   const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const commonPoolOptions: Partial<PoolConfig> = {
+    max: isServerless ? 5 : 10,
+    idleTimeoutMillis: isServerless ? 10000 : 15000,
+    connectionTimeoutMillis: 15000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
+    allowExitOnIdle: true,
+  };
+
   const sqlHost = process.env.SQL_HOST?.trim();
   const isCloudSqlSocket = Boolean(sqlHost && sqlHost.startsWith("/") && process.env.SQL_DB_NAME);
 
   // In Cloud Run / AI Studio with mounted Cloud SQL Unix socket, always use the socket config
   if (isCloudSqlSocket) {
     return {
+      ...commonPoolOptions,
       host: sqlHost,
       user: process.env.SQL_USER,
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
-      max: isServerless ? 5 : 10,
-      idleTimeoutMillis: isServerless ? 10000 : 30000,
-      connectionTimeoutMillis: 15000,
     };
   }
 
@@ -63,25 +89,22 @@ function buildPoolConfig(): PoolConfig {
       rawConn.includes("sslmode=disable");
 
     return {
+      ...commonPoolOptions,
       connectionString: rawConn.trim(),
       ssl: isLocal ? false : { rejectUnauthorized: false },
-      max: isServerless ? 5 : 10,
-      idleTimeoutMillis: isServerless ? 10000 : 30000,
       connectionTimeoutMillis: 10000,
     };
   }
 
   const useSsl = process.env.SQL_SSL === "true" || process.env.SQL_SSL === "1";
   return {
+    ...commonPoolOptions,
     host: sqlHost,
     port: parseValidPort(process.env.SQL_PORT),
     user: process.env.SQL_USER,
     password: process.env.SQL_PASSWORD,
     database: process.env.SQL_DB_NAME,
     ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-    max: isServerless ? 5 : 10,
-    idleTimeoutMillis: isServerless ? 10000 : 30000,
-    connectionTimeoutMillis: 15000,
   };
 }
 
@@ -90,7 +113,14 @@ export const createPool = () => {
     global._postgresPool = new Pool(buildPoolConfig());
 
     global._postgresPool.on("error", (err) => {
-      console.error("Unexpected error on idle SQL pool client:", err);
+      if (isTransientIdleDisconnect(err as Error & { code?: string })) {
+        console.warn(
+          "SQL pool recycled an idle connection after remote disconnect:",
+          err.message
+        );
+        return;
+      }
+      console.error("Unexpected error on idle SQL pool client:", err.message);
     });
   }
   return global._postgresPool;

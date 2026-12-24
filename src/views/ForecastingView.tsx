@@ -246,7 +246,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
         />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+        <div className="overflow-x-auto glass-bento">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#D6D1C7] bg-[#F7F5F0] text-[#59554E]">
               <tr>
@@ -299,7 +299,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
           </table>
         </div>
 
-        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+        <div className="glass-bento p-4">
           <h3 className="mb-3 text-sm font-semibold text-[#121212]">Audit Log Eksekusi Forecast</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -342,7 +342,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
       {errorMsg && <ErrorState message={errorMsg} />}
 
       {/* Controls */}
-      <div className="grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 glass-bento p-4 sm:grid-cols-4">
         <div>
           <label className="mb-1 block text-xs text-[#59554E]">Indikator Target</label>
           <select
@@ -393,7 +393,7 @@ export function ForecastingView({ mode = "forecasting" }: { mode?: "forecasting"
             type="button"
             disabled={running}
             onClick={handleRunForecast}
-            className="w-full rounded bg-[#E3120B] px-4 py-2 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50 whitespace-nowrap"
+            className="w-full rounded-md btn-red-gradient px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap"
           >
             {running ? "Menghitung Backtest..." : "Jalankan Forecast & Backtest"}
           </button>

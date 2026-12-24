@@ -382,7 +382,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs lg:col-span-2">
+              <div className="glass-bento p-4 text-xs lg:col-span-2">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-[#121212]">Ringkasan Narasi 5-Level Makroekonomi</span>
                   <button type="button" onClick={() => setActiveNav("p4_narrative")} className="text-[#E3120B] hover:underline">Buka Narasi Lengkap</button>
@@ -391,7 +391,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 <p className="mt-2 text-[#59554E]">{overview.fiveLevelNarrative?.level2Diagnostic?.narrative}</p>
               </div>
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs">
+              <div className="glass-bento p-4 text-xs">
                 <div className="mb-2 font-semibold text-[#121212]">Background Analytics Jobs</div>
                 <div className="space-y-2">
                   {(overview.recentJobs ?? []).length === 0 ? (
@@ -446,7 +446,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.01 Indicator Calculation Engine" subtitle="23 metode pertumbuhan, inflasi, rebasing indeks, Fisher real rates & transformasi statistik dengan audit kualitas data." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs md:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 text-xs md:grid-cols-5">
           <div>
             <label className="mb-1 block text-[11px] text-[#59554E]">Indikator Utama</label>
             <select value={calcInd} onChange={(e) => setCalcInd(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-[#121212]">
@@ -468,7 +468,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           </div>
           <div className="flex items-end gap-2">
             <input type="number" min={2} max={24} value={calcWin} onChange={(e) => setCalcWin(Number(e.target.value))} title="Rolling Window" className="font-mono-tabular w-16 rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2 py-1.5 text-[#121212]" />
-            <button type="button" onClick={runP401} disabled={loading} className="flex-1 rounded bg-[#E3120B] px-3 py-1.5 font-semibold text-white hover:bg-[#C4100A]">
+            <button type="button" onClick={runP401} disabled={loading} className="flex-1 rounded-md btn-red-gradient px-3 py-1.5 font-semibold ">
               Hitung
             </button>
           </div>
@@ -558,7 +558,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.02 Economic Correlation Analysis" subtitle="Pearson, Spearman rank, Kendall Tau-b, Partial Correlation, Rolling Stability, Cross-Correlation Lag & anti-spurious First Difference." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs md:grid-cols-6">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 text-xs md:grid-cols-6">
           <div>
             <label className="mb-1 block text-[11px] text-[#59554E]">Indikator X</label>
             <select value={corrPrim} onChange={(e) => setCorrPrim(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2 py-1.5 text-[#121212]">
@@ -592,7 +592,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
             </label>
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={runP402} disabled={loading} className="w-full rounded bg-[#E3120B] px-3 py-1.5 font-semibold text-white hover:bg-[#C4100A]">
+            <button type="button" onClick={runP402} disabled={loading} className="w-full rounded-md btn-red-gradient px-3 py-1.5 font-semibold ">
               Hitung Korelasi
             </button>
           </div>
@@ -691,7 +691,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
         <SectionHeader title="P4.03 Statistical Analysis & Regression Engine" subtitle="Statistik deskriptif, uji normalitas/stasioneritas (ADF, KPSS, JB, Shapiro, Ljung-Box) & 8 model regresi + diagnostik (DW, BP, VIF)." />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs lg:grid-cols-2">
+        <div className="mb-4 grid grid-cols-1 gap-4 glass-bento p-4 text-xs lg:grid-cols-2">
           <div className="space-y-2 border-b border-[#D6D1C7] pb-3 lg:border-b-0 lg:border-r lg:pr-4 lg:pb-0">
             <div className="font-semibold text-[#121212]">Statistik Deskriptif & 14 Uji Hipotesis</div>
             <div className="grid grid-cols-3 gap-2">
@@ -724,7 +724,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 <option value="quantile">Quantile Regression (IRLS)</option>
                 <option value="robust">Robust Regression (Huber)</option>
               </select>
-              <button type="button" onClick={runP403Regression} className="rounded bg-[#E3120B] px-3 py-1.5 font-semibold text-white hover:bg-[#C4100A]">
+              <button type="button" onClick={runP403Regression} className="rounded-md btn-red-gradient px-3 py-1.5 font-semibold ">
                 Estimasi
               </button>
             </div>
@@ -735,7 +735,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                   key={c}
                   type="button"
                   onClick={() => togglePred(c)}
-                  className={`rounded px-2 py-0.5 text-[10px] ${regPreds.includes(c) ? "bg-[#E3120B] text-white" : "border border-[#D6D1C7] bg-[#F4F1EA] text-[#59554E]"}`}
+                  className={`rounded px-2 py-0.5 text-[10px] ${regPreds.includes(c) ? "btn-red-gradient" : "border border-[#D6D1C7] bg-[#F4F1EA] text-[#59554E]"}`}
                 >
                   {c}
                 </button>
@@ -868,7 +868,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
                 <option value="IDN">Indonesia (IDN)</option>
                 <option value="USA">United States (USA)</option>
               </select>
-              <button type="button" onClick={runP404} className="rounded bg-[#E3120B] px-3 py-1.5 text-xs font-semibold text-white">
+              <button type="button" onClick={runP404} className="rounded-md btn-red-gradient px-3 py-1.5 text-xs font-semibold ">
                 Evaluasi Siklus
               </button>
             </div>
@@ -973,7 +973,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
       <SectionHeader title="P4.05 Economic Regime & Structural Break Detection" subtitle="Deteksi probabilitas posterior Markov-Switching EM murni dari data serta uji structural break Bai-Perron Sup-F & Recursive CUSUM." />
       {errorMsg && <ErrorState message={errorMsg} />}
 
-      <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 text-xs md:grid-cols-4">
         <div>
           <label className="mb-1 block text-[11px] text-[#59554E]">Domain Rezim</label>
           <select value={regDomain} onChange={(e) => setRegDomain(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-[#121212]">
@@ -1003,7 +1003,7 @@ export function EconomicAnalyticsView({ mode }: { mode: NavSectionId }) {
           </select>
         </div>
         <div className="flex items-end">
-          <button type="button" onClick={runP405} disabled={loading} className="w-full rounded bg-[#E3120B] px-3 py-1.5 font-semibold text-white hover:bg-[#C4100A]">
+          <button type="button" onClick={runP405} disabled={loading} className="w-full rounded-md btn-red-gradient px-3 py-1.5 font-semibold ">
             Deteksi Rezim & Break
           </button>
         </div>

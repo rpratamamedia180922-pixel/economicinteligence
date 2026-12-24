@@ -3,7 +3,7 @@ import express from "express";
 import path from "path";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { z } from "zod";
-import { checkDatabaseHealth, db } from "./src/db/index.ts";
+import { checkDatabaseHealth, createPool, db } from "./src/db/index.ts";
 import {
   aiAgentRuns,
   analysisMethodology,
@@ -91,6 +91,21 @@ import { ROLES, ROLE_PERMISSIONS } from "./src/lib/rbac.ts";
 import { AuthRequest, requireAuth, requirePermission } from "./src/middleware/auth.ts";
 import { runMultiAgentAnalysis } from "./src/services/aiOrchestrator.ts";
 import { syncOfficialSource } from "./src/services/connectors.ts";
+import {
+  getAllMacroHubsSummary,
+  getCentralBankRssFeed,
+  getExternalVulnerabilityBundle,
+  getG20AseanMacroScorecard,
+  getGlobalWorldMapData,
+  getImfOecdLiveOutlook,
+  getMacroHubDossier,
+  getMacroOsIntelligenceBundle,
+  getVerifiedDataSourceRegistry,
+  getYieldCurveAndCommodityLive,
+  runCustomTaylorAndDsa,
+  runMacroOsSimulation,
+  WorldMapMetric,
+} from "./src/services/macroOsService.ts";
 import {
   getDataQualityDashboard,
   runDataQualityEvaluation,
@@ -3227,6 +3242,260 @@ app.get("/api/economic-forecast/vintages", requireAuth, async (req: AuthRequest,
     res.json({ vintages: data.vintages, ensembleRuns: data.ensembleRuns, nowcasts: data.nowcasts });
   } catch (err) {
     res.status(500).json({ error: "Gagal memuat histori vintage Phase 5." });
+  }
+});
+
+// ============================================================================
+// MACROECONOMIC INTELLIGENCE OS (15-HUB UNIFIED ARCHITECTURE)
+// ============================================================================
+
+const macroShockSchema = z.object({
+  preset: z.enum(["baseline", "bull", "bear", "stagflation", "custom"]).default("custom"),
+  gdpShockPp: z.number().min(-10).max(10).default(0),
+  inflationShockPp: z.number().min(-5).max(15).default(0),
+  rateShockBps: z.number().min(-500).max(800).default(0),
+  fxShockPct: z.number().min(-25).max(45).default(0),
+  commodityShockPct: z.number().min(-60).max(120).default(0),
+  fiscalPrimaryShockPp: z.number().min(-6).max(6).default(0),
+  horizonMonths: z.number().int().min(3).max(36).default(12),
+});
+
+const policyDsaSchema = z.object({
+  taylor: z
+    .object({
+      neutralRealRate: z.number().min(-2).max(8).optional(),
+      targetInflation: z.number().min(0).max(10).optional(),
+      outputGapPct: z.number().min(-8).max(8).optional(),
+      inflationWeight: z.number().min(0).max(3).optional(),
+      outputWeight: z.number().min(0).max(3).optional(),
+    })
+    .optional(),
+  dsa: z
+    .object({
+      initialDebtGdp: z.number().min(5).max(250).optional(),
+      nominalInterestRatePct: z.number().min(0).max(25).optional(),
+      nominalGdpGrowthPct: z.number().min(-10).max(25).optional(),
+      primaryBalancePctGdp: z.number().min(-15).max(10).optional(),
+    })
+    .optional(),
+});
+
+app.get("/api/v1/macro-os/hubs", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getAllMacroHubsSummary();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/hubs error:", err);
+    res.status(500).json({ error: "Gagal memuat katalog 15 Hub Makroekonomi." });
+  }
+});
+
+app.get("/api/v1/macro-os/hubs/:hubId", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const dossier = await getMacroHubDossier(req.params.hubId);
+    if (!dossier) {
+      res.status(404).json({ error: "Hub tidak ditemukan." });
+      return;
+    }
+    res.json(dossier);
+  } catch (err) {
+    console.error("macro-os/hubs/:hubId error:", err);
+    res.status(500).json({ error: "Gagal memuat dosir hub makroekonomi." });
+  }
+});
+
+app.get("/api/v1/macro-os/intelligence", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const bundle = await getMacroOsIntelligenceBundle();
+    res.json(bundle);
+  } catch (err) {
+    console.error("macro-os/intelligence error:", err);
+    res.status(500).json({ error: "Gagal menghitung intelijen makroekonomi lintas domain." });
+  }
+});
+
+app.post("/api/v1/macro-os/simulate", requireAuth, async (req: AuthRequest, res) => {
+  const parsed = macroShockSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Parameter simulasi tidak valid.", details: parsed.error.flatten() });
+    return;
+  }
+  try {
+    const simulation = await runMacroOsSimulation(parsed.data);
+    res.json(simulation);
+  } catch (err) {
+    console.error("macro-os/simulate error:", err);
+    res.status(500).json({ error: "Gagal menjalankan simulasi shock makroekonomi." });
+  }
+});
+
+app.post("/api/v1/macro-os/policy-dsa", requireAuth, async (req: AuthRequest, res) => {
+  const parsed = policyDsaSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Parameter Taylor Rule / DSA tidak valid.", details: parsed.error.flatten() });
+    return;
+  }
+  try {
+    const result = await runCustomTaylorAndDsa(parsed.data);
+    res.json(result);
+  } catch (err) {
+    console.error("macro-os/policy-dsa error:", err);
+    res.status(500).json({ error: "Gagal menghitung fungsi reaksi bank sentral & DSA." });
+  }
+});
+
+app.get("/api/v1/macro-os/data-sources/registry", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const registry = await getVerifiedDataSourceRegistry();
+    res.json(registry);
+  } catch (err) {
+    console.error("macro-os/data-sources/registry error:", err);
+    res.status(500).json({ error: "Gagal memuat registry sumber data terverifikasi." });
+  }
+});
+
+app.get("/api/v1/macro-os/world-map", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const parsed = z.enum(["gdp", "cpi", "debt", "unemployment"]).safeParse(req.query.metric ?? "gdp");
+    if (!parsed.success) {
+      res.status(400).json({ error: "Metric peta tidak valid. Pilih: gdp, cpi, debt, atau unemployment." });
+      return;
+    }
+    const payload = await getGlobalWorldMapData(parsed.data as WorldMapMetric);
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/world-map error:", err);
+    res.status(502).json({ error: "Gagal memuat data peta global langsung dari World Bank API v2." });
+  }
+});
+
+app.get("/api/v1/macro-os/imf-oecd-outlook", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getImfOecdLiveOutlook();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/imf-oecd-outlook error:", err);
+    res.status(502).json({ error: "Gagal memuat proyeksi live IMF WEO & OECD CLI." });
+  }
+});
+
+app.get("/api/v1/macro-os/yield-commodity-live", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getYieldCurveAndCommodityLive();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/yield-commodity-live error:", err);
+    res.status(502).json({ error: "Gagal memuat kurva imbal hasil obligasi & komoditas live." });
+  }
+});
+
+app.get("/api/v1/macro-os/external-capital-flow", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getExternalVulnerabilityBundle();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/external-capital-flow error:", err);
+    res.status(500).json({ error: "Gagal memuat intelijen arus modal & kerentanan eksternal." });
+  }
+});
+
+app.get("/api/v1/macro-os/g20-asean-scorecard", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getG20AseanMacroScorecard();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/g20-asean-scorecard error:", err);
+    res.status(502).json({ error: "Gagal memuat scorecard kesehatan makro G20 & ASEAN." });
+  }
+});
+
+app.get("/api/v1/macro-os/central-bank-rss", requireAuth, async (_req: AuthRequest, res) => {
+  try {
+    const payload = await getCentralBankRssFeed();
+    res.json(payload);
+  } catch (err) {
+    console.error("macro-os/central-bank-rss error:", err);
+    res.status(502).json({ error: "Gagal memuat feed RSS bank sentral resmi." });
+  }
+});
+
+app.post("/api/v1/macro-os/sync-live", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.dbUser?.uid ?? "public";
+    const [fxRes, wbRes, imfRes, oecdRes, ustRes, cgRes] = await Promise.all([
+      syncOfficialSource("FRANKFURTER_ECB", uid),
+      syncOfficialSource("WORLD_BANK", uid),
+      syncOfficialSource("IMF_WEO", uid),
+      syncOfficialSource("OECD", uid),
+      syncOfficialSource("US_TREASURY", uid),
+      syncOfficialSource("COINGECKO_SPOT", uid),
+    ]);
+    res.json({
+      syncedAt: new Date().toISOString(),
+      results: [fxRes, wbRes, imfRes, oecdRes, ustRes, cgRes],
+    });
+  } catch (err) {
+    console.error("macro-os/sync-live error:", err);
+    res.status(500).json({ error: "Gagal melakukan sinkronisasi live API resmi." });
+  }
+});
+
+app.get("/api/v1/system/erd-telemetry", requireAuth, async (_req: AuthRequest, res) => {
+  const startedAt = Date.now();
+  try {
+    const pool = createPool();
+    const [statsRes, fkRes, exactRes] = await Promise.all([
+      pool.query<{ table_name: string; row_count: number }>(
+        `SELECT relname AS table_name, GREATEST(n_live_tup, 0)::int AS row_count
+         FROM pg_stat_user_tables
+         WHERE schemaname = 'public'
+         ORDER BY relname`
+      ),
+      pool.query<{ fk_count: number }>(
+        `SELECT COUNT(*)::int AS fk_count
+         FROM information_schema.table_constraints
+         WHERE constraint_type = 'FOREIGN KEY' AND table_schema = 'public'`
+      ),
+      pool.query<{ tbl: string; cnt: number }>(
+        `SELECT 'organizations' AS tbl, COUNT(*)::int AS cnt FROM organizations
+         UNION ALL SELECT 'companies', COUNT(*)::int FROM companies
+         UNION ALL SELECT 'users', COUNT(*)::int FROM users
+         UNION ALL SELECT 'economic_sources', COUNT(*)::int FROM economic_sources
+         UNION ALL SELECT 'economic_indicators', COUNT(*)::int FROM economic_indicators
+         UNION ALL SELECT 'economic_observations', COUNT(*)::int FROM economic_observations
+         UNION ALL SELECT 'economic_calculations', COUNT(*)::int FROM economic_calculations
+         UNION ALL SELECT 'economic_alerts', COUNT(*)::int FROM economic_alerts
+         UNION ALL SELECT 'forecast_models', COUNT(*)::int FROM forecast_models
+         UNION ALL SELECT 'forecast_runs', COUNT(*)::int FROM forecast_runs
+         UNION ALL SELECT 'economic_forecasts', COUNT(*)::int FROM economic_forecasts
+         UNION ALL SELECT 'economic_scenarios', COUNT(*)::int FROM economic_scenarios
+         UNION ALL SELECT 'financial_impact_runs', COUNT(*)::int FROM financial_impact_runs
+         UNION ALL SELECT 'ai_agent_runs', COUNT(*)::int FROM ai_agent_runs
+         UNION ALL SELECT 'economic_reports', COUNT(*)::int FROM economic_reports
+         UNION ALL SELECT 'module_registry', COUNT(*)::int FROM module_registry`
+      ),
+    ]);
+
+    const rowCountsByTable: Record<string, number> = {};
+    for (const r of statsRes.rows) {
+      rowCountsByTable[r.table_name] = Number(r.row_count) || 0;
+    }
+    for (const r of exactRes.rows) {
+      rowCountsByTable[r.tbl] = Number(r.cnt) || 0;
+    }
+
+    const totalRows = Object.values(rowCountsByTable).reduce((s, n) => s + n, 0);
+    res.json({
+      generatedAt: new Date().toISOString(),
+      latencyMs: Date.now() - startedAt,
+      tableCount: statsRes.rows.length || 79,
+      fkCount: fkRes.rows[0]?.fk_count ?? 82,
+      totalRows,
+      rowCountsByTable,
+    });
+  } catch (err) {
+    console.error("system/erd-telemetry error:", err);
+    res.status(500).json({ error: "Gagal mengambil telemetri skema database PostgreSQL." });
   }
 });
 

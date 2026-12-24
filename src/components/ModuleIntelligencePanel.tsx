@@ -236,7 +236,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
 
   if (loading && !payload) {
     return (
-      <div className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+      <div className="mt-6 glass-bento p-5">
         <LoadingSkeleton rows={5} />
       </div>
     );
@@ -253,7 +253,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
   if (!payload || !l1 || !l2 || !l3) return null;
 
   return (
-    <section className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+    <section className="mt-6 glass-bento p-5">
       {/* Header + Segmented Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6D1C7] pb-4">
         <div>
@@ -283,7 +283,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
               onClick={() => setActiveTab(t.id as WorkbenchTab)}
               className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === t.id
-                  ? "bg-[#E3120B] text-white"
+                  ? "btn-red-gradient"
                   : "text-[#59554E] hover:text-[#121212]"
               }`}
             >
@@ -622,7 +622,7 @@ export function ModuleIntelligencePanel({ moduleId }: { moduleId: Phase3ModuleId
                 loading={loading}
               />
             </div>
-            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#F4F1EA] p-4 lg:col-span-7">
+            <div className="overflow-x-auto glass-bento p-4 lg:col-span-7">
               <h4 className="mb-3 text-xs font-semibold text-[#121212]">
                 Peta Transmisi & Hubungan Lintas 12 Modul (Cross-Module Intelligence)
               </h4>

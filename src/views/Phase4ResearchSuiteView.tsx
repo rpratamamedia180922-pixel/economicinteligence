@@ -340,7 +340,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
         />
         {errorMsg && <ErrorState message={errorMsg} />}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 md:grid-cols-6">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 md:grid-cols-6">
           <div className="md:col-span-2">
             <label className="mb-1 block text-[11px] text-[#59554E]">Event Ekonomi Terdaftar</label>
             <select value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-xs text-[#121212]">
@@ -375,13 +375,13 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             </select>
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={() => handleRunEventStudy(false)} disabled={loading} className="w-full rounded bg-[#E3120B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C4100A]">
+            <button type="button" onClick={() => handleRunEventStudy(false)} disabled={loading} className="w-full rounded-md btn-red-gradient px-3 py-1.5 text-xs font-semibold ">
               {loading ? "Menghitung..." : "Jalankan Event Study"}
             </button>
           </div>
         </div>
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 md:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 md:grid-cols-5">
           <input type="text" value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="Tambah event baru (mis. Kenaikan Cukai / Tarif Ekspor)..." className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-xs text-[#121212] md:col-span-2" />
           <input type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-xs text-[#121212]" />
           <select value={newEventType} onChange={(e) => setNewEventType(e.target.value)} className="rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-xs text-[#121212]">
@@ -469,10 +469,10 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           subtitle="Pembandingan terstandarisasi lintas negara (IDN, USA, CHN, SGP, MYS, JPN, EUR) dengan toggle Nominal vs PPP."
           actions={
             <div className="flex gap-2">
-              <button type="button" onClick={() => { setCountryBasis("nominal"); void loadCountries("nominal"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "nominal" ? "bg-[#E3120B] text-white" : "border border-[#D6D1C7] bg-[#FFFFFF] text-[#59554E]"}`}>
+              <button type="button" onClick={() => { setCountryBasis("nominal"); void loadCountries("nominal"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "nominal" ? "btn-red-gradient" : "border border-[#D6D1C7] bg-[#FFFFFF] text-[#59554E]"}`}>
                 Basis Nominal
               </button>
-              <button type="button" onClick={() => { setCountryBasis("ppp"); void loadCountries("ppp"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "ppp" ? "bg-[#E3120B] text-white" : "border border-[#D6D1C7] bg-[#FFFFFF] text-[#59554E]"}`}>
+              <button type="button" onClick={() => { setCountryBasis("ppp"); void loadCountries("ppp"); }} className={`rounded px-3 py-1.5 text-xs font-medium ${countryBasis === "ppp" ? "btn-red-gradient" : "border border-[#D6D1C7] bg-[#FFFFFF] text-[#59554E]"}`}>
                 Basis PPP-Adjusted
               </button>
             </div>
@@ -669,17 +669,17 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Left: Create & Select Projects */}
           <div className="space-y-4">
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 space-y-2.5 text-xs">
+            <div className="glass-bento p-4 space-y-2.5 text-xs">
               <div className="font-semibold text-[#121212]">Buat Proyek Riset Baru</div>
               <input type="text" value={projTitle} onChange={(e) => setProjTitle(e.target.value)} placeholder="Judul proyek riset..." className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-[#121212]" />
               <input type="text" value={projFolder} onChange={(e) => setProjFolder(e.target.value)} placeholder="Folder..." className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-[#121212]" />
               <textarea rows={2} value={projQuestion} onChange={(e) => setProjQuestion(e.target.value)} placeholder="Pertanyaan riset utama..." className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-[#121212]" />
-              <button type="button" onClick={handleCreateProject} className="w-full rounded bg-[#E3120B] py-2 font-semibold text-white hover:bg-[#C4100A]">
+              <button type="button" onClick={handleCreateProject} className="w-full rounded-md btn-red-gradient py-2 font-semibold ">
                 Buat Proyek Riset
               </button>
             </div>
 
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 space-y-2 text-xs">
+            <div className="glass-bento p-4 space-y-2 text-xs">
               <div className="font-semibold text-[#121212]">Daftar Proyek Riset ({projects.length})</div>
               {projects.map((p) => (
                 <button
@@ -701,7 +701,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           {/* Right: Active Project Details */}
           <div className="lg:col-span-2">
             {activeProj ? (
-              <div className="space-y-4 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs">
+              <div className="space-y-4 glass-bento p-4 text-xs">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D6D1C7] pb-3">
                   <div>
                     <div className="text-[11px] text-[#006BA2]">{activeProj.folderName} · Versi v{activeProj.versionNumber} ({activeProj.status})</div>
@@ -726,7 +726,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
                     ))}
                     <div className="flex gap-2 pt-1">
                       <input type="text" value={hypText} onChange={(e) => setHypText(e.target.value)} placeholder="Tambah hipotesis..." className="flex-1 rounded border border-[#D6D1C7] bg-[#FFFFFF] px-2.5 py-1 text-[#121212]" />
-                      <button type="button" onClick={() => handleResearchAction("add_hypothesis")} className="rounded bg-[#E3120B] px-2.5 py-1 font-medium text-white">Tambah</button>
+                      <button type="button" onClick={() => handleResearchAction("add_hypothesis")} className="rounded-md btn-red-gradient px-2.5 py-1 font-medium ">Tambah</button>
                     </div>
                   </div>
 
@@ -789,7 +789,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           Label Klasifikasi Wajib: <strong>CUSTOM_NON_OFFICIAL</strong> — Indeks ini merupakan kalkulasi komposit riset independen dan bukan publikasi resmi pemerintah.
         </div>
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs md:grid-cols-4">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 text-xs md:grid-cols-4">
           <div>
             <label className="mb-1 block text-[11px] text-[#59554E]">Kode Indikator (UPPERCASE)</label>
             <input type="text" value={ciCode} onChange={(e) => setCiCode(e.target.value)} className="font-mono-tabular w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-[#121212]" />
@@ -837,7 +837,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
           </div>
 
           <div className="md:col-span-4 flex justify-end">
-            <button type="button" onClick={handleBuildCustomIndicator} disabled={loading || !user?.permissions.includes("manage_scenarios")} className="rounded bg-[#E3120B] px-4 py-2 font-semibold text-white hover:bg-[#C4100A] disabled:opacity-50">
+            <button type="button" onClick={handleBuildCustomIndicator} disabled={loading || !user?.permissions.includes("manage_scenarios")} className="rounded-md btn-red-gradient px-4 py-2 font-semibold disabled:opacity-50">
               {loading ? "Menghitung..." : "Komputasi, Backtest & Simpan Versi"}
             </button>
           </div>
@@ -905,7 +905,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
         {errorMsg && <ErrorState message={errorMsg} />}
         {statusMsg && <div className="mb-4 rounded border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-2 text-xs text-[#006BA2]">{statusMsg}</div>}
 
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs md:grid-cols-5">
+        <div className="mb-4 grid grid-cols-1 gap-3 glass-bento p-4 text-xs md:grid-cols-5">
           <div>
             <label className="mb-1 block text-[11px] text-[#59554E]">Indikator</label>
             <select value={narIndicator} onChange={(e) => setNarIndicator(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-[#121212]">
@@ -923,7 +923,7 @@ export function Phase4ResearchSuiteView({ mode, overview, onSaveResearchNote, on
             <input type="text" value={narDriver} onChange={(e) => setNarDriver(e.target.value)} className="w-full rounded border border-[#D6D1C7] bg-[#F4F1EA] px-2.5 py-1.5 text-[#121212]" />
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={handleGenerateNarrative} disabled={loading} className="w-full rounded bg-[#E3120B] px-3 py-1.5 font-semibold text-white hover:bg-[#C4100A]">
+            <button type="button" onClick={handleGenerateNarrative} disabled={loading} className="w-full rounded-md btn-red-gradient px-3 py-1.5 font-semibold ">
               {loading ? "Menyusun..." : "Susun Narasi 5-Level"}
             </button>
           </div>

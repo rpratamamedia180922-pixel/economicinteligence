@@ -1,5 +1,6 @@
 import {
   Activity,
+  BookOpen,
   Bot,
   Compass,
   Cpu,
@@ -14,6 +15,7 @@ export type HubId =
   | "hub_overview"
   | "hub_macro"
   | "hub_analytics"
+  | "hub_learning"
   | "hub_forecast_risk"
   | "hub_research_reports";
 
@@ -53,6 +55,7 @@ export const HUB_DEFINITIONS: HubDefinition[] = [
     tabs: [
       { id: "executive_overview", labelId: "Ringkasan Eksekutif", labelEn: "Executive Overview" },
       { id: "data_center", labelId: "Pusat Data Ekonomi", labelEn: "Economic Data Center" },
+      { id: "erd_architecture", labelId: "Peta ERD & Relasi Sistem", labelEn: "ERD & Relation Map" },
     ],
     secondaryNavIds: ["data_sources"],
   },
@@ -65,17 +68,16 @@ export const HUB_DEFINITIONS: HubDefinition[] = [
     subtitleId: "Eksplorasi tematik inflasi, suku bunga, kurs, komoditas, pertumbuhan, tenaga kerja, industri, dan global.",
     subtitleEn: "Thematic exploration of inflation, rates, FX, commodities, growth, labor, industry, and global macro.",
     icon: Globe,
-    defaultNav: "inflation",
+    defaultNav: "hub_15_explorer",
     tabs: [
+      { id: "hub_15_explorer", labelId: "Semua 15 Hub", labelEn: "All 15 Hubs" },
       { id: "inflation", labelId: "Inflasi", labelEn: "Inflation" },
       { id: "interest_rates", labelId: "Suku Bunga", labelEn: "Interest Rates" },
       { id: "fx_intelligence", labelId: "Kurs & Valas", labelEn: "FX" },
       { id: "commodities", labelId: "Komoditas", labelEn: "Commodities" },
       { id: "gdp_growth", labelId: "PDB & Pertumbuhan", labelEn: "GDP & Growth" },
-      { id: "labor", labelId: "Tenaga Kerja", labelEn: "Labor" },
-      { id: "industry", labelId: "Sektor Industri", labelEn: "Industry" },
-      { id: "global_macro", labelId: "Ekonomi Global", labelEn: "Global Macro" },
     ],
+    secondaryNavIds: ["labor", "industry", "global_macro"],
   },
   {
     id: "hub_analytics",
@@ -83,19 +85,21 @@ export const HUB_DEFINITIONS: HubDefinition[] = [
     sectionLabelEn: "ECONOMIC MODULES",
     labelId: "Hub Analitik Makro",
     labelEn: "Economic Analytics Hub",
-    subtitleId: "Analisis korelasi, siklus bisnis, perubahan rezim, perbandingan antarnegara, dan narasi terstruktur.",
-    subtitleEn: "Correlation, business cycle, regime shifts, cross-country comparisons, and structured narratives.",
+    subtitleId: "Transmission graph, rezim pertumbuhan–inflasi, Taylor Rule, DSA, shock simulator, korelasi, dan narasi terstruktur.",
+    subtitleEn: "Transmission graph, growth-inflation regimes, Taylor Rule, DSA, shock simulator, correlations, and narratives.",
     icon: Compass,
-    defaultNav: "analytics_overview",
+    defaultNav: "macro_os_lab",
     tabs: [
+      { id: "macro_os_lab", labelId: "Intelligence Lab", labelEn: "Intelligence Lab" },
+      { id: "financial_impact", labelId: "Kokpit Stres & Sektor", labelEn: "Corporate & Sector Stress" },
       { id: "analytics_overview", labelId: "Ringkasan", labelEn: "Overview" },
       { id: "p4_correlation", labelId: "Korelasi", labelEn: "Correlation" },
-      { id: "p4_cycle", labelId: "Siklus Ekonomi", labelEn: "Cycle" },
-      { id: "p4_regime", labelId: "Deteksi Rezim", labelEn: "Regimes" },
       { id: "p4_country_compare", labelId: "Perbandingan Negara", labelEn: "Countries" },
       { id: "p4_narrative", labelId: "Narasi Makro", labelEn: "Narratives" },
     ],
     secondaryNavIds: [
+      "p4_cycle",
+      "p4_regime",
       "p4_indicator_calc",
       "p4_statistics",
       "p4_event_study",
@@ -105,17 +109,32 @@ export const HUB_DEFINITIONS: HubDefinition[] = [
     ],
   },
   {
+    id: "hub_learning",
+    sectionLabelId: "MODUL EKONOMI",
+    sectionLabelEn: "ECONOMIC MODULES",
+    labelId: "Hub 2.000 Teori Ekonomi",
+    labelEn: "2,000 Economic Theories",
+    subtitleId: "Ensiklopedia interaktif 2.000 teori ekonomi lintas 16 domain JEL dengan animasi kurva visual, data empiris & referensi ilmiah.",
+    subtitleEn: "Interactive encyclopedia of 2,000 economic theories across 16 JEL domains with animated visual charts and academic citations.",
+    icon: BookOpen,
+    defaultNav: "economic_theories",
+    tabs: [
+      { id: "economic_theories", labelId: "Lab & Direktori 2.000 Teori", labelEn: "2,000 Theories Lab & Directory" },
+    ],
+  },
+  {
     id: "hub_forecast_risk",
     sectionLabelId: "MODUL EKONOMI",
     sectionLabelEn: "ECONOMIC MODULES",
     labelId: "Proyeksi & Risiko",
     labelEn: "Forecast & Risk",
-    subtitleId: "Proyeksi seri waktu, nowcasting makro, dan pemantauan sinyal risiko ekonomi.",
-    subtitleEn: "Time-series forecasting, macro nowcasting, and economic risk signal monitoring.",
+    subtitleId: "Proyeksi seri waktu, lab ekonometrika & ML lanjutan, nowcasting makro, dan pemantauan sinyal risiko ekonomi.",
+    subtitleEn: "Time-series forecasting, advanced econometric & ML labs, macro nowcasting, and risk signal monitoring.",
     icon: Cpu,
     defaultNav: "forecasting",
     tabs: [
       { id: "forecasting", labelId: "Proyeksi & Nowcasting", labelEn: "Forecasting & Nowcasting", requiredPermission: "run_forecast" },
+      { id: "p5_dashboard", labelId: "Suite Ekonometrika & ML", labelEn: "Econometrics & ML Suite", requiredPermission: "run_forecast" },
       { id: "risk_radar", labelId: "Radar Risiko Ekonomi", labelEn: "Economic Risk Radar" },
     ],
     secondaryNavIds: [
@@ -210,7 +229,7 @@ export function HubHeaderBar({
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          className="hub-hero-img pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
           aria-hidden="true"
@@ -258,20 +277,21 @@ export function HubHeaderBar({
               role="tab"
               aria-selected={active}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs transition-all duration-150 ${
+              className={`relative shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs transition-all duration-200 active:scale-95 ${
                 active
                   ? "btn-red-gradient font-semibold text-white"
-                  : "font-medium text-[#3F3D39] hover:bg-[#E3120B]/8 hover:text-[#121212]"
+                  : "font-medium text-[#3F3D39] hover:-translate-y-0.5 hover:bg-[#E3120B]/8 hover:text-[#121212]"
               }`}
             >
               <span className="inline-flex items-center gap-1.5">
                 {language === "en" ? tab.labelEn : tab.labelId}
                 {showBadge && (
                   <span
-                    className={`font-mono-tabular text-[10px] font-bold ${
+                    className={`font-mono-tabular anim-badge-pop inline-flex items-center gap-1 text-[10px] font-bold ${
                       active ? "text-white/95" : "text-[#B91C1C]"
                     }`}
                   >
+                    <span className="anim-live-dot" aria-hidden="true" />
                     ({unreadAlertCount})
                   </span>
                 )}

@@ -204,7 +204,7 @@ export function Phase4DetailTabs({
   const dataCols = dataRows.length > 0 ? Object.keys(dataRows[0]) : [];
 
   return (
-    <div className="mt-6 rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+    <div className="mt-6 glass-bento">
       {/* 9-Tab Header Switcher */}
       <div className="flex items-center justify-between gap-2 overflow-x-auto border-b border-[#D6D1C7] px-3 py-2">
         <div className="flex items-center gap-1">
@@ -215,7 +215,7 @@ export function Phase4DetailTabs({
               onClick={() => setActiveTab(t.id)}
               className={`whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === t.id
-                  ? "bg-[#E3120B] text-white"
+                  ? "btn-red-gradient"
                   : "text-[#59554E] hover:bg-[#FAF8F4] hover:text-[#121212]"
               }`}
             >
@@ -419,7 +419,7 @@ export function Phase4DetailTabs({
               <button
                 type="button"
                 onClick={handleSaveNote}
-                className="rounded bg-[#E3120B] px-4 py-2 font-medium text-white hover:bg-[#C4100A]"
+                className="rounded-md btn-red-gradient px-4 py-2 font-medium "
               >
                 Simpan ke Research Workspace
               </button>
@@ -479,7 +479,7 @@ export function Phase4DetailTabs({
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="rounded bg-[#E3120B] px-4 py-2 font-medium text-white hover:bg-[#C4100A]"
+                  className="rounded-md btn-red-gradient px-4 py-2 font-medium "
                 >
                   Unduh Laporan PDF
                 </button>

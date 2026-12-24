@@ -244,7 +244,7 @@ export function MacroSectorViews({
               loading={loading}
             />
           ) : (
-            <div className="h-full rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+            <div className="h-full glass-bento p-5">
               <h3 className="text-sm font-semibold text-[#121212]">
                 Ringkasan Statistik Makroekonomi
               </h3>

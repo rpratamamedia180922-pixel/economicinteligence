@@ -14,6 +14,8 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import * as echarts from "echarts";
+import { ChartContainer, TERMINAL_CHART_BASE } from "../components/ChartContainer";
 import { ErrorState, KpiCard, LoadingSkeleton, SectionHeader } from "../components/UiPrimitives";
 import { apiFetch } from "../lib/apiClient";
 import { ModuleStatus } from "../lib/moduleRegistryMath";
@@ -370,6 +372,141 @@ export function DevelopmentCenterView() {
     [data, selectedModuleId]
   );
 
+  const phaseProgressOption = useMemo<echarts.EChartsCoreOption | null>(() => {
+    if (!data?.modules?.length) return null;
+    const byPhase = new Map<number, { name: string; total: number; count: number }>();
+    for (const m of data.modules) {
+      const prev = byPhase.get(m.phaseId) ?? { name: `Phase ${m.phaseId}`, total: 0, count: 0 };
+      prev.total += Number(m.completionPercentage) || 0;
+      prev.count += 1;
+      byPhase.set(m.phaseId, prev);
+    }
+    const entries = Array.from(byPhase.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([phaseId, v]) => ({
+        phaseId,
+        label: v.name,
+        avg: Number((v.total / Math.max(1, v.count)).toFixed(1)),
+      }));
+    return {
+      ...TERMINAL_CHART_BASE,
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        valueFormatter: (v: unknown) => (typeof v === "number" ? `${v}% selesai` : "—"),
+      },
+      grid: { top: 16, left: 16, right: 28, bottom: 26, containLabel: true },
+      xAxis: {
+        type: "category",
+        data: entries.map((e) => e.label),
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+      },
+      yAxis: {
+        type: "value",
+        min: 0,
+        max: 100,
+        name: "%",
+        nameTextStyle: { color: "#59554E", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+      },
+      series: [
+        {
+          name: "Progres Rata-rata",
+          type: "bar",
+          barMaxWidth: 28,
+          data: entries.map((e) => ({
+            value: e.avg,
+            phaseId: e.phaseId,
+            itemStyle: {
+              color:
+                String(e.phaseId) === phaseFilter
+                  ? "#121212"
+                  : e.avg >= 95
+                  ? "#006BA2"
+                  : e.avg >= 50
+                  ? "#E3120B"
+                  : "#B45309",
+              borderRadius: [3, 3, 0, 0],
+            },
+          })),
+          label: {
+            show: true,
+            position: "top",
+            formatter: "{c}%",
+            color: "#121212",
+            fontSize: 10,
+            fontFamily: "IBM Plex Mono",
+          },
+        },
+      ],
+    };
+  }, [data, phaseFilter]);
+
+  const layerReadinessOption = useMemo<echarts.EChartsCoreOption | null>(() => {
+    if (!data?.modules?.length) return null;
+    const layers = [
+      { key: "dbStatus" as const, label: "DB" },
+      { key: "backendStatus" as const, label: "Backend" },
+      { key: "apiStatus" as const, label: "API" },
+      { key: "frontendStatus" as const, label: "UI" },
+      { key: "integrationStatus" as const, label: "Integration" },
+      { key: "testingStatus" as const, label: "Testing" },
+    ];
+    const countStatus = (key: (typeof layers)[number]["key"], target: string[]) =>
+      data.modules.filter((m) => target.includes(m[key])).length;
+
+    return {
+      ...TERMINAL_CHART_BASE,
+      legend: { top: 0, textStyle: { color: "#4A4640", fontSize: 11 } },
+      tooltip: {
+        ...TERMINAL_CHART_BASE.tooltip,
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+      },
+      grid: { top: 34, left: 16, right: 20, bottom: 24, containLabel: true },
+      xAxis: {
+        type: "category",
+        data: layers.map((l) => l.label),
+        axisLine: { lineStyle: { color: "#D6D1C7" } },
+        axisLabel: { color: "#59554E", fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        splitLine: { lineStyle: { color: "#D6D1C7", type: "dashed" } },
+        axisLabel: { color: "#59554E", fontSize: 10 },
+      },
+      series: [
+        {
+          name: "Completed",
+          type: "bar",
+          stack: "layer",
+          barMaxWidth: 34,
+          itemStyle: { color: "#006BA2" },
+          data: layers.map((l) => countStatus(l.key, ["COMPLETED", "PASSED"])),
+        },
+        {
+          name: "In Progress / Partial",
+          type: "bar",
+          stack: "layer",
+          barMaxWidth: 34,
+          itemStyle: { color: "#B45309" },
+          data: layers.map((l) => countStatus(l.key, ["IN_PROGRESS", "PARTIAL", "NEEDS_REVIEW"])),
+        },
+        {
+          name: "Blocked / Not Started",
+          type: "bar",
+          stack: "layer",
+          barMaxWidth: 34,
+          itemStyle: { color: "#E3120B" },
+          data: layers.map((l) => countStatus(l.key, ["BLOCKED", "FAILED", "NOT_STARTED"])),
+        },
+      ],
+    };
+  }, [data]);
+
   if (loading && !data) {
     return <LoadingSkeleton rows={8} />;
   }
@@ -385,7 +522,7 @@ export function DevelopmentCenterView() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleReconcile}
-              className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#E3120B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md btn-red-gradient px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busyAction === "reconcile" ? "animate-spin" : ""}`} />
               Refresh Module Status
@@ -423,7 +560,7 @@ export function DevelopmentCenterView() {
 
       {error && <ErrorState message={error} onRetry={loadRegistry} />}
       {feedback && (
-        <div className="rounded-none border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-3 text-xs text-[#006BA2]">
+        <div className="glass-bento glass-bento-info px-4 py-3 text-xs text-[#006BA2]">
           {feedback}
         </div>
       )}
@@ -473,8 +610,50 @@ export function DevelopmentCenterView() {
         </div>
       )}
 
+      {data && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <ChartContainer
+              title="Progres Penyelesaian per Fase (Klik Batang untuk Filter)"
+              subtitle={
+                phaseFilter === "ALL"
+                  ? "Rata-rata completion percentage seluruh modul pada Phase 0–10"
+                  : `Filter aktif: Phase ${phaseFilter} — klik batang yang sama atau tombol reset`
+              }
+              option={phaseProgressOption}
+              height={250}
+              onChartClick={(params) => {
+                const pid = params?.data?.phaseId;
+                if (pid !== undefined && pid !== null) {
+                  setPhaseFilter((prev) => (prev === String(pid) ? "ALL" : String(pid)));
+                }
+              }}
+              rightSlot={
+                phaseFilter !== "ALL" ? (
+                  <button
+                    type="button"
+                    onClick={() => setPhaseFilter("ALL")}
+                    className="rounded border border-[#D6D1C7] bg-white/80 px-2 py-1 text-[11px] font-medium text-[#59554E] hover:border-[#E3120B] hover:text-[#E3120B]"
+                  >
+                    Reset Fase
+                  </button>
+                ) : undefined
+              }
+            />
+          </div>
+          <div className="lg:col-span-5">
+            <ChartContainer
+              title="Kesiapan Arsitektur per Layer"
+              subtitle="Jumlah modul Completed vs Partial vs Blocked/Not Started"
+              option={layerReadinessOption}
+              height={250}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Filter & Quick Audit Toggles (Section H + J) */}
-      <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+      <div className="glass-bento p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#59554E]" />
@@ -595,7 +774,7 @@ export function DevelopmentCenterView() {
               onClick={() => setActiveTab(t.id)}
               className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === t.id
-                  ? "bg-[#E3120B] text-white"
+                  ? "btn-red-gradient"
                   : "bg-[#F4F1EA] text-[#59554E] hover:text-[#121212]"
               }`}
             >
@@ -607,7 +786,7 @@ export function DevelopmentCenterView() {
 
       {/* TAB 1: Executive Progress & Module Cards */}
       {activeTab === "overview" && data && (
-        <div className="space-y-4">
+        <div key="dc-overview" className="anim-view-enter space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredModules.map((mod) => {
               const pct = Number(mod.completionPercentage);
@@ -617,7 +796,7 @@ export function DevelopmentCenterView() {
                 <div
                   key={mod.moduleId}
                   onClick={() => setSelectedModuleId(mod.moduleId)}
-                  className="cursor-pointer rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 transition-colors hover:border-[#E3120B]/70 hover:bg-[#FAF8F4]"
+                  className="cursor-pointer glass-bento p-4 transition-colors hover:border-[#E3120B]/70 hover:bg-[#FAF8F4]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -651,12 +830,12 @@ export function DevelopmentCenterView() {
                   {/* Progress Bar */}
                   <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-[#F4F1EA]">
                     <div
-                      className={`h-full transition-all ${
+                      className={`h-full transition-all duration-700 ease-out ${
                         mod.implementationStatus === "COMPLETED"
                           ? "bg-[#006BA2]"
                           : mod.implementationStatus === "BLOCKED"
                           ? "bg-[#B91C1C]"
-                          : "bg-[#E3120B]"
+                          : "bg-gradient-to-r from-[#E3120B] to-[#9E0B06]"
                       }`}
                       style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                     />
@@ -707,8 +886,8 @@ export function DevelopmentCenterView() {
 
       {/* TAB 2: Phase Timeline & Dependency Map */}
       {activeTab === "timeline" && data && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+        <div key="dc-timeline" className="anim-view-enter grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="glass-bento p-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#121212]">
               <Clock className="h-4 w-4 text-[#E3120B]" />
               Phase Completion Timeline (Phase 0 – Phase 10)
@@ -732,7 +911,7 @@ export function DevelopmentCenterView() {
                     <div className="mt-2 h-1.5 w-full rounded bg-[#FFFFFF]">
                       <div
                         className={`h-full rounded ${
-                          m.implementationStatus === "COMPLETED" ? "bg-[#006BA2]" : "bg-[#E3120B]"
+                          m.implementationStatus === "COMPLETED" ? "bg-[#006BA2]" : "bg-gradient-to-r from-[#E3120B] to-[#9E0B06]"
                         }`}
                         style={{ width: `${pct}%` }}
                       />
@@ -743,7 +922,7 @@ export function DevelopmentCenterView() {
             </div>
           </div>
 
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+          <div className="glass-bento p-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#121212]">
               <GitBranch className="h-4 w-4 text-[#006BA2]" />
               Dependency Graph & Readiness Gate
@@ -798,8 +977,8 @@ export function DevelopmentCenterView() {
 
       {/* TAB 3: Module Table & Acceptance Criteria Tracker */}
       {activeTab === "table" && data && (
-        <div className="space-y-6">
-          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+        <div key="dc-table" className="anim-view-enter space-y-6">
+          <div className="overflow-x-auto glass-bento">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#D6D1C7] bg-[#F4F1EA] text-[#59554E]">
                 <tr>
@@ -851,7 +1030,7 @@ export function DevelopmentCenterView() {
           </div>
 
           {/* Acceptance Criteria & Failed Test Monitor */}
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+          <div className="glass-bento p-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#121212]">
               <ClipboardList className="h-4 w-4 text-[#B45309]" />
               Pending Acceptance Criteria & Missing Components Monitor
@@ -890,8 +1069,8 @@ export function DevelopmentCenterView() {
 
       {/* TAB 4: Audit Log, Execution Commands & Section M Report */}
       {activeTab === "console" && data && (
-        <div className="space-y-6">
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+        <div key="dc-console" className="anim-view-enter space-y-6">
+          <div className="glass-bento p-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#121212]">
               <Terminal className="h-4 w-4 text-[#E3120B]" />
               Governance Execution Command Console (Section O)
@@ -927,7 +1106,7 @@ export function DevelopmentCenterView() {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleExecuteCommand()}
-                className="inline-flex items-center gap-1.5 rounded bg-[#E3120B] px-4 py-2 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md btn-red-gradient px-4 py-2 text-xs font-medium disabled:opacity-50"
               >
                 <Play className="h-3.5 w-3.5" />
                 Execute
@@ -941,7 +1120,7 @@ export function DevelopmentCenterView() {
           </div>
 
           {report && (
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+            <div className="glass-bento p-5">
               <div className="flex items-center justify-between border-b border-[#D6D1C7] pb-3">
                 <h3 className="text-sm font-semibold text-[#121212]">
                   Section M Development Report — {report.phase}
@@ -995,7 +1174,7 @@ export function DevelopmentCenterView() {
           )}
 
           {/* Development Activity / Audit Log */}
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-5">
+          <div className="glass-bento p-5">
             <h3 className="text-sm font-semibold text-[#121212]">
               Latest Development Activity & Reconciliation Audit Logs
             </h3>
@@ -1058,7 +1237,7 @@ export function DevelopmentCenterView() {
 
             <div className="mt-5 space-y-5 text-xs">
               {/* 1. Module Overview */}
-              <div className="grid grid-cols-2 gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 glass-bento p-4 sm:grid-cols-4">
                 <div>
                   <div className="text-[#59554E]">1. Status</div>
                   <div className={`font-mono-tabular mt-1 font-bold ${statusTextColor(selectedModule.implementationStatus)}`}>
@@ -1086,7 +1265,7 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 2. Module Description */}
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">2. Module Description</div>
                 <p className="mt-1.5 leading-relaxed text-[#59554E]">
                   {selectedModule.moduleDescription}
@@ -1094,7 +1273,7 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 3. Feature List */}
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">3. Feature List</div>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-[#59554E]">
                   {(selectedModule.featureList ?? []).map((f, i) => (
@@ -1104,7 +1283,7 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 4. Submodule List */}
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">
                   4. Submodule List ({selectedModuleSubs.length})
                 </div>
@@ -1135,7 +1314,7 @@ export function DevelopmentCenterView() {
 
               {/* 5–9. Architecture Mapping */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">
                     5. Database Tables ({selectedModule.dbStatus})
                   </div>
@@ -1143,7 +1322,7 @@ export function DevelopmentCenterView() {
                     {(selectedModule.dbTables ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">
                     6. API Endpoints ({selectedModule.apiStatus})
                   </div>
@@ -1151,7 +1330,7 @@ export function DevelopmentCenterView() {
                     {(selectedModule.apiEndpoints ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">
                     7. Frontend Components ({selectedModule.frontendStatus})
                   </div>
@@ -1159,7 +1338,7 @@ export function DevelopmentCenterView() {
                     {(selectedModule.frontendComponents ?? []).join(", ") || "None"}
                   </div>
                 </div>
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">
                     8. Business Logic ({selectedModule.businessLogicStatus})
                   </div>
@@ -1169,7 +1348,7 @@ export function DevelopmentCenterView() {
                 </div>
               </div>
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">
                   9. Integration Mapping ({selectedModule.integrationStatus})
                 </div>
@@ -1180,7 +1359,7 @@ export function DevelopmentCenterView() {
 
               {/* 10 & 11. Testing Results & Acceptance Criteria */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">
                     10. Testing Results ({selectedModule.testingStatus})
                   </div>
@@ -1191,7 +1370,7 @@ export function DevelopmentCenterView() {
                     <div>Not Run: {selectedModule.testSummary?.notRun ?? 0}</div>
                   </div>
                 </div>
-                <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+                <div className="glass-bento p-4">
                   <div className="font-semibold text-[#121212]">11. Acceptance Criteria</div>
                   <ul className="mt-2 space-y-1.5">
                     {(selectedModule.acceptanceCriteria ?? []).map((ac, idx) => (
@@ -1211,14 +1390,14 @@ export function DevelopmentCenterView() {
               </div>
 
               {/* 12–15. Dependency, Error Logs, File Paths, Development History */}
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">12. Dependency</div>
                 <div className="font-mono-tabular mt-1 text-[11px] text-[#59554E]">
                   {(selectedModule.dependencies ?? []).join(", ") || "Tidak ada dependency (Phase 0)"}
                 </div>
               </div>
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">13. Error & Blocking Logs</div>
                 <div className="mt-1.5 text-[11px] text-[#B45309]">
                   {(selectedModule.blockingIssues ?? []).length > 0
@@ -1227,14 +1406,14 @@ export function DevelopmentCenterView() {
                 </div>
               </div>
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">14. Implementation File Paths</div>
                 <div className="font-mono-tabular mt-1.5 text-[11px] text-[#59554E]">
                   {(selectedModule.fileReferences ?? []).join(" · ") || "Belum ada file"}
                 </div>
               </div>
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <div className="font-semibold text-[#121212]">15. Development History</div>
                 <div className="mt-2 space-y-1.5">
                   {selectedModuleLogs.slice(0, 8).map((l) => (

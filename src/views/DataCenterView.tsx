@@ -588,12 +588,12 @@ export function DataCenterView({
         />
         {errorMsg && <ErrorState message={errorMsg} />}
         {statusMsg && (
-          <div className="rounded-none border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-3 text-xs text-[#006BA2]">
+          <div className="glass-bento glass-bento-info px-4 py-3 text-xs text-[#006BA2]">
             {statusMsg}
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+        <div className="overflow-x-auto glass-bento">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#D6D1C7] bg-[#F7F5F0] text-[#59554E]">
               <tr>
@@ -648,7 +648,7 @@ export function DataCenterView({
           </table>
         </div>
 
-        <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+        <div className="glass-bento p-4">
           <h3 className="mb-3 text-sm font-semibold text-[#121212]">Riwayat Sinkronisasi Konektor</h3>
           {syncLogs.length === 0 ? (
             <p className="text-xs text-[#59554E]">Belum ada riwayat sinkronisasi manual di sesi ini.</p>
@@ -698,7 +698,7 @@ export function DataCenterView({
                 onClick={() => setActiveTab(t.id)}
                 className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   activeTab === t.id
-                    ? "bg-[#E3120B] text-white"
+                    ? "btn-red-gradient"
                     : "border border-[#D6D1C7] bg-[#FFFFFF] text-[#59554E] hover:text-[#121212]"
                 }`}
               >
@@ -740,7 +740,7 @@ export function DataCenterView({
 
       {errorMsg && <ErrorState message={errorMsg} />}
       {statusMsg && (
-        <div className="rounded-none border border-[#006BA2]/40 bg-[#FFFFFF] px-4 py-3 text-xs text-[#006BA2]">
+        <div className="glass-bento glass-bento-info px-4 py-3 text-xs text-[#006BA2]">
           {statusMsg}
         </div>
       )}
@@ -750,7 +750,7 @@ export function DataCenterView({
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Master Indicator List with Country & Frequency Filters */}
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 lg:col-span-5">
+            <div className="glass-bento p-4 lg:col-span-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#121212]">
                   Master Indikator ({filteredIndicators.length})
@@ -815,7 +815,7 @@ export function DataCenterView({
                 }
               />
 
-              <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+              <div className="glass-bento p-4">
                 <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                   Entri Manual / Revisi Data & Unggah CSV/XLSX Tervalidasi
                 </h3>
@@ -846,7 +846,7 @@ export function DataCenterView({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded bg-[#E3120B] px-4 py-2 text-xs font-medium text-white hover:bg-[#C4100A] disabled:opacity-50 whitespace-nowrap"
+                    className="rounded-md btn-red-gradient px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap"
                   >
                     {submitting ? "Memvalidasi..." : "Simpan Observasi"}
                   </button>
@@ -865,7 +865,7 @@ export function DataCenterView({
             </div>
           </div>
 
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="glass-bento p-4">
             <h3 className="mb-3 text-sm font-semibold text-[#121212]">
               Tabel Observasi & Status Validasi ({selectedCode})
             </h3>
@@ -922,20 +922,20 @@ export function DataCenterView({
       {/* TAB 2: Data Quality Monitor */}
       {activeTab === "quality" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 glass-bento p-4">
             <div className="text-xs text-[#59554E]">
               Skor dihitung dari 7 dimensi (Completeness, Accuracy Evidence, Timeliness, Consistency, Validity, Uniqueness, Source Reliability).
             </div>
             <button
               type="button"
               onClick={handleEvaluateQuality}
-              className="inline-flex items-center gap-1.5 rounded bg-[#E3120B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#C4100A]"
+              className="inline-flex items-center gap-1.5 rounded-md btn-red-gradient px-3 py-1.5 text-xs font-medium "
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Evaluasi Ulang Kualitas Data
             </button>
           </div>
-          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+          <div className="overflow-x-auto glass-bento">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#D6D1C7] bg-[#F7F5F0] text-[#59554E]">
                 <tr>
@@ -988,7 +988,7 @@ export function DataCenterView({
       {/* TAB 3: Ingestion Jobs & Vintages */}
       {activeTab === "jobs_vintages" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="glass-bento p-4">
             <h3 className="mb-3 text-sm font-semibold text-[#121212]">
               Pipeline Ingestion Jobs & Retry Queue ({jobs.length})
             </h3>
@@ -1037,7 +1037,7 @@ export function DataCenterView({
             </div>
           </div>
 
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+          <div className="glass-bento p-4">
             <h3 className="mb-3 text-sm font-semibold text-[#121212]">
               Revision History & Vintage Snapshots
             </h3>
@@ -1070,7 +1070,7 @@ export function DataCenterView({
       {activeTab === "master_data" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+            <div className="glass-bento p-4">
               <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                 Konverter Unit Dimensional & Konvensi FX (Server Validated)
               </h3>
@@ -1079,7 +1079,7 @@ export function DataCenterView({
                   type="button"
                   onClick={() => setConvMode("fx")}
                   className={`rounded px-3 py-1 text-xs ${
-                    convMode === "fx" ? "bg-[#E3120B] text-white" : "bg-[#F4F1EA] text-[#59554E]"
+                    convMode === "fx" ? "btn-red-gradient" : "bg-[#F4F1EA] text-[#59554E]"
                   }`}
                 >
                   FX Currency Convention
@@ -1088,7 +1088,7 @@ export function DataCenterView({
                   type="button"
                   onClick={() => setConvMode("unit")}
                   className={`rounded px-3 py-1 text-xs ${
-                    convMode === "unit" ? "bg-[#E3120B] text-white" : "bg-[#F4F1EA] text-[#59554E]"
+                    convMode === "unit" ? "btn-red-gradient" : "bg-[#F4F1EA] text-[#59554E]"
                   }`}
                 >
                   Measurement Unit
@@ -1167,7 +1167,7 @@ export function DataCenterView({
               )}
             </div>
 
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+            <div className="glass-bento p-4">
               <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                 Tambah Indikator Kustom (15 Klasifikasi Makro)
               </h3>
@@ -1209,7 +1209,7 @@ export function DataCenterView({
                 />
                 <button
                   type="submit"
-                  className="rounded bg-[#E3120B] px-4 py-2 text-xs font-medium text-white sm:col-span-2"
+                  className="rounded-md btn-red-gradient px-4 py-2 text-xs font-medium sm:col-span-2"
                 >
                   Simpan Indikator Kustom
                 </button>
@@ -1218,7 +1218,7 @@ export function DataCenterView({
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+            <div className="glass-bento p-4">
               <h3 className="mb-3 text-sm font-semibold text-[#121212]">
                 Country Master ({masterData?.countries.length ?? 0}) & Currency Conventions
               </h3>
@@ -1248,7 +1248,7 @@ export function DataCenterView({
               </div>
             </div>
 
-            <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4">
+            <div className="glass-bento p-4">
               <h3 className="mb-2 text-sm font-semibold text-[#121212]">
                 15 Taksonomi Klasifikasi Indikator Ekonomi
               </h3>

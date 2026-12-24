@@ -222,7 +222,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
               type="button"
               onClick={runLab}
               disabled={loading}
-              className="rounded-[2px] bg-[#E3120B] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#C4100A] disabled:opacity-50"
+              className="rounded-md btn-red-gradient px-4 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               {loading ? "Mengestimasi..." : "Estimasi Model"}
             </button>
@@ -266,7 +266,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             />
           </div>
 
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs text-[#59554E]">
+          <div className="glass-bento p-4 text-xs text-[#59554E]">
             <strong className="text-[#121212]">Kesimpulan Kelayakan Model (P5.02):</strong> {resData.output.suitabilityAnalysisId.whySelected}{" "}
             Trend: <span className="text-[#006BA2]">{resData.output.suitabilityAnalysisId.hasTrend ? "Ya" : "Tidak"}</span> · Seasonality:{" "}
             <span className="text-[#006BA2]">{resData.output.suitabilityAnalysisId.hasSeasonality ? "Ya" : "Tidak"}</span> · Layak Dipakai:{" "}
@@ -336,7 +336,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             />
           </div>
 
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] p-4 text-xs leading-relaxed text-[#59554E]">
+          <div className="glass-bento p-4 text-xs leading-relaxed text-[#59554E]">
             <div><strong className="text-[#121212]">Identifikasi SVAR:</strong> {resData.varSvar.svarIdentificationNote}</div>
             <div className="mt-1"><strong className="text-[#006BA2]">Evaluasi Kointegrasi (VECM):</strong> {resData.vecm.narrativeExplanation}</div>
           </div>
@@ -365,7 +365,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
           </div>
 
           {/* Granger Table */}
-          <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+          <div className="overflow-x-auto glass-bento">
             <div className="border-b border-[#D6D1C7] px-4 py-3 text-xs font-semibold text-[#121212]">
               Granger Predictive Precedence Tests (Bukan Kausalitas Struktural Otomatis)
             </div>
@@ -404,7 +404,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="Prior Precision (Minnesota)" value={`λ = ${resData.output.priorSpec.minnesotaLambda}`} deltaText={`Precision ${resData.output.priorSpec.priorPrecision}`} />
             <KpiCard title="Walk-Forward RMSE" value={`${resData.output.metrics.rmse}`} deltaText={`Skill ${resData.output.metrics.skillVsBaselinePct}%`} />
           </div>
-          <div className="rounded-none border border-[#B45309]/40 bg-[#FFFFFF] px-4 py-3 text-xs text-[#B45309]">
+          <div className="glass-bento glass-bento-warn px-4 py-3 text-xs text-[#B45309]">
             {resData.output.epistemicWarning}
           </div>
           <InstitutionalChartCard
@@ -417,7 +417,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             option={buildFanForecastOption({ history: hist, forecast: resData.output.forecastPoints, modelLabel: resData.output.modelFamily, unit })}
           />
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+            <div className="overflow-x-auto glass-bento">
               <div className="border-b border-[#D6D1C7] px-4 py-2.5 text-xs font-semibold text-[#121212]">Posterior Parameter Credible Intervals (95%)</div>
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#D6D1C7] text-[#59554E]">
@@ -436,7 +436,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
                 </tbody>
               </table>
             </div>
-            <div className="overflow-x-auto rounded-none border border-[#D6D1C7] bg-[#FFFFFF]">
+            <div className="overflow-x-auto glass-bento">
               <div className="border-b border-[#D6D1C7] px-4 py-2.5 text-xs font-semibold text-[#121212]">Analisis Sensitivitas Prior</div>
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#D6D1C7] text-[#59554E]">
@@ -465,7 +465,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="State Covariance (Q)" value={`${resData.output.stateMatrices.stateCovarianceQ}`} deltaText={`Obs Covariance R=${resData.output.stateMatrices.observationCovarianceR}`} />
             <KpiCard title="Proyeksi Latent State Akhir" value={`${resData.output.forecastPoints[resData.output.forecastPoints.length - 1]?.predictedValue ?? "-"}`} deltaText={unit} deltaTone="positive" />
           </div>
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] px-4 py-3 text-xs text-[#006BA2]">
+          <div className="glass-bento px-4 py-3 text-xs text-[#006BA2]">
             <strong>Diagnosis Noise vs Trend Mendasar:</strong> {resData.output.latestNoiseVsTrendDiagnosis}
           </div>
           <InstitutionalChartCard
@@ -490,7 +490,7 @@ export function Phase5EconometricsLabsView({ mode }: { mode: LabMode }) {
             <KpiCard title="Asimetri Leverage (γ)" value={`${resData.output.parameters.gammaAsymmetry}`} deltaText={resData.output.asymmetryDetected ? "Asymmetric Leverage" : "Simetris"} />
             <KpiCard title="Proyeksi Volatilitas Tahunan T+1" value={`${resData.output.volatilityForecast[0]?.annualizedVolPct ?? 0}%`} deltaText={`Long-Run SD ${resData.output.volatilityForecast[0]?.longRunVol ?? 0}`} deltaTone="warning" />
           </div>
-          <div className="rounded-none border border-[#D6D1C7] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59554E]">
+          <div className="glass-bento px-4 py-3 text-xs text-[#59554E]">
             {resData.output.narrativeInterpretation}
           </div>
           <InstitutionalChartCard
